@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 66">
+  <title>TAM</title>
+  <g transform="translate(21 6) skewX(-16)">
+    <path fill="#312741" d="M-4 1h190v56H-4z"/>
+    <path fill="#fff3d8" d="M-5-4h191v56H-5z"/>
+    <path fill="#372c49" fill-rule="evenodd" d="M1 2h38v12H27v32H13V14H1zm42 0h17l15 44H60l-2-8H43l-3 8H26zm8 11-5 15h9zM76 2h16l9 23 10-23h15v44h-13V23l-8 20h-9l-8-20v23H76z"/>
+    <path fill="#137e97" d="M132 2h14v44h-14z"/>
+    <path fill="#e95142" d="M149 2h14v44h-14z"/>
+    <path fill="#ff9922" d="M166 2h14v44h-14z"/>
+  </g>
+</svg>

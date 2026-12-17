@@ -7,11 +7,12 @@
   <title>Justin's World</title>
   <link rel="preload" href="assets/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="startup.css">
-  <link rel="icon" href="assets/world.png">
-  <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="assets/tam.svg">
+  <link rel="preload" href="assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/horizon.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="transitions.css">
   <script defer src="content.js"></script>
   <script defer src="site.js"></script>
   <script defer src="workshop.js"></script>
@@ -26,7 +27,7 @@
         <span class="play">PLAY <i></i></span><span>CH 01</span>
       </div>
       <div class="splash">
-        <img class="planet" width="108" height="66" src="assets/world.png" alt="">
+        <img class="splash-logo" width="212" height="66" src="assets/tam.svg" alt="">
         <h2 id="game-title">Justin<em>'</em>s World</h2>
         <button class="enter"><i></i>Enter</button>
       </div>
@@ -48,6 +49,39 @@
       <div class="horizon"></div>
       <div class="stars"></div>
       <div class="workshop"></div>
+    </div>
+    <!-- A brief channel change while the browser scrolls to the cartridges. -->
+    <div class="signal" aria-hidden="true">
+      <div class="signal-beam"></div>
+      <div class="station"><span>PLAY ▸</span><span>CH 02</span></div>
+      <div class="loader">
+        <div class="game-pack">
+          <svg viewBox="0 0 144 140" fill="none" shape-rendering="crispEdges">
+            <path fill="#090c27" d="M9 1h106v5h9v10h10v9h7v105h-6v6H9v-5H3V7h6z"/>
+            <path fill="#6866a6" d="M10 4h102v6h8v10h11v8h6v100h-6v4H11v-4H7V8h3z"/>
+            <path fill="#c2c6ff" d="M10 4h101v7h9v10h11v7h5v92H8V9h2z"/>
+            <path fill="#f0eeff" d="M11 5h100v4H14v6h-4v100H8V8h3z"/>
+            <path fill="#898ac4" d="M12 23h120v4H12zm0 9h120v4H12zm0 9h120v4H12z"/>
+            <path fill="#222452" d="M27 12h84v10h6v87H27z"/>
+            <path fill="#7578ae" d="M31 16h78v6h5v84H31z"/>
+            <path fill="#141539" d="M33 18h74v6h5v79H33z"/>
+            <path fill="#3655d5" d="M36 21h68v6h5v72H36z"/>
+            <path fill="#839fff" d="M36 65h73v34H36z"/>
+            <path fill="#ffad99" d="M36 76h73v23H36z"/>
+            <path fill="#7a4ca9" d="M36 92h7v-7h8v-7h6v-6h7v8h5v6h6v6h6v-4h7v-7h5v-8h7v6h5v6h4v14H36z"/>
+            <path fill="#141d5f" d="M36 96h12v-4h13v-5h10v5h6v3h5v-3h10v-7h8v-5h9v19H36z"/>
+            <path fill="#fff5ac" d="M49 26h2v4h4v2h-4v4h-2v-4h-4v-2h4zm40 8h3v3h-3zm-20-7h3v3h-3z"/>
+            <path fill="#37376a" d="M22 116h100v17H22z"/>
+            <path fill="#ffd165" d="M29 119h86v10H29z"/>
+            <path stroke="#5e3e47" stroke-width="3" d="M36 119v11m9-11v11m9-11v11m9-11v11m9-11v11m9-11v11m9-11v11m9-11v11m9-11v11"/>
+            <path fill="#7d80bc" d="M16 98h6v6h-6zm106 0h6v6h-6z"/>
+          </svg>
+          <img src="assets/tam.svg" width="212" height="66" alt="">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="loading">Loading projects</div>
+        <div class="meter"></div>
+      </div>
     </div>
     <header class="site-header"></header>
     <main class="portfolio">
@@ -87,7 +121,7 @@
                 <div class="bezel">
                   <div class="glass">
                     <div class="boot" aria-hidden="true">
-                      <img src="assets/world.png" alt="" width="108" height="66">
+                      <img src="assets/tam.svg" alt="" width="212" height="66">
                       <div></div>
                     </div>
                     <div class="display">
@@ -104,7 +138,7 @@
                   </div>
                 </div>
                 <div class="fascia">
-                  <span class="badge" aria-hidden="true">TAM<i></i></span>
+                  <img class="badge" alt="" src="assets/tam.svg" width="212" height="66">
                   <span class="grille"></span>
                   <div class="tuner">
                     <button class="channel-down" aria-label="CH− Previous experience">CH−</button>

@@ -145,17 +145,83 @@ function portfolioScroll() {
   const clamp = n => Math.min(1, Math.max(0, n));
   let current = -1;
 
-  function update() {
+  // Both the room and its foreground stand follow the same camera. Two
+  // low-pass stages ease into and out of the pullback, even on a short flick.
+  let destination = 0, zoom = 0, room = 0, last, cameraFrame;
+  function pullBack(now) {
+    const dt = Math.max(0, Math.min(64, now - last));
+    last = now;
+    const rate = 1 - Math.exp(-dt / 78);
+    zoom += (destination - zoom) * rate;
+    room += (zoom - room) * rate;
+    if (Math.abs(room - destination) + Math.abs(zoom - destination) < .001) {
+      room = zoom = destination;
+      cameraFrame = null;
+    } else {
+      cameraFrame = requestAnimationFrame(pullBack);
+    }
+    site.style.setProperty('--exit', room);
+  }
+  function aim(progress, instant) {
+    destination = progress;
+    if (instant || quiet) {
+      cancelAnimationFrame(cameraFrame);
+      cameraFrame = null;
+      zoom = room = destination;
+      site.style.setProperty('--exit', room);
+    } else if (!cameraFrame && room !== destination) {
+      last = performance.now();
+      cameraFrame = requestAnimationFrame(pullBack);
+    }
+  }
+
+  const signal = $('.signal');
+  function endSignal() {
+    signal.classList.remove('tuning');
+  }
+  function tuneProjects() {
+    if (quiet || signal.classList.contains('tuning') || $('dialog[open]')) return;
+    signal.classList.add('tuning');
+    effect('static');
+    chime([392, 523, 784], .26);
+    chime([784, 1047], .98);
+  }
+  signal.addEventListener('animationend', event => {
+    if (event.target === signal) endSignal();
+  });
+  document.addEventListener('preferenceschange', () => {
+    endSignal();
+    aim(destination, true);
+  });
+  document.addEventListener('drawerchange', endSignal);
+  // A tap during the loading picture dismisses it without following a
+  // cover link underneath. Wheel, touch panning and keyboard still work.
+  site.addEventListener('click', event => {
+    if (signal.classList.contains('tuning') && event.target.closest('.library') && event.detail) {
+      event.preventDefault();
+      event.stopPropagation();
+      endSignal();
+    }
+  }, true);
+  window.addEventListener('pagehide', endSignal);
+
+  let previousIntro = 0;
+  function update({direct = false} = {}) {
     const tops = sections.map(section => section.getBoundingClientRect().top);
     const height = innerHeight;
     const index = Math.max(0, tops.findLastIndex(y => y <= height / 2));
     const slideIn = clamp(1 - tops[1] / height);
     const slideOut = clamp(1 - tops[2] / height);
     landscape.style.setProperty('--enter', slideIn);
-    site.style.setProperty('--exit', slideOut);
+    // Native touch scrolling and the scrollbar can also cross the threshold.
+    if (current === 0 && !direct && previousIntro < .14 && slideIn >= .14 &&
+        slideIn < .95 && location.hash !== '#experience') tuneProjects();
+    if (direct || slideOut > 0 || (slideIn < previousIntro && slideIn < .85)) endSignal();
+    previousIntro = slideIn;
+    aim(slideOut, direct || current < 0);
     intro.style.setProperty('--leave', slideIn);
     library.style.setProperty('--away', Math.max(1 - slideIn, slideOut));
-    if (index === current) return;
+    if (index === current && !direct) return;
 
     // Keep Tab and Enter on the visible screen after a scroll. Leave the
     // header and any control already focused in the destination alone.
@@ -170,10 +236,34 @@ function portfolioScroll() {
       else link.removeAttribute('aria-current');
     }
     carousel.schedule();
-    workshop.show(section);
+    workshop.show(section, direct);
   }
 
+  // Contact is a shortcut. Move the viewport and workshop timeline together,
+  // bypassing all intermediate snap points, TV sounds and gantry frames.
+  function contact() {
+    resetSwipe();
+    const section = $('#contact');
+    section.scrollIntoView({block: 'start', behavior: 'instant'});
+    update({direct:true});
+    section.focus({preventScroll:true});
+  }
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#options a[href="#contact"]') || event.defaultPrevented ||
+        event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== '#contact') {
+      try { history.pushState({entered:true}, '', '#contact'); } catch { /* Embedded previews. */ }
+    }
+    contact();
+  });
+  addEventListener('hashchange', () => {
+    if (location.hash === '#contact') contact();
+  });
+
   function go(index) {
+    if (current === 0 && index === 1) tuneProjects();
+    else if (index !== 1) endSignal();
     sections[index]?.scrollIntoView({block: 'start', behavior: quiet ? 'instant' : 'smooth'});
   }
   function nativeScroll(event, direction) {
@@ -258,7 +348,8 @@ function portfolioScroll() {
   addEventListener('scroll', update, {passive:true});
   addEventListener('resize', update);
   addEventListener('pageshow', update);
-  update();
+  if (location.hash === '#contact') contact();
+  else update();
 }
 
 portfolioScroll();

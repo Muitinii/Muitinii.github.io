@@ -177,7 +177,7 @@ function navigation() {
     `<a href="${base}#${label.toLowerCase()}">${icon(glyph)}${label}</a>`).join('');
   $('.site-header').innerHTML = `
     <a class="brand" href="${base}#home">
-      <span class="avatar"><img src="assets/world.png" width="46" height="30" alt=""></span>${fullName}
+      <span class="avatar"><img src="assets/tam.svg" width="78" height="24" alt=""></span>${fullName}
     </a>
     <time class="clock"></time>
     <button class="volume" data-sound aria-label="Sound effects">${icon('sound')}</button>
@@ -186,7 +186,7 @@ function navigation() {
     </button>
     <div class="shade" aria-hidden="true"></div>
     <div id="options" inert>
-      <div class="menu-title"><img src="assets/world.png" alt="" width="55" height="34">Menu</div>
+      <div class="menu-title"><img src="assets/tam.svg" alt="" width="75" height="23">Menu</div>
       <nav aria-label="Sections">
         ${items}
         <button data-about>${icon('user')}About me</button>

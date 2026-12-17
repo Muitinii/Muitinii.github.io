@@ -99,9 +99,9 @@
   flex-direction: column;
   text-align: center;
 }
-.planet {
-  width: min(34vmin, 390px);
-  image-rendering: pixelated;
+.splash-logo {
+  width: min(40vmin, 385px);
+  height: auto;
   filter: drop-shadow(0 0 16px #4740ec70) drop-shadow(0 0 44px #4762f42b);
   animation: float 4s ease-in-out infinite;
 }
@@ -164,14 +164,14 @@
 .audio:focus-visible { outline-color: #61ffcf; }
 
 @media (max-aspect-ratio: 4/5) {
-  .planet { width: min(60vw, 30vh); }
+  .splash-logo { width: min(60vw, 30vh); }
   #game-title { font-size: min(10.8vw, 8.5vh); margin: 5.4vh 0; max-width: 8.5em; }
   .hud { font-size: 23px; }
   .enter { font-size: min(4.5vw, 21px); }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .screen { --hud-inset: 6vmin; }
-  .planet { width: 36vh; }
+  .splash-logo { width: 36vh; }
   #game-title { font-size: 9.4vh; }
   .enter { font-size: 4vh; }
 }
@@ -200,7 +200,7 @@
 .arriving .hud, .arriving .enter, #startup.arriving #game-title, #startup.arriving::after {
   animation: recede-ui .27s ease-in both;
 }
-.arriving .planet {
+.arriving .splash-logo {
   animation: fly-through .79s cubic-bezier(.54,0,.32,1) both;
   will-change: transform;
   filter: none;

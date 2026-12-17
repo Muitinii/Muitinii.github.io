@@ -26,8 +26,8 @@
   background: url(assets/stand.svg) center / 100% 100% no-repeat;
   translate: -50% 0;
   filter: drop-shadow(0 5px 3px #07071ccc);
-  opacity: var(--exit, 0);
-  transform: translateY(calc((1 - var(--exit, 0)) * 20dvh + var(--jolt, 0px)));
+  opacity: calc((var(--exit, 0) - .36) * 2.1);
+  transform: translateY(calc((1 - var(--exit, 0)) * 48dvh + var(--jolt, 0px)));
 }
 .shadow {
   position: absolute;
@@ -152,21 +152,7 @@
   box-shadow: inset 0 0 3.9cqh #000e1c, inset 0 .7cqh 1.6cqh #000c16b0, inset 0 -.65cqh #79e7e420;
 }
 .fascia { display: flex; align-items: center; padding: 0 2cqw; gap: 2.5cqw; color: #3e3249; }
-.badge {
-  display: flex;
-  align-items: center;
-  gap: .8cqw;
-  font: italic 1000 3.3cqw/.95 'DM Sans', sans-serif;
-  letter-spacing: -.08em;
-  text-shadow: 0 .3cqh #fff5ce;
-}
-.badge i {
-  display: block;
-  width: 2.8cqw;
-  height: 2.4cqw;
-  transform: skewX(-17deg);
-  background: linear-gradient(90deg,#187e95 28%,transparent 28% 36%,#df5947 36% 64%,transparent 64% 72%,#ee9825 72%);
-}
+.badge { width: 12cqw; }
 .grille {
   flex: 1;
   height: 68%;
@@ -186,7 +172,7 @@
   background: #74697b;
   color: white;
   padding: 0 .75cqw;
-  font: 500 clamp(12px, 2.1cqw, 22px)/1 var(--mono);
+  font: 500 clamp(12px, 2.1cqw, 22px)/1 var(--copy);
   text-shadow: 0 2px #221d38;
   box-shadow: inset 0 .55cqh #b6a7a3, inset 0 -.7cqh #514158, 0 .5cqh #6d4b48, 0 .82cqh #fff0c3;
 }
@@ -221,7 +207,7 @@
   pointer-events: none;
   background: #06102a;
 }
-.boot img { width: min(25cqw, 26cqh); image-rendering: pixelated; }
+.boot img { width: min(28cqw, 36cqh); }
 .boot div {
   width: 32%;
   height: 1.2cqh;
@@ -356,8 +342,7 @@
   .record h3 { font-size: min(7.55cqw, 7.6cqh); }
   .record-body .employer { font-size: min(5.7cqw, 6cqh); }
   .record-body p { font-size: min(4.25cqw, 4cqh); }
-  .badge { font-size: 5.2cqw; }
-  .badge i { width: 4cqw; height: 3.8cqw; }
+  .badge { width: 17cqw; }
   .grille { margin-inline: 1cqw 2cqw; }
   .fascia button { min-width: 13cqw; min-height: 36px; }
   .fascia .power { min-width: 11cqw; }
@@ -400,4 +385,7 @@
   .invitation .email small { position: static; }
   .invitation p { font-size: 14px; margin-top: 6px; }
   #contact-heading { font-size: 37px; }
+}
+@media (max-height: 390px) and (orientation: landscape) {
+  .invitation { width: min(94%, 650px); }
 }

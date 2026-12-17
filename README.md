@@ -8,19 +8,23 @@ visit `http://127.0.0.1:3000/`. No package installation or build step is needed.
 
 - Press Enter on the CRT opening to start the full-screen introduction.
   The icons below the biography link to GitHub, LinkedIn and email.
-- Scroll down to Projects. The covers drift left at one cover every nine
-  seconds and pause when you point at a cover or focus it with the keyboard.
+- Scroll down to tune the CRT to Channel 02. A TAM cartridge appears
+  while the project library comes into view. The covers drift left at one
+  cover every nine seconds and pause when you point at one or focus it
+  with the keyboard.
   Click any cover to read its case study. The dots and horizontal swipes
   move the row to a specific project. Enter opens the featured project
   when browsing the section.
-- Scroll down to drop the TV onto its stand. Select a role on the screen,
+- Scroll again to pull back through the workshop window. The TV drops
+  onto its stand and boots. Select a role on the screen,
   or use CH− and CH+ to change roles. **All roles** and Escape return to
   the list. The red button switches the TV off and on. **Résumé** opens
   the printable résumé.
 - Scroll down again to lift the TV and open **Get in touch**. Scroll back
   up or close the message to return to the same role.
-- The three-line button opens a navigation drawer on the right. Escape,
-  the close button and clicks outside the drawer dismiss it.
+- Open the three-line menu and choose **Contact** to go straight to the
+  message. The same shortcut works from a case study or a direct link to
+  `index.html#contact`. Scrolling up from the message brings the TV back.
 - Sound effects start with the first interaction. Mute them on the opening
   screen or with the speaker button. The choice lasts for the browser session.
   System reduced motion disables the automatic carousel and skips animations.
@@ -56,9 +60,14 @@ Edit the trusted HTML and text in [content.js](content.js).
   the destination. `workshop.css` styles the TV and contact screen.
 - `site.js` renders the profile, navigation, detail pages and résumé.
   It synthesizes all audio effects locally with the Web Audio API.
+- `transitions.css` controls the CRT shutter, cartridge and progress bar.
+- `assets/tam.svg` is the shared badge on the opening screen, header, menu,
+  cartridge, TV and browser tab.
 - `assets/stand.svg` is the illustrated TV stand and cutting mat.
 - `style.css` defines the console layout, transitions and print styles.
-- `assets/fonts/` contains the local fonts and their licenses.
+- `assets/fonts/` contains the local fonts and their licenses. Pixelify Sans
+  is used for reading text, with Jersey 10, Press Start 2P and VT323 for
+  headings and display elements.
 
 ## Check after editing
 

@@ -40,7 +40,7 @@ function television(canvas) {
       ctx.fillStyle = color;
       ctx.fillRect(x,y,size,size);
     });
-    // Larger stepped stars flank the title and the planet.
+    // Larger stepped stars flank the title and the logo.
     const sparkles = [[15,29,2],[24,37,1],[33,20,3],[72,30,0],[82,23,1],[88,65,3],
       [21,74,0],[32,66,2],[66,78,3],[8,49,3],[92,43,2],[46,87,1],[59,14,2],[76,68,1]];
     sparkles.forEach(([x,y,index],i) => {
@@ -96,7 +96,7 @@ function television(canvas) {
 function startGame() {
   const intro = $('#startup');
   const enter = $('.enter');
-  const planet = $('.planet');
+  const logo = $('.splash-logo');
   intro.showModal();
   const stop = television($('canvas'));
   let playing = false;
@@ -115,7 +115,7 @@ function startGame() {
       if (!quiet && section.id === 'home') {
         // Move the CRT out of the top layer so the actual page can open over
         // it. Keep the site inert until the circular reveal is complete.
-        const box = planet.getBoundingClientRect();
+        const box = logo.getBoundingClientRect();
         root.style.setProperty('--center', (box.top + box.height / 2) + 'px');
         site.inert = true;
         site.classList.add('starting');

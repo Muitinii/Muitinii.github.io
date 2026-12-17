@@ -49,11 +49,12 @@ function createWorkshop() {
     if (event.key === 'Escape' && !record.hidden) directory();
   });
 
-  function switchTV(on) {
+  function switchTV(on, silent = false) {
     if (tv.classList.contains('on') === on) return;
     tv.classList.toggle('on', on);
     display.inert = !on;
     power.setAttribute('aria-pressed', on);
+    if (silent) return;
     if (on) effect('boot');
     else {
       effect('tune');
@@ -135,8 +136,24 @@ function createWorkshop() {
     frame = time === target ? null : requestAnimationFrame(tick);
   }
 
-  function show(section) {
+  let entrance;
+  function show(section, direct = false) {
+    entrance?.cancel();
     target = section === 'contact' ? collected : section === 'experience' ? landed : 0;
+    if (direct && section === 'contact') {
+      cancelAnimationFrame(frame);
+      frame = null;
+      time = target;
+      switchTV(false, true);
+      paint(time);
+      if (!quiet) {
+        entrance = invitation.animate([
+          {opacity:.5, transform:'translateY(14px) scale(.91)'},
+          {opacity:1, transform:'none'}
+        ], {duration:280, easing:'cubic-bezier(.2,1.45,.45,1)'});
+      }
+      return;
+    }
     if (quiet) {
       cancelAnimationFrame(frame);
       tick(performance.now());
