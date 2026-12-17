@@ -1,0 +1,223 @@
+/* The three layers of the CRT are the signal, the game, and the glass. */
+#startup {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  color: white;
+  background: radial-gradient(ellipse at 50% 45%, #13112a 0%, #060614 41%, #020207 77%, #000);
+  overflow: hidden;
+  animation: none;
+  isolation: isolate;
+  user-select: none;
+}
+#startup::backdrop { background: transparent; backdrop-filter: none; }
+#startup canvas, #startup::before, #startup::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#startup::before, #startup::after { content: ''; z-index: 2; }
+#startup::before {
+  background: repeating-linear-gradient(transparent 0 2px, #0003 2px 4px),
+              repeating-linear-gradient(90deg,#ff182005 0 1px,#4bff6505 1px 2px,#1135ff05 2px 3px);
+  box-shadow: inset 0 0 9vmin #000;
+}
+#startup::after {
+  inset: 1.5vmin;
+  width: auto;
+  height: auto;
+  border-radius: 6% / 9%;
+  border: 2px solid #acaef31c;
+  box-shadow: 0 0 0 2vmin #020205,inset 0 0 22px #ceceff0c, inset 0 0 6px #c3c5ff1a;
+}
+.screen {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4vw;
+  --hud-inset: max(32px, 6vmin);
+}
+.hud {
+  position: absolute;
+  left: max(6vw, var(--hud-inset));
+  right: max(6vw, var(--hud-inset));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #f4f3ff;
+  font: 400 clamp(24px, 3.8vmin, 44px)/1 'VT323', monospace;
+  text-shadow: -1.5px 0 #33eaff, 1.5px 0 #ff498f, 0 0 10px #c6baff99;
+  letter-spacing: .055em;
+}
+.hud:first-child { top: var(--hud-inset); }
+.hud:last-child { bottom: var(--hud-inset); }
+.play,.audio,.lives { display: inline-flex; align-items: center; }
+.play { gap: .36em; }
+.play i,.enter i {
+  display: block;
+  height: .76em;
+  width: .58em;
+  background: currentColor;
+  clip-path: polygon(0 0,25% 0,25% 12.5%,50% 12.5%,50% 25%,75% 25%,75% 37.5%,100% 37.5%,100% 62.5%,75% 62.5%,75% 75%,50% 75%,50% 87.5%,25% 87.5%,25% 100%,0 100%);
+}
+.play i { height: .58em; width: .46em; }
+.lives { gap: .27em; filter: drop-shadow(0 0 6px #ff326b66); }
+.lives i {
+  display: block;
+  width: .87em;
+  aspect-ratio: 11/9;
+  clip-path: polygon(0 22%,9% 22%,9% 11%,18% 11%,18% 0,36% 0,36% 11%,45% 11%,45% 22%,55% 22%,55% 11%,64% 11%,64% 0,82% 0,82% 11%,91% 11%,91% 22%,100% 22%,100% 44%,91% 44%,91% 56%,82% 56%,82% 67%,73% 67%,73% 78%,64% 78%,64% 89%,55% 89%,55% 100%,45% 100%,45% 89%,36% 89%,36% 78%,27% 78%,27% 67%,18% 67%,18% 56%,9% 56%,9% 44%,0 44%);
+  background: linear-gradient(#ffdbef,#ffdbef) 22% 26%/18% 13% no-repeat,
+    linear-gradient(#ff789f 22%,#ff446e 22% 65%,#e72e67 65%);
+}
+.audio {
+  text-transform: uppercase;
+  font-size: .82em;
+  letter-spacing: .05em;
+  gap: .3em;
+  text-shadow: inherit;
+  padding-block: 8px;
+  margin-block: -8px;
+}
+.audio svg { margin-right: .15em; width: 1em; height: auto; }
+.audio[aria-pressed=true] .muted,.audio[aria-pressed=false] .audible { display: none; }
+.audio:hover,.audio[aria-pressed=true] { color: #56ffdc; }
+.splash {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+}
+.planet {
+  width: min(34vmin, 390px);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 16px #4740ec70) drop-shadow(0 0 44px #4762f42b);
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float { 50% { transform: translateY(-4%) rotate(-1deg); } }
+#game-title {
+  font: 400 min(5.75vw, 10.5vh, 124px)/1.28 'Press Start 2P', monospace;
+  text-transform: uppercase;
+  letter-spacing: .036em;
+  word-spacing: -.25em;
+  margin: 5vmin 0 7vmin;
+  color: #fff;
+  text-shadow: -.04em 0 #45fffb, .045em 0 #ff5aab,
+               0 .07em #c8afff, .025em .125em #9754ff,
+               .05em .185em #5924bf, .055em .23em #230c68;
+  filter: drop-shadow(0 0 .13em #a67aff66);
+  transform: scaleY(1.17);
+  animation: tracking 7s steps(1) infinite;
+}
+#game-title em { margin-inline: -.19em; font-style: normal; }
+@keyframes tracking {
+  0%, 64%, 65.5%, 67%, 100% { transform: scaleY(1.17); }
+  64.6% { transform: translateX(.036em) skewX(-2deg) scaleY(1.17); }
+  66% { transform: translateX(-.05em) skewX(1deg) scaleY(1.17); }
+}
+.enter {
+  --neon: #61ffcf;
+  --step: .32em;
+  --cut: polygon(0 22%,var(--step) 22%,var(--step) 11%,calc(2 * var(--step)) 11%,calc(2 * var(--step)) 0,
+    calc(100% - 2 * var(--step)) 0,calc(100% - 2 * var(--step)) 11%,calc(100% - var(--step)) 11%,
+    calc(100% - var(--step)) 22%,100% 22%,100% 78%,calc(100% - var(--step)) 78%,
+    calc(100% - var(--step)) 89%,calc(100% - 2 * var(--step)) 89%,calc(100% - 2 * var(--step)) 100%,
+    calc(2 * var(--step)) 100%,calc(2 * var(--step)) 89%,var(--step) 89%,var(--step) 78%,0 78%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65em;
+  padding: 1em 1.55em .92em;
+  color: var(--neon);
+  text-shadow: 0 0 .45em #5bfecc88;
+  text-transform: uppercase;
+  font: 400 clamp(17px, 2.65vmin, 32px)/1 'Press Start 2P', monospace;
+  filter: drop-shadow(0 0 6px #00ffc466);
+  transition: transform .16s;
+}
+.enter::before,.enter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--cut);
+  background: var(--neon);
+}
+.enter::after { inset: max(3px, .145em); background: #061b1a; }
+.enter i { margin-top: -.13em; animation: pulse .9s steps(2) infinite; }
+@keyframes pulse { 50% { transform: translateX(.18em); } }
+.enter:hover,.enter:active { color: #031715; transform: scale(1.07); }
+.enter:hover::after,.enter:active::after { background: var(--neon); }
+.enter:focus-visible { outline: none; filter: drop-shadow(0 0 10px #00ffc485); }
+.audio:focus-visible { outline-color: #61ffcf; }
+
+@media (max-aspect-ratio: 4/5) {
+  .planet { width: min(60vw, 30vh); }
+  #game-title { font-size: min(10.8vw, 8.5vh); margin: 5.4vh 0; max-width: 8.5em; }
+  .hud { font-size: 23px; }
+  .enter { font-size: min(4.5vw, 21px); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .screen { --hud-inset: 6vmin; }
+  .planet { width: 36vh; }
+  #game-title { font-size: 9.4vh; }
+  .enter { font-size: 4vh; }
+}
+
+/* A single moving clip reveals the live site. The glow behind its edge
+   uses the same center, radius, and timing, without a full-screen filter. */
+:root { --opening: .62s .21s cubic-bezier(.52,0,.38,1); }
+#startup.arriving { pointer-events: none; }
+.arriving + #site {
+  position: relative;
+  animation: enter-world var(--opening) both;
+}
+.arriving .screen::after {
+  content: '';
+  position: absolute;
+  width: 20vmax;
+  height: 20vmax;
+  top: var(--center);
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #dbfffd;
+  box-shadow: 0 0 5px 2px #86fff8, 0 0 18px 4px #764bff;
+  animation: rim var(--opening) both;
+}
+.arriving .hud, .arriving .enter, #startup.arriving #game-title, #startup.arriving::after {
+  animation: recede-ui .27s ease-in both;
+}
+.arriving .planet {
+  animation: fly-through .79s cubic-bezier(.54,0,.32,1) both;
+  will-change: transform;
+  filter: none;
+}
+@keyframes enter-world {
+  from { clip-path: circle(0 at 50% var(--center)); }
+  to { clip-path: circle(100vmax at 50% var(--center)); }
+}
+@keyframes rim {
+  from { transform: scale(0); }
+  to { transform: scale(10); }
+}
+@keyframes recede-ui {
+  to { opacity: 0; translate: 0 16px; }
+}
+@keyframes fly-through {
+  0% { transform: scale(1); }
+  20% { transform: scale(.94); }
+  100% { transform: scale(4.6) rotate(-8deg); }
+}
