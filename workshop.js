@@ -1,0 +1,127 @@
+'use strict';
+
+function createWorkshop() {
+  const desk = $('.desk');
+  const rig = $('.rig');
+  const tv = $('.receiver');
+  const power = $('.power');
+  const display = $('.display');
+  const channels = $('.channels');
+  const record = $('.record');
+  const back = $('.directory');
+  const invitation = $('.invitation');
+  const medals = ['trophy', 'bolt', 'flask'];
+  let selected = 0;
+
+  channels.innerHTML = experience.map((job, index) => `
+    <button class="channel">
+      <span class="medal">${icon(medals[index % medals.length])}</span>
+      <span class="job"><strong>${job.role}</strong>${job.company}</span>
+      <span class="period">${job.dates}</span>
+      <i aria-hidden="true"></i>
+    </button>`).join('');
+
+  function tune(index, focus) {
+    selected = (index + experience.length) % experience.length;
+    const job = experience[selected];
+    $('.record-body').innerHTML = `
+      <h3>${job.role}</h3>
+      <p class="employer">${job.company} <span>· ${job.dates}</span></p>
+      <p>${job.description}</p>`;
+    channels.hidden = true;
+    record.hidden = false;
+    display.scrollTop = 0;
+    if (focus) back.focus({preventScroll:true});
+    chime([440, 660]);
+  }
+
+  function directory() {
+    record.hidden = true;
+    channels.hidden = false;
+    channels.children[selected].focus({preventScroll:true});
+    display.scrollTop = 0;
+    chime([660, 440]);
+  }
+  [...channels.children].forEach((button, i) => button.addEventListener('click', () => tune(i, true)));
+  back.addEventListener('click', directory);
+  desk.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !record.hidden) directory();
+  });
+
+  function switchTV(on) {
+    if (tv.classList.contains('on') === on) return;
+    tv.classList.toggle('on', on);
+    display.inert = !on;
+    power.setAttribute('aria-pressed', on);
+    if (on) chime([247, 494, 740]);
+    else chime([220, 110]);
+  }
+  power.addEventListener('click', () => switchTV(!tv.classList.contains('on')));
+  function changeChannel(delta) {
+    switchTV(true);
+    tune(record.hidden ? (delta > 0 ? 0 : -1) : selected + delta, false);
+  }
+  $('.channel-down').addEventListener('click', () => changeChannel(-1));
+  $('.channel-up').addEventListener('click', () => changeChannel(1));
+
+  // One reversible timeline. The handle, case and gantry share a coordinate
+  // system so the jaws stay locked onto the bar throughout the lift.
+  const landed = 760;
+  const collected = 2350;
+  let time = 0, target = 0, lastFrame, frame;
+  const interval = (from, to) => Math.min(1, Math.max(0, (time - from) / (to - from)));
+  const ease = t => t * t * (3 - 2 * t);
+
+  function paint(previous) {
+    const fall = interval(0, 470);
+    const bounce = interval(470, landed);
+    const lift = interval(1490, 2150);
+    const high = 1 - fall * fall + lift * lift;
+    const recoil = Math.abs(Math.sin(bounce * Math.PI * 2)) * (1 - bounce) ** 2;
+    const claw = ease(interval(790, 1240));
+    const grip = ease(interval(1240, 1450));
+    const popup = interval(1980, collected);
+    const atDesk = time === landed;
+    const onContact = time === collected;
+    desk.style.visibility = time === 0 || onContact ? 'hidden' : 'visible';
+    desk.inert = !atDesk;
+    rig.style.transform = `translateY(${-102 * high - 7 * recoil}dvh)`;
+    rig.style.setProperty('--hang', `${(claw - 1) * 100}dvh`);
+    rig.style.setProperty('--open', `${(1 - grip) * 32}deg`);
+    $('.shadow').style.opacity = Math.max(0, 1 - high * 2 - recoil * .45);
+    invitation.inert = !onContact;
+    invitation.style.opacity = Math.min(1, popup * 2);
+    invitation.style.transform = quiet ? 'none' :
+      `translateY(${(1 - popup) * 45}px) scale(${1 + 2.6 * (popup - 1) ** 3 + 1.6 * (popup - 1) ** 2})`;
+
+    if (previous < 470 && time >= 470) chime([92, 65]);
+    if (previous < 1440 && time >= 1440) chime([185, 120]);
+    if (previous < 2050 && time >= 2050) chime([523, 659, 784]);
+    const powered = t => t >= 610 && t < 1460;
+    if (powered(time) !== powered(previous)) switchTV(powered(time));
+  }
+
+  function tick(now) {
+    const previous = time;
+    const elapsed = Math.max(0, Math.min(64, now - lastFrame));
+    lastFrame = now;
+    const speed = target === 0 ? 2.2 : 1;
+    time = quiet ? target : time + Math.sign(target - time) * Math.min(Math.abs(target - time), elapsed * speed);
+    paint(previous);
+    frame = time === target ? null : requestAnimationFrame(tick);
+  }
+
+  function show(section) {
+    target = section === 'contact' ? collected : section === 'experience' ? landed : 0;
+    if (quiet) {
+      cancelAnimationFrame(frame);
+      tick(performance.now());
+    } else if (!frame && time !== target) {
+      lastFrame = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+  document.addEventListener('preferenceschange', () => show($('.site-header').dataset.section));
+  paint(0);
+  return {show};
+}

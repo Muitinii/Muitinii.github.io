@@ -11,8 +11,10 @@
   <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/horizon.webp" as="image">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="workshop.css">
   <script defer src="content.js"></script>
   <script defer src="site.js"></script>
+  <script defer src="workshop.js"></script>
   <script defer src="library.js"></script>
   <script defer src="startup.js"></script>
 </head>
@@ -49,7 +51,7 @@
     </div>
     <header class="site-header"></header>
     <main class="portfolio">
-      <section id="home" aria-labelledby="greeting">
+      <section id="home" tabindex="-1" aria-labelledby="greeting">
         <article class="window message">
           <div class="titlebar">
             <span data-icon="letter"></span> New message
@@ -68,39 +70,124 @@
           </div>
           <div class="socials"></div>
         </article>
-        <a class="prompt" href="#projects">Scroll to explore <span data-icon="more"></span></a>
       </section>
 
-      <section id="projects" aria-labelledby="projects-heading">
+      <section id="projects" tabindex="-1" aria-labelledby="projects-heading">
         <div class="library" aria-roledescription="carousel" role="group" aria-label="Project selection">
           <div class="selection">
             <h2 id="projects-heading">Projects</h2>
             <div class="slots"></div>
-            <div class="controls">
-              <button class="previous" aria-label="Previous project" data-icon="prev"></button>
-              <div class="dots"></div>
-              <button class="next" aria-label="Next project" data-icon="next"></button>
-            </div>
-            <div class="description" aria-live="polite" aria-atomic="true"></div>
-            <a class="action launch"><kbd>A</kbd> Open project</a>
+            <div class="dots" role="group" aria-label="Choose a project"></div>
+            <div class="description" aria-live="off"></div>
           </div>
-          <a href="#experience" class="prompt">Experience <span data-icon="more"></span></a>
         </div>
-        <div class="stops" aria-hidden="true"></div>
       </section>
 
-      <section id="experience" aria-labelledby="experience-heading">
-        <div class="window log">
-          <div class="titlebar">
-            <span data-icon="case"></span><h2 id="experience-heading">Experience</h2>
-            <a class="resume" href="resume.html">View résumé <span data-icon="diagonal"></span></a>
+      <section id="experience" tabindex="-1" aria-label="Experience">
+        <div class="desk" inert>
+          <div class="shadow"></div>
+          <div class="rig">
+            <div class="receiver">
+              <div class="foot left"></div><div class="foot right"></div>
+              <div class="cabinet">
+                <div class="bezel">
+                  <div class="glass">
+                    <div class="boot" aria-hidden="true">
+                      <img src="assets/world.png" alt="" width="108" height="66">
+                      <div></div>
+                    </div>
+                    <div class="display">
+                      <div class="tv-bar">
+                        <h2>Experience</h2>
+                        <a class="resume" href="resume.html"><span data-icon="file"></span>Résumé</a>
+                      </div>
+                      <div class="channels"></div>
+                      <div class="record" hidden>
+                        <button class="directory"><span data-icon="left"></span>All roles</button>
+                        <div class="record-body" aria-live="polite"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="fascia">
+                  <span class="badge" aria-hidden="true">TAM<i></i></span>
+                  <span class="grille"></span>
+                  <div class="tuner">
+                    <button class="channel-down" aria-label="CH− Previous experience">CH−</button>
+                    <button class="channel-up" aria-label="CH+ Next experience">CH+</button>
+                  </div>
+                  <span class="led"></span>
+                  <button class="power" aria-label="TV power" aria-pressed="false" data-icon="power"></button>
+                </div>
+              </div>
+            </div>
+
+            <svg class="handle" viewBox="0 0 220 156" aria-hidden="true">
+              <path fill="#110f2b" d="M66 156v-13h24v-18H62v-6h-5V98h6v-5h94v5h6v21h-5v6h-28v18h24v13z"/>
+              <path fill="#746481" d="M95 142v-22h30v22z"/>
+              <path fill="#dbc2a7" d="M96 142v-19h11v19zm-25 14v-9h78v9z"/>
+              <path fill="#ad8e8d" d="M63 100h94v16H63z"/>
+              <path fill="#ffdfad" d="M66 98h88v11H66z"/>
+              <path fill="#fff6dc" d="M68 98h62v5H68z"/>
+              <path fill="#473d59" d="M73 104h7v7h-7zm67 0h7v7h-7z"/>
+            </svg>
+            <div class="gantry" aria-hidden="true">
+              <i class="cable"></i>
+              <svg viewBox="0 0 220 156">
+                <defs>
+                  <g id="jaw">
+                    <path fill="#11112d" d="M76 29H55L18 70v34l30 35h37v-23H60L46 98V82l38-34z"/>
+                    <path fill="#686889" d="M73 36H57L24 72v29l27 32h29v-12H57L40 99V80l35-35z"/>
+                    <path fill="#d6d6e6" d="M63 36h-6L24 72v29l27 32h10l-27-33V76l34-40z"/>
+                    <path fill="#f9fbff" d="M24 74h6v22h-6zm28 52h22v5H52z"/>
+                    <path fill="#242044" d="M24 80h16v5H24zm27 40h6v11h-6z"/>
+                    <path fill="#f5942e" stroke="#17132f" stroke-width="4" d="M40 60l19-24 15 11-21 24z"/>
+                    <path fill="#ffd866" d="m43 59 17-20 5 4-17 20z"/>
+                  </g>
+                </defs>
+                <g class="finger"><use href="#jaw"/></g>
+                <g transform="translate(220 0) scale(-1 1)"><g class="finger"><use href="#jaw"/></g></g>
+                <path fill="#15122f" d="M85 14V0h50v14h20v7h8v33h-8v7H65v-7h-8V21h8v-7z"/>
+                <path fill="#8887a2" d="M91 2h38v13H91z"/>
+                <path fill="#db6b2d" d="M64 25h7v-5h78v5h7v24h-7v6H71v-6h-7z"/>
+                <path fill="#ffbd37" d="M64 25h92v17H64z"/>
+                <path fill="#fff299" d="M71 20h78v6H71z"/>
+                <path fill="#36203b" d="m76 47 13-19h11L87 47zm21 0 13-19h11l-13 19zm21 0 13-19h11l-13 19z"/>
+                <path fill="#19223a" d="M67 32h8v8h-8zm78 0h8v8h-8z"/>
+              </svg>
+            </div>
           </div>
-          <div class="jobs"></div>
         </div>
-        <footer>
-          <button data-about>About me <span data-icon="user"></span></button>
-          <a href="#home">Back to top <span data-icon="up"></span></a>
-        </footer>
+      </section>
+
+      <section id="contact" tabindex="-1" aria-labelledby="contact-heading">
+        <article class="window invitation" inert>
+          <div class="titlebar">
+            <span data-icon="letter"></span> New message
+            <a class="dismiss" href="#experience" aria-label="Dismiss and return to experience" data-icon="close"></a>
+          </div>
+          <div class="welcome">
+            <div class="mascot" aria-hidden="true">
+              <svg viewBox="0 0 48 42" shape-rendering="crispEdges">
+                <path fill="#111747" d="M5 10h38v2h2v23h-2v2H5v-2H3V12h2z"/>
+                <path fill="#9eafff" d="M5 12h38v23H5z"/>
+                <path fill="#4f67dd" d="m5 13 19 12 19-12v4L24 29 5 17z"/>
+                <path fill="#e2ebff" d="m5 33 15-11h8l15 11v2H5z"/>
+                <path fill="#fff" d="M5 12h38v2L24 27 5 14z"/>
+                <path fill="#17113c" d="M14 15h3v-2h5v2h4v-2h5v2h3v8h-2v2h-2v2h-2v2h-2v2h-4v-2h-2v-2h-2v-2h-2v-2h-2z"/>
+                <path fill="#ff4c77" d="M16 17h3v-2h3v2h4v-2h3v2h3v5h-2v2h-2v2h-2v2h-4v-2h-2v-2h-2v-2h-2z"/>
+                <path fill="#ffedf4" d="M18 17h3v3h-3z"/>
+              </svg>
+              <i></i><i></i><i></i>
+            </div>
+            <div>
+              <h2 id="contact-heading">Get in <span>touch!</span></h2>
+              <p>Have a project in mind or just want to talk robots? I’d love to hear from you.</p>
+              <div class="email"></div>
+            </div>
+          </div>
+          <div class="socials"></div>
+        </article>
       </section>
     </main>
   </div>
