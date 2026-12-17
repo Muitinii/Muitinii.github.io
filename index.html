@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Justin Tam’s mechatronics engineering portfolio, selected projects, experience and résumé.">
-  <title>Justin's World</title>
+  <title>Justin Tam — Mechatronics Engineering</title>
   <link rel="preload" href="assets/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="startup.css">
   <link rel="icon" href="assets/tam.svg">
@@ -20,16 +20,30 @@
   <script defer src="startup.js"></script>
 </head>
 <body>
-  <dialog id="startup" aria-labelledby="game-title">
+  <dialog id="startup" aria-label="Justin Tam’s engineering portfolio">
     <canvas aria-hidden="true"></canvas>
     <div class="screen">
       <div class="hud" aria-hidden="true">
         <span class="play">PLAY <i></i></span><span>CH 01</span>
       </div>
       <div class="splash">
-        <img class="splash-logo" width="212" height="66" src="assets/tam.svg" alt="">
-        <h2 id="game-title">Justin<em>'</em>s World</h2>
-        <button class="enter"><i></i>Enter</button>
+        <div class="marque">
+          <svg class="ribbons" viewBox="0 0 1600 360" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <path id="lane" d="M-20 288H132Q159 288 178 269L248 199Q267 180 294 180H1306Q1333 180 1352 161L1422 91Q1441 72 1468 72H1620"/>
+            </defs>
+            <use href="#lane" y="-28" stroke="var(--teal)"/>
+            <use href="#lane" stroke="var(--red)"/>
+            <use href="#lane" y="28" stroke="var(--orange)"/>
+          </svg>
+          <div class="emblem">
+            <img class="splash-logo" width="212" height="66" src="assets/tam.svg" alt="TAM">
+          </div>
+        </div>
+        <button class="enter" type="button">
+          Enter
+          <span class="chevrons" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
       </div>
       <div class="hud">
         <div class="lives" aria-hidden="true"><i></i><i></i><i></i></div>

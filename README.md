@@ -1,4 +1,4 @@
-# Justin’s World
+# Justin Tam — Mechatronics Engineering
 
 Justin Tam’s mechatronics portfolio is a static site for GitHub Pages.
 Run `python3 -m http.server 3000 --bind 127.0.0.1` from this directory and
@@ -6,7 +6,7 @@ visit `http://127.0.0.1:3000/`. No package installation or build step is needed.
 
 ## Explore the portfolio
 
-- Press Enter on the CRT opening to start the full-screen introduction.
+- Press Enter or tap the striped button on the TAM opening screen to reveal the introduction.
   The icons below the biography link to GitHub, LinkedIn and email.
 - Scroll down to tune the CRT to Channel 02. A TAM cartridge appears
   while the project library comes into view. The covers drift left at one

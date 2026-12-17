@@ -1,5 +1,10 @@
-/* The three layers of the CRT are the signal, the game, and the glass. */
+/* The CRT glass and controls pick up the inks in the TAM badge. */
 #startup {
+  --cream: #fff3d8;
+  --ink: #312741;
+  --teal: #137e97;
+  --red: #e95142;
+  --orange: #ff9922;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -9,11 +14,9 @@
   padding: 0;
   margin: 0;
   border: 0;
-  border-radius: 0;
-  color: white;
-  background: radial-gradient(ellipse at 50% 45%, #13112a 0%, #060614 41%, #020207 77%, #000);
+  color: var(--cream);
+  background: radial-gradient(ellipse at 50% 46%, #30243a, #131121 49%, #080712 80%, #030307);
   overflow: hidden;
-  animation: none;
   isolation: isolate;
   user-select: none;
 }
@@ -27,197 +30,200 @@
 }
 #startup::before, #startup::after { content: ''; z-index: 2; }
 #startup::before {
-  background: repeating-linear-gradient(transparent 0 2px, #0003 2px 4px),
-              repeating-linear-gradient(90deg,#ff182005 0 1px,#4bff6505 1px 2px,#1135ff05 2px 3px);
-  box-shadow: inset 0 0 9vmin #000;
+  background: repeating-linear-gradient(transparent 0 2px, #140b1e30 2px 4px);
+  box-shadow: inset 0 0 11vmin #000c;
 }
 #startup::after {
   inset: 1.5vmin;
   width: auto;
   height: auto;
   border-radius: 6% / 9%;
-  border: 2px solid #acaef31c;
-  box-shadow: 0 0 0 2vmin #020205,inset 0 0 22px #ceceff0c, inset 0 0 6px #c3c5ff1a;
+  border: 2px solid #ffe1b023;
+  box-shadow: 0 0 0 2vmin #030307, inset 0 0 22px #ffdeb00b, inset 0 0 6px #fdd5a717;
 }
 .screen {
   position: relative;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 4vw;
-  --hud-inset: max(32px, 6vmin);
+  display: grid;
+  place-items: center;
+  --hud-inset: max(27px, 6vmin);
 }
 .hud {
   position: absolute;
-  left: max(6vw, var(--hud-inset));
-  right: max(6vw, var(--hud-inset));
+  inset-inline: max(6vw, var(--hud-inset));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #f4f3ff;
-  font: 400 clamp(24px, 3.8vmin, 44px)/1 'VT323', monospace;
-  text-shadow: -1.5px 0 #33eaff, 1.5px 0 #ff498f, 0 0 10px #c6baff99;
+  font: 400 clamp(23px, 3.8vmin, 44px)/1 'VT323', monospace;
+  text-shadow: 1px 2px #924538, 0 0 12px #ffca7b44;
   letter-spacing: .055em;
 }
 .hud:first-child { top: var(--hud-inset); }
 .hud:last-child { bottom: var(--hud-inset); }
-.play,.audio,.lives { display: inline-flex; align-items: center; }
+.play, .audio, .lives { display: inline-flex; align-items: center; }
 .play { gap: .36em; }
-.play i,.enter i {
+.play i {
   display: block;
-  height: .76em;
-  width: .58em;
-  background: currentColor;
+  height: .58em;
+  width: .46em;
+  background: var(--orange);
   clip-path: polygon(0 0,25% 0,25% 12.5%,50% 12.5%,50% 25%,75% 25%,75% 37.5%,100% 37.5%,100% 62.5%,75% 62.5%,75% 75%,50% 75%,50% 87.5%,25% 87.5%,25% 100%,0 100%);
 }
-.play i { height: .58em; width: .46em; }
-.lives { gap: .27em; filter: drop-shadow(0 0 6px #ff326b66); }
+.lives { gap: .27em; }
 .lives i {
-  display: block;
-  width: .87em;
+  width: .84em;
   aspect-ratio: 11/9;
   clip-path: polygon(0 22%,9% 22%,9% 11%,18% 11%,18% 0,36% 0,36% 11%,45% 11%,45% 22%,55% 22%,55% 11%,64% 11%,64% 0,82% 0,82% 11%,91% 11%,91% 22%,100% 22%,100% 44%,91% 44%,91% 56%,82% 56%,82% 67%,73% 67%,73% 78%,64% 78%,64% 89%,55% 89%,55% 100%,45% 100%,45% 89%,36% 89%,36% 78%,27% 78%,27% 67%,18% 67%,18% 56%,9% 56%,9% 44%,0 44%);
-  background: linear-gradient(#ffdbef,#ffdbef) 22% 26%/18% 13% no-repeat,
-    linear-gradient(#ff789f 22%,#ff446e 22% 65%,#e72e67 65%);
+  background: linear-gradient(var(--cream),var(--cream)) 22% 26%/18% 13% no-repeat,
+    linear-gradient(#fff3 22%,transparent 22% 65%,#15061933 65%), var(--teal);
 }
+.lives i:nth-child(2) { background-color: var(--red); }
+.lives i:last-child { background-color: var(--orange); }
 .audio {
   text-transform: uppercase;
-  font-size: .82em;
+  font-size: .87em;
   letter-spacing: .05em;
   gap: .3em;
   text-shadow: inherit;
-  padding-block: 8px;
-  margin-block: -8px;
+  min-height: 44px;
 }
 .audio svg { margin-right: .15em; width: 1em; height: auto; }
 .audio[aria-pressed=true] .muted,.audio[aria-pressed=false] .audible { display: none; }
-.audio:hover,.audio[aria-pressed=true] { color: #56ffdc; }
+.audio:hover,.audio[aria-pressed=true] :is(svg,span) { color: #ffa737; }
+.audio:focus-visible { outline-color: var(--cream); }
+
+/* Keep the horizontal part of each stripe centred on the badge on any display. */
 .splash {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: clamp(32px, 9vmin, 110px);
+  width: 100%;
 }
-.splash-logo {
-  width: min(40vmin, 385px);
-  height: auto;
-  filter: drop-shadow(0 0 16px #4740ec70) drop-shadow(0 0 44px #4762f42b);
-  animation: float 4s ease-in-out infinite;
+.marque { position: relative; display: grid; place-items: center; width: 100%; }
+.ribbons {
+  position: absolute;
+  width: 100%;
+  height: min(22.5vw, 35vh);
+  stroke-width: 21;
+  fill: none;
+  animation: trace .66s cubic-bezier(.24,.7,.18,1) both;
 }
-@keyframes float { 50% { transform: translateY(-4%) rotate(-1deg); } }
-#game-title {
-  font: 400 min(5.75vw, 10.5vh, 124px)/1.28 'Press Start 2P', monospace;
-  text-transform: uppercase;
-  letter-spacing: .036em;
-  word-spacing: -.25em;
-  margin: 5vmin 0 7vmin;
-  color: #fff;
-  text-shadow: -.04em 0 #45fffb, .045em 0 #ff5aab,
-               0 .07em #c8afff, .025em .125em #9754ff,
-               .05em .185em #5924bf, .055em .23em #230c68;
-  filter: drop-shadow(0 0 .13em #a67aff66);
-  transform: scaleY(1.17);
-  animation: tracking 7s steps(1) infinite;
-}
-#game-title em { margin-inline: -.19em; font-style: normal; }
-@keyframes tracking {
-  0%, 64%, 65.5%, 67%, 100% { transform: scaleY(1.17); }
-  64.6% { transform: translateX(.036em) skewX(-2deg) scaleY(1.17); }
-  66% { transform: translateX(-.05em) skewX(1deg) scaleY(1.17); }
-}
-.enter {
-  --neon: #61ffcf;
-  --step: .32em;
-  --cut: polygon(0 22%,var(--step) 22%,var(--step) 11%,calc(2 * var(--step)) 11%,calc(2 * var(--step)) 0,
-    calc(100% - 2 * var(--step)) 0,calc(100% - 2 * var(--step)) 11%,calc(100% - var(--step)) 11%,
-    calc(100% - var(--step)) 22%,100% 22%,100% 78%,calc(100% - var(--step)) 78%,
-    calc(100% - var(--step)) 89%,calc(100% - 2 * var(--step)) 89%,calc(100% - 2 * var(--step)) 100%,
-    calc(2 * var(--step)) 100%,calc(2 * var(--step)) 89%,var(--step) 89%,var(--step) 78%,0 78%);
+@keyframes trace { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.emblem {
   position: relative;
+  width: min(54vw, 93vh, 960px);
+  filter: drop-shadow(0 .75vmin #130f21) drop-shadow(0 1.4vmin 2vmin #050112af);
+  animation: lock-in .64s cubic-bezier(.15,.86,.2,1) both;
+}
+.splash-logo { width: 100%; height: auto; }
+.emblem::after {
+  content: '';
+  position: absolute;
+  inset: 3% 0 12%;
+  clip-path: polygon(7.9% 0, 98% 0, 90.5% 100%, .5% 100%);
+  background: linear-gradient(106deg,transparent 44%,#fff6 47%,#fff9 48%,transparent 49% 50%,#fff5 50% 53%,transparent 53%);
+  background-size: 260% 100%;
+  animation: glint 5.6s .5s ease-in-out infinite both;
+}
+@keyframes glint { 0% { background-position: 100% 0; } 20%,100% { background-position: 0 0; } }
+@keyframes lock-in {
+  from { opacity: 0; transform: translateX(-26vw) skewX(-18deg); }
+  55% { opacity: 1; transform: translateX(2.8vw) skewX(3deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* A slanted arcade key, with a stepped face and three moving arrowheads. */
+.enter {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: .65em;
-  padding: 1em 1.55em .92em;
-  color: var(--neon);
-  text-shadow: 0 0 .45em #5bfecc88;
+  gap: .95em;
+  min-height: 52px;
+  padding: .94em 1.38em .84em 1.55em;
+  font: 400 clamp(16px,2.65vmin,30px)/1 'Press Start 2P', monospace;
+  color: var(--ink);
   text-transform: uppercase;
-  font: 400 clamp(17px, 2.65vmin, 32px)/1 'Press Start 2P', monospace;
-  filter: drop-shadow(0 0 6px #00ffc466);
-  transition: transform .16s;
+  transition: translate .15s;
 }
-.enter::before,.enter::after {
+.enter::before, .enter::after {
   content: '';
   position: absolute;
   inset: 0;
+  transform: skewX(-16deg);
   z-index: -1;
-  clip-path: var(--cut);
-  background: var(--neon);
 }
-.enter::after { inset: max(3px, .145em); background: #061b1a; }
-.enter i { margin-top: -.13em; animation: pulse .9s steps(2) infinite; }
-@keyframes pulse { 50% { transform: translateX(.18em); } }
-.enter:hover,.enter:active { color: #031715; transform: scale(1.07); }
-.enter:hover::after,.enter:active::after { background: var(--neon); }
-.enter:focus-visible { outline: none; filter: drop-shadow(0 0 10px #00ffc485); }
-.audio:focus-visible { outline-color: #61ffcf; }
-
-@media (max-aspect-ratio: 4/5) {
-  .splash-logo { width: min(60vw, 30vh); }
-  #game-title { font-size: min(10.8vw, 8.5vh); margin: 5.4vh 0; max-width: 8.5em; }
-  .hud { font-size: 23px; }
-  .enter { font-size: min(4.5vw, 21px); }
+.enter::before {
+  background: var(--cream);
+  box-shadow: inset 0 .14em #fffdf3, inset 0 -.16em #e4c090, 0 .26em #9f4734, 0 .42em #411f29, 0 .63em .4em #04020b99;
+  transition: background-color .18s, box-shadow .14s;
+}
+.enter::after { inset: -.36em -.42em -.62em; border: 2px solid transparent; }
+.enter:focus-visible { outline: none; }
+.enter:focus-visible::after { border-color: #ffce78; }
+.chevrons { display: flex; margin-top: -.1em; }
+.chevrons i {
+  width: .72em;
+  height: 1.1em;
+  margin-left: -.13em;
+  clip-path: polygon(0 0,52% 0,100% 50%,52% 100%,0 100%,48% 50%);
+  background: var(--teal);
+  animation: chase 2.1s steps(3) infinite;
+}
+.chevrons i:nth-child(2) { background: var(--red); animation-delay: .12s; }
+.chevrons i:last-child { background: var(--orange); animation-delay: .24s; }
+@keyframes chase { 0%,28%,100% { transform: none; } 14% { transform: translateX(.16em); } }
+@media (hover:hover) {
+  .enter:hover { translate: 0 -.14em; }
+  .enter:hover::before { background: #ffdb91; }
+}
+.enter:active, .arriving .enter { translate: 0 .22em; }
+.enter:active::before, .arriving .enter::before {
+  box-shadow: inset 0 .15em #deb683, 0 .13em #833524, 0 .3em #251426;
+}
+@media (max-aspect-ratio: 1/1) {
+  .emblem { width: 79vw; }
+  .ribbons { width: 114%; height: 41vw; }
+  .splash { gap: clamp(40px, 8vh, 85px); }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .screen { --hud-inset: 6vmin; }
-  .splash-logo { width: 36vh; }
-  #game-title { font-size: 9.4vh; }
-  .enter { font-size: 4vh; }
+  .emblem { width: 84vh; }
+  .splash { gap: 7vh; }
+  .enter { min-height: 44px; font-size: clamp(13px, 3.7vh, 16px); }
+}
+@media (forced-colors: active) {
+  .enter { border: 2px solid ButtonText; }
+  .enter:focus-visible { outline: 3px solid Highlight; }
 }
 
-/* A single moving clip reveals the live site. The glow behind its edge
-   uses the same center, radius, and timing, without a full-screen filter. */
-:root { --opening: .62s .21s cubic-bezier(.52,0,.38,1); }
-#startup.arriving { pointer-events: none; }
-.arriving + #site {
-  position: relative;
-  animation: enter-world var(--opening) both;
+/* The reveal travels at the same 16-degree rake as the badge.
+   tan(16deg) * screen height is the horizontal offset of the lower edge. */
+#startup.arriving {
+  --wipe: .72s .1s cubic-bezier(.65,.04,.26,1) both;
+  --rake: 28.68dvh;
+  pointer-events: none;
+  animation: open-screen var(--wipe);
 }
 .arriving .screen::after {
   content: '';
   position: absolute;
-  width: 20vmax;
-  height: 20vmax;
-  top: var(--center);
-  left: 50%;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: #dbfffd;
-  box-shadow: 0 0 5px 2px #86fff8, 0 0 18px 4px #764bff;
-  animation: rim var(--opening) both;
+  z-index: 3;
+  inset: 0;
+  transform-origin: left top;
+  background: linear-gradient(90deg, var(--cream) 0 1vmin, var(--teal) 1vmin 6vmin, var(--red) 6vmin 11vmin, var(--orange) 11vmin 16vmin, transparent 16vmin);
+  animation: race-stripes var(--wipe);
 }
-.arriving .hud, .arriving .enter, #startup.arriving #game-title, #startup.arriving::after {
-  animation: recede-ui .27s ease-in both;
+@keyframes open-screen {
+  from { clip-path: polygon(-16vmin 0,100% 0,100% 100%,calc(-16vmin - var(--rake)) 100%); }
+  to { clip-path: polygon(calc(100% + var(--rake)) 0,100% 0,100% 100%,100% 100%); }
 }
-.arriving .splash-logo {
-  animation: fly-through .79s cubic-bezier(.54,0,.32,1) both;
-  will-change: transform;
-  filter: none;
+@keyframes race-stripes {
+  from { transform: translateX(-16vmin) skewX(-16deg); }
+  to { transform: translateX(calc(100% + var(--rake))) skewX(-16deg); }
 }
-@keyframes enter-world {
-  from { clip-path: circle(0 at 50% var(--center)); }
-  to { clip-path: circle(100vmax at 50% var(--center)); }
-}
-@keyframes rim {
-  from { transform: scale(0); }
-  to { transform: scale(10); }
-}
-@keyframes recede-ui {
-  to { opacity: 0; translate: 0 16px; }
-}
-@keyframes fly-through {
-  0% { transform: scale(1); }
-  20% { transform: scale(.94); }
-  100% { transform: scale(4.6) rotate(-8deg); }
+.arriving .emblem { animation: race-out .5s ease-in both; }
+@keyframes race-out {
+  20% { transform: translateX(-2%); }
+  100% { transform: translateX(134vw); }
 }

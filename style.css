@@ -378,8 +378,6 @@ img { max-width: 100%; height: auto; }
   aspect-ratio: 1;
 }
 .title-screen .socials a:hover { background: var(--mint); color: var(--navy); border-color: var(--mint); }
-#startup.arriving { transform: translateZ(0); }
-.arriving + #site { will-change: clip-path; opacity: .999; }
 #site.starting .title-screen > * { animation: start-title .62s .34s var(--ease) both; }
 #site.starting #greeting { animation-delay: .43s; }
 #site.starting #role { animation-delay: .54s; }
