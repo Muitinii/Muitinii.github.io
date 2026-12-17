@@ -84,7 +84,7 @@ function projectLibrary() {
     }
   }
   function select(index, manual = false) {
-    if (manual) chime([392 + index * 49]);
+    if (manual) effect('select', index);
     describe(index, manual);
     if (manual && !quiet) {
       motion = {from:position, delta:wrap(index - position), elapsed:0};
@@ -134,7 +134,7 @@ function projectLibrary() {
 
 function portfolioScroll() {
   const carousel = projectLibrary();
-  const workshop = createWorkshop();
+  const workshop = createWorkshop(() => coolDown(130));
   const sections = [...all('.portfolio > section')];
   const header = $('.site-header');
   const site = $('#site');
@@ -175,49 +175,67 @@ function portfolioScroll() {
   }
 
   const signal = $('.signal');
-  let tuningTo = null;
+  // A gesture gets one destination. Cover the native scroll first, then
+  // let the actual loader, gantry or CRT boot determine when we can move.
+  let readyAt = 0, pendingSection;
+  function coolDown(ms) {
+    readyAt = performance.now() + ms;
+  }
+  function busy() {
+    return !quiet && (performance.now() < readyAt ||
+      signal.classList.contains('tuning') || workshop.moving());
+  }
   function endSignal() {
-    tuningTo = null;
+    pendingSection = null;
     signal.classList.remove('tuning', 'preset');
   }
-  function tune(index, preset = false) {
-    if (quiet || $('dialog[open]') || tuningTo === index) return;
-    if (tuningTo !== null) {
-      endSignal();
-      // A quick reversal needs a fresh shutter and progress bar.
-      void signal.offsetWidth;
-    }
-    tuningTo = index;
-    $('.channel-id').textContent = index ? 'CH 02' : 'CH 01';
-    $('.loading').textContent = index ? 'Loading projects' : 'Loading About Me';
+  function tune(preset = false, destination = null) {
+    if (quiet || $('dialog[open]') || signal.classList.contains('tuning')) return;
+    pendingSection = destination;
     signal.classList.toggle('preset', preset);
     signal.classList.add('tuning');
-    effect('static');
-    chime(index ? [392, 523, 784] : [784, 523, 392], .26);
-    chime(index ? [784, 1047] : [523, 392], .98);
+    effect('cartridge');
   }
+  // Change the picture only once the shutters cover the viewport. Using
+  // the meter as the cue keeps this aligned even when a frame runs late.
+  function switchChannel() {
+    if (!pendingSection) return;
+    const section = pendingSection;
+    pendingSection = null;
+    section.scrollIntoView({block:'start', behavior:'instant'});
+    update();
+  }
+  signal.addEventListener('animationstart', event => {
+    if (event.animationName === 'read-game') switchChannel();
+  });
   signal.addEventListener('animationend', event => {
-    if (event.target === signal) endSignal();
+    if (event.target !== signal || event.animationName !== 'shutters') return;
+    switchChannel();
+    endSignal();
+    coolDown(100);
   });
   document.addEventListener('preferenceschange', () => {
+    switchChannel();
     endSignal();
+    readyAt = 0;
     aim(destination, true);
   });
   document.addEventListener('drawerchange', () => {
     if (!$('#options').inert) endSignal();
   });
-  // A tap during the loading picture dismisses it without following a
-  // cover link underneath. Wheel, touch panning and keyboard still work.
+  // Don't follow links hidden by the shutter or the departing television.
   site.addEventListener('click', event => {
-    if (signal.classList.contains('tuning') && event.target.closest('#home, .library') && event.detail) {
+    if ((signal.classList.contains('tuning') || site.classList.contains('hoisting')) &&
+        event.target.closest('#home, .library')) {
       event.preventDefault();
       event.stopPropagation();
-      endSignal();
     }
   }, true);
   window.addEventListener('pagehide', endSignal);
 
-  let previousIntro = 0;
+  function changeChannel(index) {
+    return (current === 0 && index === 1) || (current === 1 && index === 0);
+  }
   function update({direct = false} = {}) {
     const tops = sections.map(section => section.getBoundingClientRect().top);
     const height = innerHeight;
@@ -225,16 +243,10 @@ function portfolioScroll() {
     const slideIn = clamp(1 - tops[1] / height);
     const slideOut = clamp(1 - tops[2] / height);
     landscape.style.setProperty('--enter', slideIn);
-    // Native touch scrolling and the scrollbar can also cross the threshold.
-    if (direct || slideOut > 0) {
-      endSignal();
-    } else if (current >= 0) {
-      if (current === 0 && previousIntro < .14 && slideIn >= .14) tune(1);
-      if (current === 1 && previousIntro > .86 && slideIn <= .86) tune(0);
-      // A short drag can snap back before reaching the other section.
-      if ((tuningTo === 1 && slideIn === 0) || (tuningTo === 0 && slideIn === 1)) endSignal();
-    }
-    previousIntro = slideIn;
+    if (direct || index > 1) endSignal();
+    // Only unmanaged scrolling (for example, keyboard tabbing) needs a
+    // fallback. A change under the closed shutter already owns its loader.
+    else if (changeChannel(index) && !signal.classList.contains('tuning')) tune();
     aim(slideOut, direct || current < 0);
     intro.style.setProperty('--leave', slideIn);
     library.style.setProperty('--away', Math.max(1 - slideIn, slideOut));
@@ -260,12 +272,13 @@ function portfolioScroll() {
   // distant screen, so no intermediate section can start its own animation.
   function jump(section, animate = true) {
     resetSwipe();
+    readyAt = 0;
     const from = current;
     section.scrollIntoView({block:'start', behavior:'instant'});
     update({direct:true});
     section.focus({preventScroll:true});
     if (animate && (section.id === 'projects' || (section.id === 'home' && from === 1))) {
-      tune(section.id === 'projects' ? 1 : 0, true);
+      tune(true);
     }
   }
   document.addEventListener('click', event => {
@@ -283,9 +296,12 @@ function portfolioScroll() {
   });
 
   function go(index) {
-    if (!sections[index]) return;
-    if ((current === 0 && index === 1) || (current === 1 && index === 0)) tune(index);
-    else if (index !== tuningTo) endSignal();
+    if (!sections[index] || busy()) return;
+    if (!quiet && changeChannel(index)) {
+      tune(false, sections[index]);
+      return;
+    }
+    coolDown(550);
     sections[index].scrollIntoView({block:'start', behavior:quiet ? 'instant' : 'smooth'});
   }
   function nativeScroll(event, direction) {
@@ -298,52 +314,53 @@ function portfolioScroll() {
   document.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
         $('dialog[open]') || !$('#options').inert) return;
-    const direction = {ArrowUp:-1, PageUp:-1, ArrowDown:1, PageDown:1}[event.key];
+    const space = event.key === ' ' && !event.target.closest('a, button');
+    const direction = space ? 1 : {ArrowUp:-1, PageUp:-1, ArrowDown:1, PageDown:1}[event.key];
     if (direction && !nativeScroll(event, direction)) {
       event.preventDefault();
+      if (busy() || event.repeat) return;
       const destination = sections[current + direction];
       destination?.focus({preventScroll:true});
       go(current + direction);
     } else if (current === 1 && event.key === 'Enter' && !event.target.closest('a, button')) {
       event.preventDefault();
-      carousel.open();
+      if (!busy()) carousel.open();
     }
   });
 
-  // Let the browser track the finger, but keep its snap-back animation
-  // from competing with the destination chosen for a short swipe.
-  let touch, settleTimer, snapTimer;
-  function resetSwipe() {
-    touch = null;
-    clearTimeout(settleTimer);
-    clearTimeout(snapTimer);
-    root.style.scrollSnapType = '';
-  }
+  // A swipe chooses a single neighbouring screen. Keep native scrolling
+  // for long text and zoomed pages, and let pinch gestures pass through.
   const page = $('.portfolio');
+  let touch;
+  function resetSwipe() { touch = null; }
   page.addEventListener('touchstart', event => {
     if (event.touches.length !== 1 || window.visualViewport?.scale > 1) return resetSwipe();
-    clearTimeout(settleTimer);
-    clearTimeout(snapTimer);
     const point = event.touches[0];
-    touch = {index: current, x: point.clientX, y: point.clientY, start: scrollY};
-    root.style.scrollSnapType = 'none';
+    touch = {x:point.clientX, y:point.clientY, blocked:busy(), index:current};
   }, {passive:true});
+  page.addEventListener('touchmove', event => {
+    if (!touch || event.touches.length !== 1 || !event.cancelable) return resetSwipe();
+    const point = event.touches[0];
+    const dy = touch.y - point.clientY;
+    if (Math.abs(dy) > Math.abs(touch.x - point.clientX) && nativeScroll(event, dy)) {
+      return resetSwipe();
+    }
+    event.preventDefault();
+  }, {passive:false});
   page.addEventListener('touchcancel', resetSwipe, {passive:true});
   page.addEventListener('touchend', event => {
     if (!touch) return;
-    const {index, x, y, start} = touch;
-    touch = null;
+    const {x, y, blocked, index} = touch;
+    resetSwipe();
+    if (blocked || busy() || current !== index) return;
     const point = event.changedTouches[0];
     const dx = x - point.clientX;
     const dy = y - point.clientY;
     if (Math.abs(dx) > Math.abs(dy)) {
       if (index === 1 && Math.abs(dx) > 45) carousel.swipe(Math.sign(dx));
-    } else if (Math.abs(dy) > 45 && !nativeScroll(event, dy) && Math.abs(scrollY - start) > 5) {
-      settleTimer = setTimeout(() => go(index + Math.sign(dy)), 45);
-      snapTimer = setTimeout(resetSwipe, 800);
-      return;
+    } else if (Math.abs(dy) > 45 && !nativeScroll(event, dy)) {
+      go(index + Math.sign(dy));
     }
-    resetSwipe();
   }, {passive:true});
 
   // Count one wheel gesture per screen, ignoring the tail of a trackpad flick.
@@ -358,7 +375,7 @@ function portfolioScroll() {
     const fresh = now - lastWheel > 145;
     lastWheel = now;
     if (fresh) delta = 0;
-    if (now - moved < 410 || (!fresh && delta === 0 && Math.abs(amount) < 35)) return;
+    if (busy() || now - moved < 410 || (!fresh && delta === 0 && Math.abs(amount) < 35)) return;
     delta += event.deltaMode ? amount * 32 : amount;
     if (Math.abs(delta) < 26) return;
     moved = now;

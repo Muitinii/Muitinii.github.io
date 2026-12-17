@@ -6,7 +6,6 @@ const icons = {
   power: '<path d="M12 2v9M6.5 5.6a9 9 0 1 0 11 0" stroke-width="2.8"/>',
   user: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-7 16-7 16 0v2"/>',
   sound: '<path fill="currentColor" stroke="none" d="M1 9h4l6-5v16l-6-5H1z"/><path class="muted" d="m16 9 6 6m-6 0 6-6"/><path class="audible" d="M15 8q4 4 0 8M18 5q7 7 0 14"/>',
-  letter: '<g stroke="none" fill="currentColor"><path d="M1 5h22v2h-2v2h-3v2h-3v2H9v-2H6V9H3V7H1zm0 4h2v2h3v2h3v2h6v-2h3v-2h3V9h2v10H1z"/><circle cx="21" cy="5" r="4" fill="#ff5982" stroke="#304dda" stroke-width="1.5"/></g>',
   trophy: '<path d="M3 4h18v2h2v7h-2v2h-4v2h-3v3h4v2H6v-2h4v-3H7v-2H3v-2H1V6h2zm1 4v4h3V8zm13 0v4h3V8z" fill="#ffbe30" stroke="none" fill-rule="evenodd"/><path d="M8 6h2v6H8z" fill="#fff" stroke="none"/>',
   bolt: '<path fill="#9065fc" stroke="none" d="M11 1h8v3h-2v3h-2v3h6v2h-2v2h-2v2h-2v2h-2v2h-2v2H8v-5h2v-4H4v-3h2V7h2V4h3z"/>',
   flask: '<path d="M8 3h8M10 3v7L3 20v1h18v-1l-7-10V3"/><path fill="#0cdbbb" stroke="none" d="M9 14h6l4 6H5z"/>',
@@ -93,49 +92,112 @@ function voice(type, from, to, duration, level, delay = 0, attack = .004) {
   volume.gain.linearRampToValueAtTime(level, start + attack);
   volume.gain.exponentialRampToValueAtTime(.0001, start + duration);
   volume.connect(output);
-  source.start(start);
+  if (type === 'noise') source.start(start, Math.random() * .3);
+  else source.start(start);
   source.stop(start + duration);
 }
 
-function chime(notes, delay = 0) {
-  if (!enableAudio()) return;
-  notes.forEach((hz, i) => voice('square', hz, hz, .17, .035, delay + i * .068));
+// Damped, inharmonic partials stand in for the ringing case, metal parts
+// and desk. A small variation keeps successive key presses from repeating.
+function strike(pitch, level, length, delay = 0, metal = false) {
+  const ratios = metal ? [1, 1.488, 2.71, 4.182] : [1, 1.76, 2.56, 4.36];
+  const base = pitch * (.985 + Math.random() * .03);
+  ratios.forEach((ratio, i) => {
+    const freq = base * ratio;
+    voice('sine', freq * (metal ? 1.004 : 1.05), freq, length / (1 + i * .56),
+      level / (1 + i * .9), delay, .001);
+  });
 }
-
-function effect(name) {
+function keyClick(pitch, delay = 0) {
+  voice('noise', 4400, 790, .024, .17, delay, .001);
+  strike(pitch, .064, .084, delay);
+  strike(pitch * 1.63, .027, .055, delay + .038);
+}
+function effect(name, index = 0) {
   if (!enableAudio()) return;
   switch (name) {
+    case 'key':
+      keyClick(340);
+      break;
+    case 'slide':
+      keyClick(285);
+      voice('noise', 650, 2550, .24, .052, .012, .063);
+      strike(510, .032, .09, .18);
+      break;
+    case 'select':
+      keyClick(368 + index * 56);
+      break;
     case 'static':
-      voice('noise', 4200, 900, .34, .15);
-      voice('noise', 900, 5200, .16, .09, .095);
+      voice('noise', 4100, 960, .25, .1);
+      voice('noise', 920, 4700, .14, .075, .082);
+      break;
+    case 'start':
+      keyClick(235);
+      voice('noise', 530, 3270, .52, .09, .07, .24);
+      strike(392, .05, .4, .18, true);
+      strike(784, .04, .45, .31, true);
+      break;
+    case 'cartridge':
+      // Plastic sliding into a slot, spring latch, then a short data read.
+      voice('noise', 720, 1840, .17, .11, 0, .07);
+      strike(238, .087, .14, .098);
+      keyClick(460, .151);
+      [.26, .31, .4, .44, .51, .6, .65].forEach((time, i) => {
+        voice('noise', 900 + i * 325, 420, .024, .077, time, .001);
+        voice('triangle', i % 2 ? 246 : 492, 185, .027, .027, time);
+      });
+      strike(731, .038, .275, .76, true);
       break;
     case 'drop':
-      voice('noise', 1900, 290, .49, .15, 0, .33);
-      voice('triangle', 540, 83, .48, .047, 0, .24);
+      voice('noise', 2200, 390, .51, .17, 0, .34);
+      voice('sine', 179, 51, .485, .068, 0, .29);
       break;
     case 'thump':
-      voice('sine', 148, 42, .36, .32);
-      voice('triangle', 300, 71, .21, .13);
-      voice('noise', 1300, 95, .27, .48);
+      voice('noise', 1450, 98, .15, .37, 0, .001);
+      voice('sine', 113, 43, .36, .19);
+      strike(125, .14, .33);
+      strike(483, .037, .096, .017);
       break;
     case 'knock':
-      voice('sine', 195, 64, .22, .24);
-      voice('noise', 2400, 210, .2, .28);
-      voice('triangle', 355, 110, .11, .075, .154);
+      strike(152, .12, .26);
+      voice('noise', 2100, 290, .094, .22);
+      strike(319, .047, .084, .092);
+      strike(361, .024, .045, .163);
+      break;
+    case 'winch':
+      // Accelerating motor and the teeth of the reel passing the pawl.
+      voice('triangle', 78, 174, .57, .035, 0, .18);
+      voice('noise', 470, 1330, .58, .08, 0, .21);
+      for (let i = 0; i < 10; i++) {
+        voice('noise', 2410, 620, .03, .072, .062 * i - i * i * .0015, .001);
+      }
       break;
     case 'clamp':
-      voice('noise', 5300, 630, .13, .23);
-      voice('triangle', 1240, 310, .12, .059);
-      voice('triangle', 108, 236, .55, .046, .09, .11);
+      strike(336, .082, .24, 0, true);
+      strike(564, .051, .16, .042, true);
+      voice('noise', 4430, 670, .11, .23);
       break;
     case 'tune':
-      voice('noise', 3300, 550, .16, .14);
-      voice('triangle', 1400, 490, .053, .042);
+      keyClick(614);
+      voice('noise', 3980, 1010, .13, .123, .035);
+      break;
+    case 'off':
+      keyClick(287);
+      voice('sine', 913, 118, .19, .026, .018);
       break;
     case 'boot':
-      effect('static');
-      voice('sine', 220, 1450, .37, .045, .05);
-      chime([247, 494, 740], .31);
+      keyClick(311);
+      voice('sine', 60, 60, .77, .046, .02, .089);
+      voice('noise', 3300, 860, .45, .13, .052, .08);
+      voice('sine', 2510, 3040, .33, .009, .1, .05);
+      strike(329, .044, .38, .44, true);
+      strike(494, .036, .38, .55, true);
+      break;
+    case 'message':
+      // The two tines of a mechanical doorbell, with a quiet second strike.
+      strike(880, .056, .6, 0, true);
+      strike(659, .065, .74, .131, true);
+      strike(661, .019, .5, .158, true);
       break;
   }
 }
@@ -160,12 +222,12 @@ function options() {
       if (output) output.gain.setTargetAtTime(sound ? 1 : 0, audio.currentTime, .005);
       update();
       try { sessionStorage.setItem('sound', sound ? 'on' : 'off'); } catch {}
-      if (toggle.closest('#startup')) effect('static');
-      chime([494, 740]);
+      effect(toggle.closest('#startup') ? 'static' : 'key');
     });
   }
   document.addEventListener('click', event => {
-    if (event.target.closest('.menu, #options a, .dismiss')) chime([660]);
+    if (event.target.closest('.menu')) effect('slide');
+    else if (event.target.closest('#options a, .dismiss, .copy')) effect('key');
   });
 }
 

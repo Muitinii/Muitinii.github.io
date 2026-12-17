@@ -1,6 +1,6 @@
 'use strict';
 
-function createWorkshop() {
+function createWorkshop(onSettled) {
   const site = $('#site');
   const desk = $('.desk');
   const rig = $('.rig');
@@ -34,7 +34,6 @@ function createWorkshop() {
     display.scrollTop = 0;
     if (focus) back.focus({preventScroll:true});
     effect('tune');
-    chime([440, 660], .045);
   }
 
   function directory() {
@@ -42,7 +41,7 @@ function createWorkshop() {
     channels.hidden = false;
     channels.children[selected].focus({preventScroll:true});
     display.scrollTop = 0;
-    chime([660, 440]);
+    effect('key');
   }
   [...channels.children].forEach((button, i) => button.addEventListener('click', () => tune(i, true)));
   back.addEventListener('click', directory);
@@ -56,11 +55,7 @@ function createWorkshop() {
     display.inert = !on;
     power.setAttribute('aria-pressed', on);
     if (silent) return;
-    if (on) effect('boot');
-    else {
-      effect('tune');
-      chime([220, 110]);
-    }
+    effect(on ? 'boot' : 'off');
   }
   power.addEventListener('click', () => switchTV(!tv.classList.contains('on')));
   function changeChannel(delta) {
@@ -116,6 +111,7 @@ function createWorkshop() {
       jolt += Math.sin(t * 3 * Math.PI) * (1 - t) ** 2;
     });
     desk.style.setProperty('--jolt', `${jolt * 3}px`);
+    site.style.setProperty('--message', popup);
     invitation.inert = !onContact;
     invitation.style.opacity = Math.min(1, popup * 2);
     invitation.style.transform = quiet ? 'none' :
@@ -125,8 +121,11 @@ function createWorkshop() {
       if (previous === 0 && time > 0) effect('drop');
       if (previous < first && time >= first) effect('thump');
       if (previous < second && time >= second) effect('knock');
+      if (previous === landed && time > landed) effect('winch');
       if (previous < landed + 680 && time >= landed + 680) effect('clamp');
-      if (!returning && previous < collected - 300 && time >= collected - 300) chime([523, 659, 784]);
+      if (previous < landed + 730 && time >= landed + 730) effect('winch');
+      if (previous === collected && time < collected) effect('winch');
+      if (!returning && previous < collected - 300 && time >= collected - 300) effect('message');
     }
     const powered = t => t >= 940 && t < landed + 700;
     if (powered(time) !== powered(previous)) switchTV(powered(time), quiet);
@@ -146,6 +145,7 @@ function createWorkshop() {
       site.classList.remove('hoisting');
     }
     frame = time === target ? null : requestAnimationFrame(tick);
+    if (!frame && !quiet) onSettled();
   }
 
   let entrance;
@@ -161,6 +161,7 @@ function createWorkshop() {
       switchTV(false, true);
       paint(time);
       if (target === collected && !quiet) {
+        effect('message');
         entrance = invitation.animate([
           {opacity:.5, transform:'translateY(14px) scale(.91)'},
           {opacity:1, transform:'none'}
@@ -178,5 +179,9 @@ function createWorkshop() {
   }
   document.addEventListener('preferenceschange', () => show($('.site-header').dataset.section));
   paint(0);
-  return {show};
+  function moving() {
+    return !!frame || entrance?.playState === 'running' ||
+      display.getAnimations().some(animation => animation.playState === 'running');
+  }
+  return {show, moving};
 }

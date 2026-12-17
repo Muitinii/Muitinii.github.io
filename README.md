@@ -8,14 +8,14 @@ visit `http://127.0.0.1:3000/`. No package installation or build step is needed.
 
 - Press Enter or tap the striped button on the TAM opening screen to reveal the introduction.
   The icons below the biography link to GitHub, LinkedIn and email.
-- Scroll down to tune the CRT to Channel 02. A TAM cartridge appears
-  while the project library comes into view. The covers drift left at one
+- Scroll down to load Projects. A TAM cartridge appears for a little over
+  a second while the CRT changes screens. The covers drift left at one
   cover every nine seconds and pause when you point at one or focus it
   with the keyboard.
   Click any cover to read its case study. The dots and horizontal swipes
   move the row to a specific project. Enter opens the featured project
-  when browsing the section. Scroll back up to tune to Channel 01 and
-  return to **About Me**.
+  when browsing the section. Scroll back up to return to **About Me**
+  through the same loading screen.
 - Scroll again to pull back through the workshop window. The TV drops
   onto its stand and boots. Select a role on the screen,
   or use CH− and CH+ to change roles. **All roles** and Escape return to
@@ -26,9 +26,12 @@ visit `http://127.0.0.1:3000/`. No package installation or build step is needed.
   up or close the message to return to the same role.
 - The three-line menu connects **About Me** to the introduction. Choosing
   **Projects** plays the cartridge loader, including from a case study.
-  Choose **Contact** to go straight to the
-  message. The same shortcut works from a case study or a direct link to
+  Choose **Contact** to go straight to the message. The same shortcut
+  works from a case study or a direct link to
   `index.html#contact`. Scrolling up from the message brings the TV back.
+- While the cartridge is loading, the TV is moving or the display is
+  starting up, additional page gestures are ignored. The menu still lets
+  you jump directly to another section.
 - Sound effects start with the first interaction. Mute them on the opening
   screen or with the speaker button. The choice lasts for the browser session.
   System reduced motion disables the automatic carousel and skips animations.
@@ -60,9 +63,9 @@ Edit the trusted HTML and text in [content.js](content.js).
 
 - `index.html`, `startup.css` and `startup.js` contain the intro.
 - `library.js` controls the project carousel and scrolling between sections.
-- `workshop.js` controls the TV, claw and contact message. The animation
-  runs forward or backward from the current frame when a scroll changes
-  the destination. `workshop.css` styles the TV and contact screen.
+- `workshop.js` coordinates the TV, claw and contact message.
+  `workshop.css` styles the TV and contact screen. The workbench background
+  is `assets/bench.webp` and the static texture is `assets/snow.webp`.
 - `site.js` renders the profile, navigation, detail pages and résumé.
   It synthesizes all audio effects locally with the Web Audio API.
 - `transitions.css` controls the CRT shutter, cartridge and progress bar.
@@ -73,14 +76,16 @@ Edit the trusted HTML and text in [content.js](content.js).
   cartridge, TV and browser tab.
 - `assets/stand.svg` is the illustrated TV stand and cutting mat.
 - `style.css` defines the console layout, transitions and print styles.
-- `assets/fonts/` contains the local fonts and their licenses. Oxanium
-  is used for reading text, with Jersey 10, Press Start 2P and VT323 for
-  headings and display elements.
+- `assets/fonts/` contains the local fonts and their licenses. VT323 sets
+  the descriptions and message text. Jersey 10 and Press Start 2P are
+  used for display text, and Oxanium for the navigation and résumé.
 
 ## Check after editing
 
-1. Try the full route with a wheel, keyboard and touch. Reverse direction
-   during the claw pickup and check that the TV returns to the desk.
+1. Try the full route with a wheel, keyboard and touch. Check that
+   moving between About Me and Projects plays one loading animation per
+   trip. Scroll up twice quickly from Experience. The claw should finish
+   the pickup and the page should settle on Projects.
 2. Open each project and check **All projects**, browser Back and
    **Next project**. Test the selection and detail links directly.
 3. Check the menu, social links, copy email, audio, reduced motion and About me.

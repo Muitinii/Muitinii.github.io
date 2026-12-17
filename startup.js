@@ -97,11 +97,7 @@ function startGame() {
     playing = true;
     stop();
     remember({entered:true});
-    if (enableAudio()) {
-      voice('triangle', 260, 94, .1, .12);
-      voice('noise', 550, 3200, .53, .1, .07, .24);
-      chime([392, 523, 784], .25);
-    }
+    effect('start');
     const section = document.getElementById(location.hash.slice(1)) || $('#home');
     section.scrollIntoView({behavior: 'instant'});
     const site = $('#site');

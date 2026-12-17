@@ -1,5 +1,5 @@
 /* The two edges of the CRT close on the current scene, then open on a new channel. */
-#site { --switch: 1.46s; }
+#site { --switch: 1.16s; }
 .signal {
   position: fixed;
   inset: 0;
@@ -13,7 +13,10 @@
 }
 .signal.tuning { display: grid; animation: shutters var(--switch) both; }
 /* Start with the shutters closed when the menu changes the page instantly. */
-.signal.preset { animation-delay: -.16s; }
+.signal.preset,
+.signal.preset :is(.signal-beam, .loader, .game-pack),
+.signal.preset ~ .portfolio .slot { animation-delay: -.13s; }
+.signal.preset .meter::before { animation-delay: .1s; }
 @keyframes shutters {
   0%, 100% { clip-path: polygon(0 0,100% 0,100% 0,0 0,0 100%,100% 100%,100% 100%,0 100%); }
   11%, 82% { clip-path: polygon(0 0,100% 0,100% 50.1%,0 50.1%,0 49.9%,100% 49.9%,100% 100%,0 100%); }
@@ -37,15 +40,6 @@
   0%, 9%, 87%, 100% { opacity: 0; scale: 1 1; }
   11%, 82% { opacity: 1; scale: 1 1; }
   20%, 77% { opacity: 0; scale: .01 2; }
-}
-.station {
-  position: absolute;
-  inset: 6% 6% auto;
-  display: flex;
-  justify-content: space-between;
-  font: 400 clamp(22px,4vmin,44px)/1 'VT323',monospace;
-  color: #fff3d8;
-  text-shadow: 0 0 12px #fc9a2875;
 }
 .loader {
   text-align: center;
@@ -93,7 +87,7 @@
 }
 .meter {
   height: clamp(15px, 2.5vmin, 25px);
-  width: 90%;
+  width: min(42vmin, 310px);
   margin: auto;
   border: 2px solid #fff3d8;
   box-shadow: 0 0 15px #ff992250;
@@ -104,7 +98,7 @@
   display: block;
   height: 100%;
   background: repeating-linear-gradient(90deg,#ff9922 0 5.25%,transparent 5.25% 6.25%);
-  animation: read-game .7s .27s steps(16) both;
+  animation: read-game .54s .23s steps(16) both;
 }
 @keyframes read-game { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
