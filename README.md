@@ -14,15 +14,19 @@ visit `http://127.0.0.1:3000/`. No package installation or build step is needed.
   with the keyboard.
   Click any cover to read its case study. The dots and horizontal swipes
   move the row to a specific project. Enter opens the featured project
-  when browsing the section.
+  when browsing the section. Scroll back up to tune to Channel 01 and
+  return to **About Me**.
 - Scroll again to pull back through the workshop window. The TV drops
   onto its stand and boots. Select a role on the screen,
   or use CH− and CH+ to change roles. **All roles** and Escape return to
   the list. The red button switches the TV off and on. **Résumé** opens
-  the printable résumé.
+  the printable résumé. Scrolling up to Projects makes the gantry grip the
+  TV and lift it clear before the covers reappear.
 - Scroll down again to lift the TV and open **Get in touch**. Scroll back
   up or close the message to return to the same role.
-- Open the three-line menu and choose **Contact** to go straight to the
+- The three-line menu connects **About Me** to the introduction. Choosing
+  **Projects** plays the cartridge loader, including from a case study.
+  Choose **Contact** to go straight to the
   message. The same shortcut works from a case study or a direct link to
   `index.html#contact`. Scrolling up from the message brings the TV back.
 - Sound effects start with the first interaction. Mute them on the opening
@@ -39,7 +43,8 @@ The biography, location, work history, education and projects are samples.
 Edit the trusted HTML and text in [content.js](content.js).
 
 1. Update `profile`, including the example email and LinkedIn destination.
-   Check the GitHub link, education, skills and About me story.
+   Check the GitHub link, education, skills and `profile.intro`. The older
+   sample paragraphs in `profile.about` are unused.
 2. Update `experience` for both the workshop and the résumé. To use an
    existing PDF, add it to `assets/` and change `profile.resume` to its path.
    Update the example data even then, since `resume.html` is directly accessible.
@@ -61,11 +66,14 @@ Edit the trusted HTML and text in [content.js](content.js).
 - `site.js` renders the profile, navigation, detail pages and résumé.
   It synthesizes all audio effects locally with the Web Audio API.
 - `transitions.css` controls the CRT shutter, cartridge and progress bar.
+- `assets/sunset.webp`, `sunset-mid.webp` and `sunset-tall.webp` frame the
+  introduction for wide, square and narrow screens. `assets/grid.webp`
+  provides the perspective grid for Projects.
 - `assets/tam.svg` is the shared badge on the opening screen, header, menu,
   cartridge, TV and browser tab.
 - `assets/stand.svg` is the illustrated TV stand and cutting mat.
 - `style.css` defines the console layout, transitions and print styles.
-- `assets/fonts/` contains the local fonts and their licenses. Pixelify Sans
+- `assets/fonts/` contains the local fonts and their licenses. Oxanium
   is used for reading text, with Jersey 10, Press Start 2P and VT323 for
   headings and display elements.
 

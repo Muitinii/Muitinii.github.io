@@ -1,6 +1,7 @@
 'use strict';
 
 function createWorkshop() {
+  const site = $('#site');
   const desk = $('.desk');
   const rig = $('.rig');
   const tv = $('.receiver');
@@ -76,6 +77,7 @@ function createWorkshop() {
   const first = 505, second = 675, landed = 980;
   const collected = landed + 1590;
   let time = 0, target = 0, lastFrame, frame;
+  let returning = false;
   const interval = (from, to) => Math.min(1, Math.max(0, (time - from) / (to - from)));
   const ease = t => t * t * (3 - 2 * t);
 
@@ -92,10 +94,14 @@ function createWorkshop() {
     const rise = 39 * Math.abs(Math.sin(tilt * Math.PI / 180));
     const claw = ease(interval(landed + 30, landed + 480));
     const grip = ease(interval(landed + 480, landed + 690));
-    const popup = interval(collected - 370, collected);
-    const atDesk = time === landed;
-    const onContact = time === collected;
-    rig.style.visibility = time === 0 || onContact ? 'hidden' : 'visible';
+    const popup = returning ? 0 : interval(collected - 370, collected);
+    const atDesk = time === landed && target === landed;
+    const onContact = time === collected && !returning;
+    // Hold the camera and the stand steady while the claw closes. The
+    // room recedes only once both feet have cleared the desk.
+    const hold = ease(interval(first - 170, first)) * (1 - ease(interval(landed + 990, collected)));
+    site.style.setProperty('--hold', hold);
+    rig.style.visibility = time === 0 || time === collected ? 'hidden' : 'visible';
     desk.inert = !atDesk;
     rig.style.transform = `translateY(calc(${-110 * high}dvh - ${rise}cqw)) rotate(${tilt}deg)`;
     rig.style.setProperty('--hang', `${(claw - 1) * 100}dvh`);
@@ -120,33 +126,41 @@ function createWorkshop() {
       if (previous < first && time >= first) effect('thump');
       if (previous < second && time >= second) effect('knock');
       if (previous < landed + 680 && time >= landed + 680) effect('clamp');
-      if (previous < collected - 300 && time >= collected - 300) chime([523, 659, 784]);
+      if (!returning && previous < collected - 300 && time >= collected - 300) chime([523, 659, 784]);
     }
     const powered = t => t >= 940 && t < landed + 700;
-    if (powered(time) !== powered(previous)) switchTV(powered(time));
+    if (powered(time) !== powered(previous)) switchTV(powered(time), quiet);
   }
 
   function tick(now) {
     const previous = time;
     const elapsed = Math.max(0, Math.min(64, now - lastFrame));
     lastFrame = now;
-    const speed = target === 0 ? 2.2 : 1;
+    const speed = returning ? 1.24 : 1;
     time = quiet ? target : time + Math.sign(target - time) * Math.min(Math.abs(target - time), elapsed * speed);
     paint(previous);
+    if (returning && time === collected) {
+      // Reset off screen so the next visit starts with a fresh drop.
+      time = target = 0;
+      returning = false;
+      site.classList.remove('hoisting');
+    }
     frame = time === target ? null : requestAnimationFrame(tick);
   }
 
   let entrance;
   function show(section, direct = false) {
     entrance?.cancel();
-    target = section === 'contact' ? collected : section === 'experience' ? landed : 0;
-    if (direct && section === 'contact') {
+    returning = section === 'projects' && !direct && !quiet && time > 0 && time < collected;
+    site.classList.toggle('hoisting', returning);
+    target = returning || section === 'contact' ? collected : section === 'experience' ? landed : 0;
+    if (target === 0 || (direct && section === 'contact')) {
       cancelAnimationFrame(frame);
       frame = null;
       time = target;
       switchTV(false, true);
       paint(time);
-      if (!quiet) {
+      if (target === collected && !quiet) {
         entrance = invitation.animate([
           {opacity:.5, transform:'translateY(14px) scale(.91)'},
           {opacity:1, transform:'none'}

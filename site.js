@@ -1,7 +1,6 @@
 'use strict';
 
 const icons = {
-  home: '<path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/>',
   games: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   tv: '<rect x="2" y="6" width="20" height="15" rx="3"/><path d="m8 2 4 4 4-4M17 11v1m0 3v1M5 10h8v7H5z"/>',
   power: '<path d="M12 2v9M6.5 5.6a9 9 0 1 0 11 0" stroke-width="2.8"/>',
@@ -166,18 +165,23 @@ function options() {
     });
   }
   document.addEventListener('click', event => {
-    if (event.target.closest('.menu, #options a, [data-about], .dismiss')) chime([660]);
+    if (event.target.closest('.menu, #options a, .dismiss')) chime([660]);
   });
 }
 
 function navigation() {
   const base = $('#home') ? '' : 'index.html';
-  const links = {Home:'home', Projects:'games', Experience:'tv', Contact:'mail'};
-  const items = Object.entries(links).map(([label, glyph]) =>
-    `<a href="${base}#${label.toLowerCase()}">${icon(glyph)}${label}</a>`).join('');
+  const links = [
+    ['home', 'user', 'About Me'],
+    ['projects', 'games', 'Projects'],
+    ['experience', 'tv', 'Experience'],
+    ['contact', 'mail', 'Contact']
+  ];
+  const items = links.map(([id, glyph, label]) =>
+    `<a href="${base}#${id}">${icon(glyph)}${label}</a>`).join('');
   $('.site-header').innerHTML = `
     <a class="brand" href="${base}#home">
-      <span class="avatar"><img src="assets/tam.svg" width="78" height="24" alt=""></span>${fullName}
+      <span class="avatar"><img src="assets/tam.svg" width="78" height="24" alt=""></span><span class="brand-name">${fullName}</span>
     </a>
     <time class="clock"></time>
     <button class="volume" data-sound aria-label="Sound effects">${icon('sound')}</button>
@@ -189,7 +193,6 @@ function navigation() {
       <div class="menu-title"><img src="assets/tam.svg" alt="" width="75" height="23">Menu</div>
       <nav aria-label="Sections">
         ${items}
-        <button data-about>${icon('user')}About me</button>
       </nav>
     </div>`;
 
@@ -219,7 +222,7 @@ function navigation() {
   menu.addEventListener('click', () => toggle(panel.inert));
   function closeOutside(event) {
     if (panel.inert || menu.contains(event.target)) return;
-    if (panel.contains(event.target) && (event.type === 'focusin' || !event.target.closest('a, [data-about]'))) return;
+    if (panel.contains(event.target) && (event.type === 'focusin' || !event.target.closest('a'))) return;
     toggle(false);
   }
   document.addEventListener('click', closeOutside);
@@ -231,7 +234,7 @@ function navigation() {
       toggle(false);
       menu.focus();
     } else if (event.key === 'Tab') {
-      const last = panel.querySelector('[data-about]');
+      const last = panel.querySelector('nav a:last-child');
       if (event.shiftKey && document.activeElement === menu) {
         event.preventDefault();
         last.focus();
@@ -261,39 +264,6 @@ function emailControl(element) {
     clearTimeout(timeout);
     timeout = setTimeout(() => status.textContent = '', 2800);
   });
-}
-
-function aboutDialog() {
-  const dialog = document.createElement('dialog');
-  dialog.setAttribute('aria-labelledby', 'about-title');
-  dialog.className = 'window about';
-  dialog.innerHTML = `
-    <div class="titlebar">
-      ${icon('user')}<h2 id="about-title">About me</h2>
-      <form method="dialog"><button aria-label="Close">${icon('close')}</button></form>
-    </div>
-    <div class="story">
-      ${profile.about.map(p => `<p>${p}</p>`).join('')}
-      <div class="email"></div>
-    </div>
-    <div class="socials">${socials}</div>`;
-  document.body.append(dialog);
-  for (const button of all('[data-about]')) {
-    button.addEventListener('click', () => {
-      dialog.querySelector('[role=status]').textContent = '';
-      if (button.closest('#options')) $('.menu').focus();
-      dialog.showModal();
-    });
-  }
-  dialog.addEventListener('click', event => {
-    if (event.target !== dialog) return;
-    const {left, right, top, bottom} = dialog.getBoundingClientRect();
-    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
-      dialog.close();
-    }
-  });
-  emailControl(dialog.querySelector('.email'));
-  if (location.hash === '#about') dialog.showModal();
 }
 
 // Each cover is a square in the same 3 by 2 sprite sheet.
@@ -384,7 +354,6 @@ if ($('#resume')) {
   if ($('#home')) home();
   else projectPage();
   navigation();
-  aboutDialog();
 }
 for (const item of all('[data-icon]')) item.innerHTML = icon(item.dataset.icon);
 for (const event of ['pageswap', 'pagereveal']) {

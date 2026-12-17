@@ -120,7 +120,6 @@ function projectLibrary() {
   library.addEventListener('focusout', () => queueMicrotask(schedule));
   document.addEventListener('visibilitychange', schedule);
   document.addEventListener('drawerchange', schedule);
-  $('.about').addEventListener('close', schedule);
   document.addEventListener('preferenceschange', schedule);
   addEventListener('hashchange', () => {
     if (location.hash.startsWith('#slot-')) restore();
@@ -160,7 +159,7 @@ function portfolioScroll() {
     } else {
       cameraFrame = requestAnimationFrame(pullBack);
     }
-    site.style.setProperty('--exit', room);
+    site.style.setProperty('--zoom', room);
   }
   function aim(progress, instant) {
     destination = progress;
@@ -168,7 +167,7 @@ function portfolioScroll() {
       cancelAnimationFrame(cameraFrame);
       cameraFrame = null;
       zoom = room = destination;
-      site.style.setProperty('--exit', room);
+      site.style.setProperty('--zoom', room);
     } else if (!cameraFrame && room !== destination) {
       last = performance.now();
       cameraFrame = requestAnimationFrame(pullBack);
@@ -176,15 +175,26 @@ function portfolioScroll() {
   }
 
   const signal = $('.signal');
+  let tuningTo = null;
   function endSignal() {
-    signal.classList.remove('tuning');
+    tuningTo = null;
+    signal.classList.remove('tuning', 'preset');
   }
-  function tuneProjects() {
-    if (quiet || signal.classList.contains('tuning') || $('dialog[open]')) return;
+  function tune(index, preset = false) {
+    if (quiet || $('dialog[open]') || tuningTo === index) return;
+    if (tuningTo !== null) {
+      endSignal();
+      // A quick reversal needs a fresh shutter and progress bar.
+      void signal.offsetWidth;
+    }
+    tuningTo = index;
+    $('.channel-id').textContent = index ? 'CH 02' : 'CH 01';
+    $('.loading').textContent = index ? 'Loading projects' : 'Loading About Me';
+    signal.classList.toggle('preset', preset);
     signal.classList.add('tuning');
     effect('static');
-    chime([392, 523, 784], .26);
-    chime([784, 1047], .98);
+    chime(index ? [392, 523, 784] : [784, 523, 392], .26);
+    chime(index ? [784, 1047] : [523, 392], .98);
   }
   signal.addEventListener('animationend', event => {
     if (event.target === signal) endSignal();
@@ -193,11 +203,13 @@ function portfolioScroll() {
     endSignal();
     aim(destination, true);
   });
-  document.addEventListener('drawerchange', endSignal);
+  document.addEventListener('drawerchange', () => {
+    if (!$('#options').inert) endSignal();
+  });
   // A tap during the loading picture dismisses it without following a
   // cover link underneath. Wheel, touch panning and keyboard still work.
   site.addEventListener('click', event => {
-    if (signal.classList.contains('tuning') && event.target.closest('.library') && event.detail) {
+    if (signal.classList.contains('tuning') && event.target.closest('#home, .library') && event.detail) {
       event.preventDefault();
       event.stopPropagation();
       endSignal();
@@ -214,9 +226,14 @@ function portfolioScroll() {
     const slideOut = clamp(1 - tops[2] / height);
     landscape.style.setProperty('--enter', slideIn);
     // Native touch scrolling and the scrollbar can also cross the threshold.
-    if (current === 0 && !direct && previousIntro < .14 && slideIn >= .14 &&
-        slideIn < .95 && location.hash !== '#experience') tuneProjects();
-    if (direct || slideOut > 0 || (slideIn < previousIntro && slideIn < .85)) endSignal();
+    if (direct || slideOut > 0) {
+      endSignal();
+    } else if (current >= 0) {
+      if (current === 0 && previousIntro < .14 && slideIn >= .14) tune(1);
+      if (current === 1 && previousIntro > .86 && slideIn <= .86) tune(0);
+      // A short drag can snap back before reaching the other section.
+      if ((tuningTo === 1 && slideIn === 0) || (tuningTo === 0 && slideIn === 1)) endSignal();
+    }
     previousIntro = slideIn;
     aim(slideOut, direct || current < 0);
     intro.style.setProperty('--leave', slideIn);
@@ -239,32 +256,37 @@ function portfolioScroll() {
     workshop.show(section, direct);
   }
 
-  // Contact is a shortcut. Move the viewport and workshop timeline together,
-  // bypassing all intermediate snap points, TV sounds and gantry frames.
-  function contact() {
+  // Menu selections are direct. A closed shutter covers the jump from a
+  // distant screen, so no intermediate section can start its own animation.
+  function jump(section, animate = true) {
     resetSwipe();
-    const section = $('#contact');
-    section.scrollIntoView({block: 'start', behavior: 'instant'});
+    const from = current;
+    section.scrollIntoView({block:'start', behavior:'instant'});
     update({direct:true});
     section.focus({preventScroll:true});
+    if (animate && (section.id === 'projects' || (section.id === 'home' && from === 1))) {
+      tune(section.id === 'projects' ? 1 : 0, true);
+    }
   }
   document.addEventListener('click', event => {
-    if (!event.target.closest('#options a[href="#contact"]') || event.defaultPrevented ||
-        event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('#options a, .brand');
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (location.hash !== '#contact') {
-      try { history.pushState({entered:true}, '', '#contact'); } catch { /* Embedded previews. */ }
+    if (location.hash !== link.hash) {
+      try { history.pushState({entered:true}, '', link.hash); } catch { /* Embedded previews. */ }
     }
-    contact();
+    jump($(link.hash));
   });
   addEventListener('hashchange', () => {
-    if (location.hash === '#contact') contact();
+    if (location.hash === '#contact') jump($('#contact'));
   });
 
   function go(index) {
-    if (current === 0 && index === 1) tuneProjects();
-    else if (index !== 1) endSignal();
-    sections[index]?.scrollIntoView({block: 'start', behavior: quiet ? 'instant' : 'smooth'});
+    if (!sections[index]) return;
+    if ((current === 0 && index === 1) || (current === 1 && index === 0)) tune(index);
+    else if (index !== tuningTo) endSignal();
+    sections[index].scrollIntoView({block:'start', behavior:quiet ? 'instant' : 'smooth'});
   }
   function nativeScroll(event, direction) {
     const panel = event.target.closest('.display, #options');
@@ -348,7 +370,16 @@ function portfolioScroll() {
   addEventListener('scroll', update, {passive:true});
   addEventListener('resize', update);
   addEventListener('pageshow', update);
-  if (location.hash === '#contact') contact();
+  // A Projects menu link on a case study opens this document at #projects.
+  // Specific #slot- links restore the selected cover without a loading screen.
+  const initial = document.getElementById(location.hash.slice(1));
+  const restoring = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  // Scroll navigation can leave an older menu hash in the address bar.
+  // Browser Back must restore the open cover before considering that hash.
+  if (restoring && history.state?.project) jump($('#projects'), false);
+  else if (restoring) update();
+  else if (initial?.matches('.marker')) jump($('#projects'), false);
+  else if (sections.includes(initial)) jump(initial);
   else update();
 }
 

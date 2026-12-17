@@ -1,10 +1,5 @@
 /* The CRT glass and controls pick up the inks in the TAM badge. */
 #startup {
-  --cream: #fff3d8;
-  --ink: #312741;
-  --teal: #137e97;
-  --red: #e95142;
-  --orange: #ff9922;
   position: fixed;
   inset: 0;
   width: 100%;
