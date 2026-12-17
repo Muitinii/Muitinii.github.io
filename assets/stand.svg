@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 80" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="grain">
+      <stop stop-color="#713740"/><stop offset=".09" stop-color="#a85a46"/>
+      <stop offset=".3" stop-color="#663142"/><stop offset=".62" stop-color="#492339"/>
+      <stop offset=".86" stop-color="#995047"/><stop offset=".97" stop-color="#bd6041"/>
+      <stop offset="1" stop-color="#733344"/>
+    </linearGradient>
+    <linearGradient id="wood">
+      <stop stop-color="#e38553"/><stop offset=".18" stop-color="#9a5250"/>
+      <stop offset=".52" stop-color="#783e4d"/><stop offset=".8" stop-color="#ad5551"/>
+      <stop offset="1" stop-color="#ffb45f"/>
+    </linearGradient>
+    <linearGradient id="rubber">
+      <stop stop-color="#277280"/><stop offset=".24" stop-color="#1c4355"/>
+      <stop offset=".51" stop-color="#12213d"/><stop offset=".78" stop-color="#1b3848"/>
+      <stop offset="1" stop-color="#529687"/>
+    </linearGradient>
+    <pattern id="texture" width="163" height="18" patternUnits="userSpaceOnUse">
+      <path fill="#26152d" opacity=".47" d="M0 3h32v1H0zm37 1h54v1H37zm-7 3h31v1H30zm47 8h38v1H77zm27-9h6V5h42v1h-34v1h-14zm32 6h27v1h-27zm-131-1h7v1H5zm10 1h25v1H15z"/>
+      <path fill="#ffa660" opacity=".4" d="M48 2h17v1H48zm56 6h21v1h-21zm31-4h25v1h-25zm-77 8h42v1H58zm-47-6h9v1h-9zm118 8h11v1h-11z"/>
+    </pattern>
+    <g id="end">
+      <path fill="#261833" d="M18 51h7v16h-7zm28 0h6v16h-6z"/>
+      <path fill="#b17456" d="M20 51h28v13H20z"/>
+      <path fill="#f5ad60" d="M20 51h28v3H20zm1 3h2v8h-2z"/>
+      <path fill="#663349" d="M20 62h28v3H20z"/>
+      <path fill="#2d1c32" d="M29 56h10v5H29z"/>
+      <path fill="#f4b779" d="M31 56h6v2h-6z"/>
+    </g>
+  </defs>
+  <path fill="#0c0920" opacity=".8" d="M3 56h634v16h-32v6H35v-6H3z"/>
+  <path fill="#160f29" d="M0 46 30 0h580l30 46v21h-4v3h-37v7h-74v-7H115v7H41v-7H4v-3H0z"/>
+  <path fill="#5e3440" d="M44 69h68v5H44zm484 0h68v5h-68z"/>
+  <path fill="url(#wood)" d="M3 47 32 2h576l29 45z"/>
+  <path fill="url(#texture)" d="M3 47 32 2h576l29 45z"/>
+  <path fill="#ffc374" d="M4 46 33 2h3L7 46zm630 0L604 2h4l29 44z"/>
+  <path fill="#231a34" d="M21 44 46 5h548l25 39v3H21z"/>
+  <path fill="url(#rubber)" d="M26 42 48 7h544l22 35z"/>
+  <path fill="none" stroke="#a2e7bc" opacity=".43" d="M34 39 52 10h536l18 29zm5-8h561M44 23h552M48 16h544M93 10 77 39m56-29-14 29m56-29-12 29m52-29-7 29m52-29-6 29m45-29-1 29m42-29 1 29m39-29 5 29m35-29 7 29m37-29 12 29m30-29 14 29m27-29 16 29"/>
+  <path fill="#e19959" d="M23 42h591v1H23z"/>
+  <path fill="#ffc77f" d="M4 46h632v3H4z"/>
+  <path fill="#ffebb0" d="M4 46h87v2H4zm111 0h39v1h-39zm380 0h26v2h-26zm50 0h91v2h-91z"/>
+  <path fill="url(#grain)" d="M3 49h634v16H3z"/>
+  <path fill="url(#texture)" d="M3 49h634v16H3z"/>
+  <path fill="#572539" d="M5 63h630v4H5z"/>
+  <path fill="#e88b4f" d="M3 49h4v13H3zm628 0h6v13h-6z"/>
+  <path fill="#412035" d="M3 49h634v2H3z"/>
+  <use href="#end"/><use href="#end" transform="translate(640 0) scale(-1 1)"/>
+</svg>

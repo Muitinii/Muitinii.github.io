@@ -8,7 +8,7 @@
   <link rel="preload" href="assets/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="startup.css">
   <link rel="icon" href="assets/world.png">
-  <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/horizon.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="workshop.css">
@@ -32,13 +32,13 @@
       </div>
       <div class="hud">
         <div class="lives" aria-hidden="true"><i></i><i></i><i></i></div>
-        <button class="audio" data-sound aria-pressed="false">
+        <button class="audio" data-sound aria-pressed="true">
           <svg viewBox="0 0 22 16" width="28" height="20" fill="currentColor" aria-hidden="true">
             <path d="M0 5h4V3h2V1h3v14H6v-2H4v-2H0z"/>
             <path class="muted" d="M12 4h2v2h2v1h1V6h2V4h2v2h-2v2h-1v1h1v2h2v2h-2v-2h-2v-1h-1v1h-2v2h-2v-2h2V9h1V8h-1V6h-2z"/>
             <path class="audible" d="M12 4h2v2h2v4h-2v2h-2v-2h2V6h-2zM16 1h2v2h2v2h2v6h-2v2h-2v2h-2v-2h2v-2h2V5h-2V3h-2z"/>
           </svg>
-          Sound <span>off</span>
+          Sound <span>on</span>
         </button>
       </div>
     </div>
@@ -52,24 +52,16 @@
     <header class="site-header"></header>
     <main class="portfolio">
       <section id="home" tabindex="-1" aria-labelledby="greeting">
-        <article class="window message">
-          <div class="titlebar">
-            <span data-icon="letter"></span> New message
-            <a class="dismiss" href="#projects" aria-label="Dismiss message and browse projects" data-icon="close"></a>
+        <div class="title-screen">
+          <div class="mascot" aria-hidden="true">
+            <img src="assets/bot.webp" alt="" width="520" height="520">
+            <i></i><i></i><i></i>
           </div>
-          <div class="welcome">
-            <div class="mascot" aria-hidden="true">
-              <img src="assets/bot.webp" alt="" width="520" height="520">
-              <i></i><i></i><i></i>
-            </div>
-            <div>
-              <h1 id="greeting"></h1>
-              <p id="role"></p>
-              <p id="bio"></p>
-            </div>
-          </div>
+          <h1 id="greeting"></h1>
+          <p id="role"></p>
+          <p id="bio"></p>
           <div class="socials"></div>
-        </article>
+        </div>
       </section>
 
       <section id="projects" tabindex="-1" aria-labelledby="projects-heading">
@@ -85,7 +77,9 @@
 
       <section id="experience" tabindex="-1" aria-label="Experience">
         <div class="desk" inert>
+          <div class="stand"></div>
           <div class="shadow"></div>
+          <div class="hit left"></div><div class="hit right"></div>
           <div class="rig">
             <div class="receiver">
               <div class="foot left"></div><div class="foot right"></div>

@@ -7,7 +7,6 @@ function projectLibrary() {
   const count = projects.length;
   const dots = $('.dots');
   let current = -1;
-  let timer, hovering = false;
 
   // All covers are ordinary links. Fragment targets keep old selection URLs
   // working even though the carousel no longer needs five vertical stops.
@@ -24,40 +23,76 @@ function projectLibrary() {
   const slots = [...strip.children];
   const markers = [...dots.children];
 
-  function schedule() {
-    clearTimeout(timer);
-    if (quiet || document.hidden || hovering || library.querySelector(':focus-visible') ||
-        $('.site-header').dataset.section !== 'projects') return;
-    timer = setTimeout(() => {
-      if (!$('dialog[open]') && $('#options').inert) select((current + 1) % count);
-      else schedule();
-    }, 4800);
-  }
+  // Position is measured in covers, so resizing doesn't reset the row.
+  // The second picture within each link fills the opposite edge while
+  // the first one wraps. There is just one focus target per project.
+  const wrap = n => n - count * Math.round(n / count);
+  const msPerCover = 9000;
+  let position = 0, motion, frame, last;
+  let playing = false, hovering = false;
+  for (const slot of slots) slot.append(slot.firstElementChild.cloneNode());
 
-  function select(index, manual = false) {
-    if (index === current) return;
-    if (manual) chime([392 + index * 49]);
-    slots.forEach((slot, i) => {
-      let offset = i - index;
-      if (offset > count / 2) offset -= count;
-      if (offset < -count / 2) offset += count;
-      const cross = Number(slot.dataset.offset) - offset;
-      const wrapped = Math.abs(cross) > count / 2;
-      if (wrapped) {
-        slot.style.setProperty('--cross', cross);
-        slot.style.setProperty('--direction', Math.sign(offset));
-      }
-      slot.classList.toggle('wrap-around', wrapped);
-      slot.dataset.offset = offset;
-      slot.style.setProperty('--offset', offset);
-      slot.style.setProperty('--distance', Math.abs(offset));
-      slot.setAttribute('aria-current', i === index);
-      markers[i].setAttribute('aria-current', i === index);
-    });
+  function describe(index, manual) {
+    if (current === index) return;
     current = index;
-    const project = projects[index];
+    slots.forEach((slot, i) => {
+      slot.setAttribute('aria-current', i === current);
+      markers[i].setAttribute('aria-current', i === current);
+    });
     description.setAttribute('aria-live', manual ? 'polite' : 'off');
+    const project = projects[index];
     description.innerHTML = `<h3>${project.title}</h3><p>${project.summary}</p>`;
+  }
+  function render() {
+    slots.forEach((slot, i) => {
+      const offset = wrap(i - position);
+      slot.style.setProperty('--offset', offset);
+      slot.style.setProperty('--repeat', offset < 0 ? count : -count);
+      slot.style.setProperty('--weight', Math.max(0, 1 - Math.abs(offset)));
+    });
+    if (!motion) describe((Math.round(position) + count) % count, false);
+  }
+  function tick(now) {
+    const dt = Math.max(0, Math.min(now - last, 80));
+    last = now;
+    if (motion) {
+      const t = Math.min(1, motion.elapsed / 580);
+      position = motion.from + motion.delta * (1 - (1 - t) ** 3);
+      motion.elapsed += dt;
+      if (t === 1) {
+        position = current;
+        motion = null;
+      }
+    } else if (playing) {
+      position = (position + dt / msPerCover) % count;
+    }
+    render();
+    frame = playing || motion ? requestAnimationFrame(tick) : null;
+  }
+  function schedule() {
+    playing = !quiet && !document.hidden && !hovering &&
+      !library.querySelector(':focus-visible') && !document.querySelector('dialog[open]') &&
+      $('#options').inert && $('.site-header').dataset.section === 'projects';
+    if (quiet && motion) {
+      position = current;
+      motion = null;
+      render();
+    }
+    if (!frame && (motion || playing)) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+  function select(index, manual = false) {
+    if (manual) chime([392 + index * 49]);
+    describe(index, manual);
+    if (manual && !quiet) {
+      motion = {from:position, delta:wrap(index - position), elapsed:0};
+    } else {
+      motion = null;
+      position = index;
+      render();
+    }
     schedule();
   }
 
@@ -84,6 +119,8 @@ function projectLibrary() {
   library.addEventListener('focusin', schedule);
   library.addEventListener('focusout', () => queueMicrotask(schedule));
   document.addEventListener('visibilitychange', schedule);
+  document.addEventListener('drawerchange', schedule);
+  $('.about').addEventListener('close', schedule);
   document.addEventListener('preferenceschange', schedule);
   addEventListener('hashchange', () => {
     if (location.hash.startsWith('#slot-')) restore();
@@ -101,8 +138,9 @@ function portfolioScroll() {
   const workshop = createWorkshop();
   const sections = [...all('.portfolio > section')];
   const header = $('.site-header');
+  const site = $('#site');
   const landscape = $('.landscape');
-  const message = $('.message');
+  const intro = $('.title-screen');
   const library = $('.library');
   const clamp = n => Math.min(1, Math.max(0, n));
   let current = -1;
@@ -114,8 +152,8 @@ function portfolioScroll() {
     const slideIn = clamp(1 - tops[1] / height);
     const slideOut = clamp(1 - tops[2] / height);
     landscape.style.setProperty('--enter', slideIn);
-    landscape.style.setProperty('--exit', slideOut);
-    message.style.setProperty('--leave', slideIn);
+    site.style.setProperty('--exit', slideOut);
+    intro.style.setProperty('--leave', slideIn);
     library.style.setProperty('--away', Math.max(1 - slideIn, slideOut));
     if (index === current) return;
 
@@ -199,7 +237,7 @@ function portfolioScroll() {
   // Count one wheel gesture per screen, ignoring the tail of a trackpad flick.
   let lastWheel = -Infinity, moved = -Infinity, delta = 0;
   window.addEventListener('wheel', event => {
-    if (event.ctrlKey || event.metaKey || $('dialog[open]') || event.target.closest('#options')) return;
+    if (event.ctrlKey || event.metaKey || $('dialog[open]') || !$('#options').inert) return;
     const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
     const amount = horizontal ? event.deltaX : event.deltaY;
     if (!amount || (horizontal && current !== 1) || nativeScroll(event, amount)) return;

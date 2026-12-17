@@ -32,7 +32,8 @@ function createWorkshop() {
     record.hidden = false;
     display.scrollTop = 0;
     if (focus) back.focus({preventScroll:true});
-    chime([440, 660]);
+    effect('tune');
+    chime([440, 660], .045);
   }
 
   function directory() {
@@ -53,8 +54,11 @@ function createWorkshop() {
     tv.classList.toggle('on', on);
     display.inert = !on;
     power.setAttribute('aria-pressed', on);
-    if (on) chime([247, 494, 740]);
-    else chime([220, 110]);
+    if (on) effect('boot');
+    else {
+      effect('tune');
+      chime([220, 110]);
+    }
   }
   power.addEventListener('click', () => switchTV(!tv.classList.contains('on')));
   function changeChannel(delta) {
@@ -66,38 +70,58 @@ function createWorkshop() {
 
   // One reversible timeline. The handle, case and gantry share a coordinate
   // system so the jaws stay locked onto the bar throughout the lift.
-  const landed = 760;
-  const collected = 2350;
+  const shadow = $('.shadow');
+  const sparks = [$('.hit.left'), $('.hit.right')];
+  const first = 505, second = 675, landed = 980;
+  const collected = landed + 1590;
   let time = 0, target = 0, lastFrame, frame;
   const interval = (from, to) => Math.min(1, Math.max(0, (time - from) / (to - from)));
   const ease = t => t * t * (3 - 2 * t);
 
   function paint(previous) {
-    const fall = interval(0, 470);
-    const bounce = interval(470, landed);
-    const lift = interval(1490, 2150);
+    const fall = interval(0, first);
+    const lift = interval(landed + 730, landed + 1390);
     const high = 1 - fall * fall + lift * lift;
-    const recoil = Math.abs(Math.sin(bounce * Math.PI * 2)) * (1 - bounce) ** 2;
-    const claw = ease(interval(790, 1240));
-    const grip = ease(interval(1240, 1450));
-    const popup = interval(1980, collected);
+    // The low foot is a pivot. Move the centre up by exactly the height
+    // lost to rotation, then rock about the other foot with diminishing energy.
+    const swing = interval(first, second);
+    const rebound = Math.sin(Math.PI * interval(second, 830));
+    const settle = Math.sin(Math.PI * interval(830, 935));
+    const tilt = time >= 935 ? 0 : (-15 + 6 * fall) * (1 - swing * swing) + 3.6 * rebound - .95 * settle;
+    const rise = 39 * Math.abs(Math.sin(tilt * Math.PI / 180));
+    const claw = ease(interval(landed + 30, landed + 480));
+    const grip = ease(interval(landed + 480, landed + 690));
+    const popup = interval(collected - 370, collected);
     const atDesk = time === landed;
     const onContact = time === collected;
-    desk.style.visibility = time === 0 || onContact ? 'hidden' : 'visible';
+    rig.style.visibility = time === 0 || onContact ? 'hidden' : 'visible';
     desk.inert = !atDesk;
-    rig.style.transform = `translateY(${-102 * high - 7 * recoil}dvh)`;
+    rig.style.transform = `translateY(calc(${-110 * high}dvh - ${rise}cqw)) rotate(${tilt}deg)`;
     rig.style.setProperty('--hang', `${(claw - 1) * 100}dvh`);
     rig.style.setProperty('--open', `${(1 - grip) * 32}deg`);
-    $('.shadow').style.opacity = Math.max(0, 1 - high * 2 - recoil * .45);
+    shadow.style.opacity = Math.max(0, 1 - high * 1.8 - rise * .08);
+    shadow.style.transform = `translateX(${tilt * 1.55}%) scaleX(${1 - rise * .05})`;
+    const hits = [interval(first, first + 215), interval(second, second + 160)];
+    let jolt = 0;
+    hits.forEach((t, i) => {
+      sparks[i].style.opacity = t === 0 ? 0 : (1 - t) ** 2;
+      sparks[i].style.transform = `scale(${.45 + t}) translateY(${-30 * t}%)`;
+      jolt += Math.sin(t * 3 * Math.PI) * (1 - t) ** 2;
+    });
+    desk.style.setProperty('--jolt', `${jolt * 3}px`);
     invitation.inert = !onContact;
     invitation.style.opacity = Math.min(1, popup * 2);
     invitation.style.transform = quiet ? 'none' :
       `translateY(${(1 - popup) * 45}px) scale(${1 + 2.6 * (popup - 1) ** 3 + 1.6 * (popup - 1) ** 2})`;
 
-    if (previous < 470 && time >= 470) chime([92, 65]);
-    if (previous < 1440 && time >= 1440) chime([185, 120]);
-    if (previous < 2050 && time >= 2050) chime([523, 659, 784]);
-    const powered = t => t >= 610 && t < 1460;
+    if (!quiet) {
+      if (previous === 0 && time > 0) effect('drop');
+      if (previous < first && time >= first) effect('thump');
+      if (previous < second && time >= second) effect('knock');
+      if (previous < landed + 680 && time >= landed + 680) effect('clamp');
+      if (previous < collected - 300 && time >= collected - 300) chime([523, 659, 784]);
+    }
+    const powered = t => t >= 940 && t < landed + 700;
     if (powered(time) !== powered(previous)) switchTV(powered(time));
   }
 

@@ -1,6 +1,9 @@
 'use strict';
 
 const icons = {
+  home: '<path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/>',
+  games: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  tv: '<rect x="2" y="6" width="20" height="15" rx="3"/><path d="m8 2 4 4 4-4M17 11v1m0 3v1M5 10h8v7H5z"/>',
   power: '<path d="M12 2v9M6.5 5.6a9 9 0 1 0 11 0" stroke-width="2.8"/>',
   user: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-7 16-7 16 0v2"/>',
   sound: '<path fill="currentColor" stroke="none" d="M1 9h4l6-5v16l-6-5H1z"/><path class="muted" d="m16 9 6 6m-6 0 6-6"/><path class="audible" d="M15 8q4 4 0 8M18 5q7 7 0 14"/>',
@@ -27,19 +30,17 @@ const icon = name => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" s
   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">${icons[name]}</svg>`;
 
 const socials = `
-  <a href="${profile.github}" aria-label="GitHub" target="_blank" rel="noopener">${icon('github')}GitHub</a>
-  <a href="${profile.linkedin}" aria-label="LinkedIn" target="_blank" rel="noopener">${icon('linkedin')}LinkedIn</a>
-  <a href="mailto:${profile.email}" aria-label="Email ${profile.firstName}">${icon('mail')}Email</a>`;
+  <a href="${profile.github}" aria-label="GitHub" target="_blank" rel="noopener">${icon('github')}</a>
+  <a href="${profile.linkedin}" aria-label="LinkedIn" target="_blank" rel="noopener">${icon('linkedin')}</a>
+  <a href="mailto:${profile.email}" aria-label="Email ${profile.firstName}">${icon('mail')}</a>`;
 
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let sound = false;
+let sound = true;
 let audio;
 let quiet = reduced.matches;
 try {
-  sound = sessionStorage.getItem('sound') === 'on';
-  const preference = sessionStorage.getItem('motion');
-  if (preference) quiet = preference === 'reduced';
+  sound = sessionStorage.getItem('sound') !== 'off';
 } catch { /* Session storage is optional. */ }
 root.classList.toggle('quiet', quiet);
 
@@ -48,36 +49,100 @@ function remember(state) {
   try { history.replaceState({...history.state, ...state}, ''); } catch {}
 }
 
-function chime(notes) {
-  if (!sound || !window.AudioContext) return;
+// Generate a shared bank of white noise and shape it with a swept filter.
+// All effects use the same gain control so muting also stops ringing tails.
+let output, noise;
+function enableAudio() {
+  if (!sound || !window.AudioContext) return false;
   try {
-    audio ??= new AudioContext();
+    if (!audio) {
+      audio = new AudioContext();
+      output = audio.createGain();
+      output.connect(audio.destination);
+      noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
     if (audio.state === 'suspended') audio.resume().catch(() => {});
+    return true;
   } catch {
-    // A blocked audio device should never prevent entering the portfolio.
-    return;
+    return false;
   }
-  notes.forEach((frequency, index) => {
-    const start = audio.currentTime + .065 * index;
-    const wave = audio.createOscillator();
-    const volume = audio.createGain();
-    wave.type = 'square';
-    wave.frequency.value = frequency;
-    volume.gain.setValueAtTime(.035, start);
-    volume.gain.exponentialRampToValueAtTime(.0001, start + .14);
-    wave.connect(volume).connect(audio.destination);
-    wave.start(start);
-    wave.stop(start + .15);
-  });
+}
+
+function voice(type, from, to, duration, level, delay = 0, attack = .004) {
+  const start = audio.currentTime + delay;
+  const volume = audio.createGain();
+  let source, pitch;
+  if (type === 'noise') {
+    source = audio.createBufferSource();
+    source.buffer = noise;
+    const filter = audio.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = .75;
+    source.connect(filter).connect(volume);
+    pitch = filter.frequency;
+  } else {
+    source = audio.createOscillator();
+    source.type = type;
+    source.connect(volume);
+    pitch = source.frequency;
+  }
+  pitch.setValueAtTime(from, start);
+  pitch.exponentialRampToValueAtTime(to, start + duration);
+  volume.gain.setValueAtTime(0, start);
+  volume.gain.linearRampToValueAtTime(level, start + attack);
+  volume.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  volume.connect(output);
+  source.start(start);
+  source.stop(start + duration);
+}
+
+function chime(notes, delay = 0) {
+  if (!enableAudio()) return;
+  notes.forEach((hz, i) => voice('square', hz, hz, .17, .035, delay + i * .068));
+}
+
+function effect(name) {
+  if (!enableAudio()) return;
+  switch (name) {
+    case 'static':
+      voice('noise', 4200, 900, .34, .15);
+      voice('noise', 900, 5200, .16, .09, .095);
+      break;
+    case 'drop':
+      voice('noise', 1900, 290, .49, .15, 0, .33);
+      voice('triangle', 540, 83, .48, .047, 0, .24);
+      break;
+    case 'thump':
+      voice('sine', 148, 42, .36, .32);
+      voice('triangle', 300, 71, .21, .13);
+      voice('noise', 1300, 95, .27, .48);
+      break;
+    case 'knock':
+      voice('sine', 195, 64, .22, .24);
+      voice('noise', 2400, 210, .2, .28);
+      voice('triangle', 355, 110, .11, .075, .154);
+      break;
+    case 'clamp':
+      voice('noise', 5300, 630, .13, .23);
+      voice('triangle', 1240, 310, .12, .059);
+      voice('triangle', 108, 236, .55, .046, .09, .11);
+      break;
+    case 'tune':
+      voice('noise', 3300, 550, .16, .14);
+      voice('triangle', 1400, 490, .053, .042);
+      break;
+    case 'boot':
+      effect('static');
+      voice('sine', 220, 1450, .37, .045, .05);
+      chime([247, 494, 740], .31);
+      break;
+  }
 }
 
 function options() {
-  const motion = $('[data-motion]');
   function update() {
-    root.classList.toggle('quiet', quiet);
-    document.dispatchEvent(new Event('preferenceschange'));
-    motion.setAttribute('aria-pressed', quiet);
-    motion.querySelector('span').textContent = quiet ? 'On' : 'Off';
     for (const toggle of all('[data-sound]')) {
       toggle.setAttribute('aria-pressed', sound);
       const label = toggle.querySelector('span');
@@ -87,19 +152,16 @@ function options() {
   update();
   reduced.addEventListener('change', event => {
     quiet = event.matches;
-    try { sessionStorage.removeItem('motion'); } catch {}
-    update();
-  });
-  motion.addEventListener('click', () => {
-    quiet = !quiet;
-    update();
-    try { sessionStorage.setItem('motion', quiet ? 'reduced' : 'full'); } catch {}
+    root.classList.toggle('quiet', quiet);
+    document.dispatchEvent(new Event('preferenceschange'));
   });
   for (const toggle of all('[data-sound]')) {
     toggle.addEventListener('click', () => {
       sound = !sound;
+      if (output) output.gain.setTargetAtTime(sound ? 1 : 0, audio.currentTime, .005);
       update();
       try { sessionStorage.setItem('sound', sound ? 'on' : 'off'); } catch {}
+      if (toggle.closest('#startup')) effect('static');
       chime([494, 740]);
     });
   }
@@ -110,8 +172,9 @@ function options() {
 
 function navigation() {
   const base = $('#home') ? '' : 'index.html';
-  const links = ['Home', 'Projects', 'Experience', 'Contact'].map(label =>
-    `<a href="${base}#${label.toLowerCase()}">${label}</a>`).join('');
+  const links = {Home:'home', Projects:'games', Experience:'tv', Contact:'mail'};
+  const items = Object.entries(links).map(([label, glyph]) =>
+    `<a href="${base}#${label.toLowerCase()}">${icon(glyph)}${label}</a>`).join('');
   $('.site-header').innerHTML = `
     <a class="brand" href="${base}#home">
       <span class="avatar"><img src="assets/world.png" width="46" height="30" alt=""></span>${fullName}
@@ -121,13 +184,13 @@ function navigation() {
     <button class="menu" aria-label="Menu" aria-controls="options" aria-expanded="false">
       <i></i><i></i><i></i>
     </button>
+    <div class="shade" aria-hidden="true"></div>
     <div id="options" inert>
+      <div class="menu-title"><img src="assets/world.png" alt="" width="55" height="34">Menu</div>
       <nav aria-label="Sections">
-        ${links}
-        <button data-about>About me</button>
+        ${items}
+        <button data-about>${icon('user')}About me</button>
       </nav>
-      <button data-motion>Reduce motion <span aria-hidden="true"></span></button>
-      <a href="index.html">Replay intro ${icon('right')}</a>
     </div>`;
 
   const clock = $('.clock');
@@ -142,10 +205,16 @@ function navigation() {
   options();
   const menu = $('.menu');
   const panel = $('#options');
+  const header = $('.site-header');
+  const background = [$('.brand'), $('.volume'), ...all('main, footer')];
   function toggle(open) {
+    if (open === !panel.inert) return;
+    for (const region of background) region.inert = open;
+    header.classList.toggle('drawer-open', open);
+    menu.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
     menu.setAttribute('aria-expanded', open);
     panel.inert = !open;
-    panel.classList.toggle('open', open);
+    document.dispatchEvent(new Event('drawerchange'));
   }
   menu.addEventListener('click', () => toggle(panel.inert));
   function closeOutside(event) {
@@ -157,9 +226,19 @@ function navigation() {
   document.addEventListener('focusin', closeOutside);
   window.addEventListener('pagehide', () => toggle(false));
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !panel.inert) {
+    if (panel.inert) return;
+    if (event.key === 'Escape') {
       toggle(false);
       menu.focus();
+    } else if (event.key === 'Tab') {
+      const last = panel.querySelector('[data-about]');
+      if (event.shiftKey && document.activeElement === menu) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        menu.focus();
+      }
     }
   });
 }

@@ -1,10 +1,9 @@
-/* The feet land just below the back edge of the illustrated desk. */
 .desk {
   position: fixed;
   z-index: 2;
-  visibility: hidden;
   left: 50%;
-  bottom: 9dvh;
+  bottom: 11dvh;
+  --base: min(14dvh, 15vw, 154px);
   translate: -50% 0;
   width: min(73vw, 94dvh, 1050px);
   height: min(53vw, 67dvh, 750px);
@@ -15,14 +14,43 @@
   --phosphor: #77ffe2;
 }
 .rig, .receiver { position: absolute; inset: 0; }
-.rig { transform: translateY(-102dvh); }
+.rig { visibility: hidden; transform-origin: 50% 100%; transform: translateY(-110dvh); }
 .desk:not([inert]) .receiver { pointer-events: auto; }
+/* The mat, foot shadows and impact flashes share the TV's ground line. */
+.stand {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-.56 * var(--base));
+  width: min(114%, 107vw);
+  height: var(--base);
+  background: url(assets/stand.svg) center / 100% 100% no-repeat;
+  translate: -50% 0;
+  filter: drop-shadow(0 5px 3px #07071ccc);
+  opacity: var(--exit, 0);
+  transform: translateY(calc((1 - var(--exit, 0)) * 20dvh + var(--jolt, 0px)));
+}
 .shadow {
   position: absolute;
-  inset: auto -5% -2%;
-  height: 8%;
-  background: radial-gradient(ellipse, #170f28dd 5%, #0c0b26ac 53%, transparent 72%);
+  inset: auto 0 calc(-.075 * var(--base));
+  height: calc(.47 * var(--base));
+  background: radial-gradient(ellipse, #100b21 30%, #0c0b26c2 59%, transparent 72%);
 }
+.hit {
+  position: absolute;
+  bottom: 0;
+  left: 8%;
+  width: 10cqw;
+  height: 6cqw;
+  transform-origin: left bottom;
+  background: #ffe4a6;
+  clip-path: polygon(0 93%, 40% 84%, 40% 75%, 3% 74%, 3% 65%, 37% 65%,
+    37% 53%, 26% 53%, 26% 38%, 13% 38%, 13% 24%, 21% 24%, 21% 33%,
+    33% 33%, 33% 45%, 46% 45%, 46% 55%, 61% 55%, 61% 65%, 81% 65%,
+    81% 84%, 100% 84%, 100% 98%, 0 98%);
+  opacity: 0;
+}
+.hit.left { transform-origin: right bottom; left: -2%; }
+.hit.right { left: 92%; scale: -1 1; transform-origin: center bottom; }
 .foot {
   position: absolute;
   bottom: 0;
@@ -296,7 +324,7 @@
 .record:not([hidden]) { animation: appear .22s var(--ease); }
 
 /* The last notification remains in the same workshop. */
-.invitation { width: var(--window); position: relative; opacity: 0; }
+.invitation { z-index: 3; width: var(--window); position: relative; opacity: 0; }
 .invitation .mascot svg { width: 100%; animation: hover-bot 3s ease-in-out infinite; }
 #contact-heading { font-size: clamp(46px, 5vw, 67px); }
 #contact-heading span { color: var(--blue); }
@@ -311,7 +339,7 @@
   .display { padding: 4.3cqh 4cqw; }
 }
 @media (max-width: 650px) and (orientation: portrait) {
-  .desk { width: 95vw; height: min(66dvh, 146vw); }
+  .desk { --base: 11dvh; width: 95vw; height: min(66dvh, 146vw); }
   .handle, .gantry { width: min(46cqw, 44cqh); }
   .cabinet { padding: 3.5cqh 3cqw 2.2cqh; grid-template-rows: 1fr 11%; gap: 1.1cqh; }
   .bezel { padding: 1.5cqh 1.7cqw; }
@@ -343,7 +371,7 @@
   .channels:not([hidden]) { padding-top: .8cqh; }
 }
 @media (max-height: 550px) and (orientation: landscape) {
-  .desk { width: min(85vw, 139dvh); height: 72dvh; bottom: 7dvh; }
+  .desk { width: min(85vw, 139dvh); height: 72dvh; bottom: 10dvh; }
   .cabinet { padding-block: 3.5cqh 2cqh; }
   .bezel { padding: 1.3cqh 1cqw; }
   .display { padding: 2.9cqh 4.7cqw; }

@@ -106,7 +106,8 @@ function startGame() {
     playing = true;
     stop();
     remember({entered:true});
-    chime([330,494,659,988,1318]);
+    effect('static');
+    chime([330,494,659,988,1318], .1);
     const section = document.getElementById(location.hash.slice(1)) || $('#home');
     section.scrollIntoView({behavior: 'instant'});
     const site = $('#site');
@@ -117,6 +118,7 @@ function startGame() {
         const box = planet.getBoundingClientRect();
         root.style.setProperty('--center', (box.top + box.height / 2) + 'px');
         site.inert = true;
+        site.classList.add('starting');
         intro.close();
         intro.classList.add('arriving');
         intro.show();

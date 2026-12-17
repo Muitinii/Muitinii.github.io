@@ -6,22 +6,24 @@ visit `http://127.0.0.1:3000/`. No package installation or build step is needed.
 
 ## Explore the portfolio
 
-- Press Enter on the CRT title screen to open the welcome message. Scroll
-  down or close the message to reach Projects.
-- The five covers slide left every 4.8 seconds. The row pauses while you
-  move the pointer over a cover or use the keyboard to browse. Select a dot
-  or swipe sideways to change the featured project. Click any cover to read
-  its case study. Enter opens the selected project when browsing the section.
-- Scroll down to bring the TV onto the desk. Select a role on the screen,
+- Press Enter on the CRT opening to start the full-screen introduction.
+  The icons below the biography link to GitHub, LinkedIn and email.
+- Scroll down to Projects. The covers drift left at one cover every nine
+  seconds and pause when you point at a cover or focus it with the keyboard.
+  Click any cover to read its case study. The dots and horizontal swipes
+  move the row to a specific project. Enter opens the featured project
+  when browsing the section.
+- Scroll down to drop the TV onto its stand. Select a role on the screen,
   or use CH− and CH+ to change roles. **All roles** and Escape return to
   the list. The red button switches the TV off and on. **Résumé** opens
   the printable résumé.
 - Scroll down again to lift the TV and open **Get in touch**. Scroll back
   up or close the message to return to the same role.
-- Use the three-line menu for direct navigation, About me, reduced motion
-  and replay. Reduced motion follows the system preference by default.
-  It disables automatic cycling and skips the TV and claw animations.
-  The speaker button toggles sound effects, which start off.
+- The three-line button opens a navigation drawer on the right. Escape,
+  the close button and clicks outside the drawer dismiss it.
+- Sound effects start with the first interaction. Mute them on the opening
+  screen or with the speaker button. The choice lasts for the browser session.
+  System reduced motion disables the automatic carousel and skips animations.
 
 Section links such as `index.html#projects` skip the intro. A project has both
 a selection link such as `index.html#slot-terrain-rover` and a detail link
@@ -53,6 +55,8 @@ Edit the trusted HTML and text in [content.js](content.js).
   runs forward or backward from the current frame when a scroll changes
   the destination. `workshop.css` styles the TV and contact screen.
 - `site.js` renders the profile, navigation, detail pages and résumé.
+  It synthesizes all audio effects locally with the Web Audio API.
+- `assets/stand.svg` is the illustrated TV stand and cutting mat.
 - `style.css` defines the console layout, transitions and print styles.
 - `assets/fonts/` contains the local fonts and their licenses.
 
