@@ -3,15 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Justin’s mechatronics engineering portfolio, selected projects, experience and résumé.">
+  <meta name="description" content="Justin Tam’s mechatronics engineering portfolio, selected projects, experience and résumé.">
   <title>Justin's World</title>
   <link rel="preload" href="assets/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="startup.css">
   <link rel="icon" href="assets/world.png">
   <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/horizon.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <script defer src="content.js"></script>
   <script defer src="site.js"></script>
+  <script defer src="library.js"></script>
   <script defer src="startup.js"></script>
 </head>
 <body>
@@ -40,67 +42,67 @@
     </div>
   </dialog>
   <div id="site">
+    <div class="landscape" aria-hidden="true">
+      <div class="horizon"></div>
+      <div class="stars"></div>
+      <div class="workshop"></div>
+    </div>
     <header class="site-header"></header>
     <main class="portfolio">
-      <section id="home" class="paper" aria-label="Introduction">
-        <div class="wrap hero">
-          <div class="intro">
-            <p class="eyebrow" id="role"></p>
-            <h1></h1>
-            <p class="lead" id="bio"></p>
-            <div class="connections">
-              <div class="socials"></div>
-              <span class="location"></span>
+      <section id="home" aria-labelledby="greeting">
+        <article class="window message">
+          <div class="titlebar">
+            <span data-icon="letter"></span> New message
+            <a class="dismiss" href="#projects" aria-label="Dismiss message and browse projects" data-icon="close"></a>
+          </div>
+          <div class="welcome">
+            <div class="mascot" aria-hidden="true">
+              <img src="assets/bot.webp" alt="" width="520" height="520">
+              <i></i><i></i><i></i>
+            </div>
+            <div>
+              <h1 id="greeting"></h1>
+              <p id="role"></p>
+              <p id="bio"></p>
             </div>
           </div>
-          <div class="sketch" role="group" aria-label="Featured projects" aria-roledescription="carousel">
-            <a class="sketch-image"></a>
-            <div class="sketch-controls">
-              <button type="button" class="circle previous" aria-label="Previous sketch" data-icon="left"></button>
-              <a class="caption" aria-live="polite" aria-atomic="true"></a>
-              <button type="button" class="circle next" aria-label="Next sketch" data-icon="right"></button>
-            </div>
-          </div>
-          <a href="#projects" class="scroll"><span data-icon="mouse"></span> Scroll to explore</a>
-        </div>
+          <div class="socials"></div>
+        </article>
+        <a class="prompt" href="#projects">Scroll to explore <span data-icon="more"></span></a>
       </section>
-      <section id="projects" class="section" aria-labelledby="projects-heading">
-        <div class="surface">
-          <div class="wrap">
-            <div class="chapter">
-              <p class="eyebrow">Projects</p>
-              <h2 id="projects-heading">Selected work<span>.</span></h2>
+
+      <section id="projects" aria-labelledby="projects-heading">
+        <div class="library" aria-roledescription="carousel" role="group" aria-label="Project selection">
+          <div class="selection">
+            <h2 id="projects-heading">Projects</h2>
+            <div class="slots"></div>
+            <div class="controls">
+              <button class="previous" aria-label="Previous project" data-icon="prev"></button>
+              <div class="dots"></div>
+              <button class="next" aria-label="Next project" data-icon="next"></button>
             </div>
-            <div class="cards"></div>
+            <div class="description" aria-live="polite" aria-atomic="true"></div>
+            <a class="action launch"><kbd>A</kbd> Open project</a>
           </div>
+          <a href="#experience" class="prompt">Experience <span data-icon="more"></span></a>
         </div>
+        <div class="stops" aria-hidden="true"></div>
       </section>
-      <section id="experience" class="section" aria-labelledby="experience-heading">
-        <div class="surface">
-          <div class="wrap split">
-            <div class="chapter">
-              <p class="eyebrow">Background</p>
-              <h2 id="experience-heading">Experience<span>.</span></h2>
-              <a class="button primary resume" href="resume.html">View resume <span data-icon="diagonal"></span></a>
-            </div>
-            <div class="timeline"></div>
+
+      <section id="experience" aria-labelledby="experience-heading">
+        <div class="window log">
+          <div class="titlebar">
+            <span data-icon="case"></span><h2 id="experience-heading">Experience</h2>
+            <a class="resume" href="resume.html">View résumé <span data-icon="diagonal"></span></a>
           </div>
+          <div class="jobs"></div>
         </div>
-      </section>
-      <section id="about" class="section" aria-labelledby="about-heading">
-        <div class="surface">
-          <div class="wrap split">
-            <div class="chapter">
-              <p class="eyebrow">About me</p>
-              <h2 id="about-heading">Off the clock<span>.</span></h2>
-              <button class="button contact">Get in touch <span data-icon="diagonal"></span></button>
-            </div>
-            <div class="story"></div>
-          </div>
-        </div>
+        <footer>
+          <button data-about>About me <span data-icon="user"></span></button>
+          <a href="#home">Back to top <span data-icon="up"></span></a>
+        </footer>
       </section>
     </main>
-    <footer></footer>
   </div>
 </body>
 </html>

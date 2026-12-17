@@ -2,9 +2,9 @@
 // Keep project IDs unique and stable so existing links continue to work.
 const profile = {
   firstName: 'Justin',
-  lastName: '',
+  lastName: 'Tam',
   role: 'Mechatronics Engineering',
-  intro: 'I turn ideas into working prototypes. I’m drawn to robotics, clever mechanisms, and the space between a sketch and a finished product.',
+  intro: 'I build robots, tinker with bikes, and sometimes manage to put things back together without any spare screws.',
   location: 'Boston, MA',
   email: 'hello@example.com',
   github: 'https://github.com/Muitinii',
@@ -48,6 +48,7 @@ const projects = [
   {
     id: 'robotic-arm',
     title: 'Robotic Arm',
+    cover: 0,
     image: 'assets/arm.webp',
     alt: 'Articulated robot arm with a two-finger gripper and rotating base',
     category: 'Robotics',
@@ -62,6 +63,7 @@ const projects = [
   {
     id: 'terrain-rover',
     title: 'Terrain Rover',
+    cover: 1,
     image: 'assets/rover.webp',
     alt: 'Six-wheel exploration rover with a raised stereo camera',
     category: 'Mechatronics',
@@ -76,6 +78,7 @@ const projects = [
   {
     id: 'thrust-stand',
     title: 'Fan Thrust Stand',
+    cover: 2,
     image: 'assets/fan.webp',
     alt: 'Ducted electric fan mounted above a load cell on a test stand',
     category: 'Instrumentation',
@@ -90,6 +93,7 @@ const projects = [
   {
     id: 'folding-bike',
     title: 'Folding E-Bike',
+    cover: 3,
     image: 'assets/bike.webp',
     alt: 'Small-wheel commuter bicycle with a folding orange frame',
     category: 'Product design',
@@ -104,6 +108,7 @@ const projects = [
   {
     id: 'pen-plotter',
     title: 'XY Pen Plotter',
+    cover: 4,
     image: 'assets/plotter.webp',
     alt: 'Belt-driven tabletop drawing machine with a pen carriage',
     category: 'Automation',
