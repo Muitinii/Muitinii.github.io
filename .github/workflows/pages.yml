@@ -27,13 +27,14 @@ jobs:
       - name: Collect the static site
         run: |
           mkdir public
-          cp *.html *.css *.js public/
-          cp -R assets public/
+          cp *.html content.js public/
+          cp -R assets css js public/
           version="${GITHUB_SHA:0:10}"
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          sed -Ei "s/((src|href)=\"[a-zA-Z0-9_-]+\.(js|css))\"/\1?v=$version\"/g" public/*.html
+          sed -Ei "s#((src|href)=\"[a-zA-Z0-9_/-]+\.(js|css))\"#\1?v=$version\"#g" public/*.html
           grep -Fq "site.js?v=$version" public/index.html
-          grep -Fq "site.js?v=$version" public/project.html
+          grep -Fq "js/project.js?v=$version" public/project.html
+          grep -Fq "css/project.css?v=$version" public/project.html
           test -s public/index.html
           test -s public/project.html
           test -s public/assets/Justin-Tam-Resume.pdf
@@ -65,7 +66,7 @@ jobs:
           verify project.html "project.html?project=games&v=$VERSION"
           verify project.html "project.html?project=games&game=prairie-jumper&v=$VERSION"
           verify project.html "project.html?project=games&game=azile&v=$VERSION"
-          for file in *.js *.css \
+          for file in content.js js/*.js css/*.css assets/scenes/*.png \
             assets/Justin-Tam-Resume.pdf assets/lakeside.svg assets/snow.webp assets/games/*.webp; do
             verify "$file" "$file?v=$VERSION"
           done
@@ -91,11 +92,18 @@ jobs:
               expect(page.locator(".locked .tape")).to_have_text("In progress")
               expect(page.locator(".locked img, .locked .plank")).to_have_count(0)
 
+              projects = page.evaluate("projects.map(project => project.title)")
               page.locator(".scroll-cue").click()
               page.locator(".next-slot").click()
-              expect(page.locator(".description h3")).to_have_text(page.evaluate("projects[1].title"))
+              expect(page.locator(".description h3")).to_have_text(projects[1])
               page.keyboard.press("ArrowLeft")
-              expect(page.locator(".description h3")).to_have_text(page.evaluate("projects[0].title"))
+              expect(page.locator(".description h3")).to_have_text(projects[0])
+
+              page.locator(".slot[aria-current=true]").click()
+              expect(page.locator("h1")).to_have_text(projects[0])
+              expect(page.locator(".next-project, .art, .project-copy > img")).to_have_count(0)
+              page.locator(".back").click()
+              expect(page.locator(".description h3")).to_have_text(projects[0])
 
               page.goto(site + "project.html?project=games")
               tiles = page.locator(".game-tile")
@@ -104,11 +112,12 @@ jobs:
               expect(tiles.locator(".game-caption")).to_have_text(titles)
               expect(tiles.locator("img")).to_have_count(page.evaluate("games.filter(g => g.cover).length"))
               assert tiles.locator("img").evaluate_all("imgs => imgs.every(img => img.naturalWidth > 0)")
+              expect(tiles.locator(".tape")).to_have_count(page.evaluate("games.filter(g => g.inProgress).length"))
               for index, title in enumerate(titles):
                   tiles.nth(index).click()
                   expect(page.locator("h1")).to_have_text(title)
                   if page.evaluate("i => games[i].inProgress", index):
-                      expect(page.locator(".art .tape")).to_have_text("In progress")
+                      expect(page.locator(".project-copy .progress")).to_have_text("In progress")
                   page.locator(".back").click()
                   expect(page).to_have_url(site + "project.html?project=games&v=" + version)
               browser.close()

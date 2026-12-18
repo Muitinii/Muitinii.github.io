@@ -1,0 +1,278 @@
+body {
+  background: #100f23;
+  color: var(--cream);
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #100d25db, #100d2570 52%, #100d2526 85%),
+    linear-gradient(#08071942 20%, #0c0b217a 85%),
+    var(--night) 74% 30% / cover;
+  image-rendering: pixelated;
+  z-index: -1;
+}
+.site-header {
+  position: relative;
+}
+#project {
+  width: min(1240px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  padding: clamp(20px, 5vh, 70px) 0 38px;
+}
+.cartridge {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(30px, 5vw, 76px);
+}
+.project-copy {
+  text-shadow: 0 3px #0c091e;
+}
+.project-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.4em;
+  margin-bottom: clamp(32px, 6.5vh, 88px);
+}
+.project-nav a,
+.back {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-size: clamp(22px, 3vh, 29px);
+}
+.project-nav .icon {
+  transition: translate 0.2s;
+}
+.project-nav a:hover {
+  color: #ffbb54;
+}
+.back:hover .icon {
+  translate: -4px;
+}
+.next-game:hover .icon {
+  translate: 4px;
+}
+.number {
+  font-size: clamp(21px, 2vw, 30px);
+  color: #7decdb;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+h1 {
+  margin: 0.15em 0 0.32em;
+  font-size: clamp(52px, min(7.2vw, 12vh), 104px);
+  line-height: 0.9;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 0.045em #aa6249,
+    0 0.097em #1a0f22;
+}
+h1:focus {
+  outline: none;
+}
+.project-copy > p {
+  font-size: clamp(22px, 2.3vw, 32px);
+  line-height: 1.12;
+  margin-bottom: 1.25em;
+}
+.progress {
+  display: inline-block;
+  margin-bottom: 1em;
+  color: #ffba54;
+}
+.project-section {
+  border-top: 1px solid #ffebbc50;
+  padding-block: clamp(18px, 2.5vh, 30px);
+}
+.project-section h2 {
+  color: #ffb349;
+  font-size: clamp(32px, 3.4vw, 46px);
+}
+.project-section p,
+figcaption {
+  margin-top: 0.5em;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.project-media {
+  align-self: center;
+}
+figure {
+  margin: 0;
+}
+figure + figure,
+.project-section figure {
+  margin-top: 24px;
+}
+figure :is(video, img) {
+  display: block;
+  width: 100%;
+  max-height: 74dvh;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #050405;
+}
+figcaption {
+  color: #7decdb;
+  font-size: 20px;
+}
+#project:has(.game-library) {
+  min-height: calc(100dvh - var(--bar));
+  display: grid;
+  align-items: center;
+  padding-block: 2dvh 5dvh;
+}
+.game-library {
+  align-items: center;
+  grid-template-columns: 1fr min(60%, max(390px, calc(111dvh - 184px)));
+}
+.game-grid {
+  --columns: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: clamp(16px, 2.5dvh, 28px);
+  padding: 0 5px;
+}
+.game-tile {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+  background: #161526;
+  border-radius: 6%;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 2px #63596c,
+    0 6px 0 1px #070612;
+  transition: transform 0.16s var(--ease);
+}
+.game-tile .cover {
+  border-radius: 0;
+  background-color: #000;
+}
+.game-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.34em 0.53em;
+  gap: 0.2em;
+  font: 400 clamp(16px, 12.3cqw, 35px)/1 var(--pixel);
+}
+.game-caption .icon {
+  color: #ffb349;
+  width: 0.72em;
+  height: 0.72em;
+}
+@container (max-width: 135px) {
+  .game-caption .icon {
+    display: none;
+  }
+}
+.game-tile:is(:hover, :focus-visible) {
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 3px #ffb349,
+    0 6px 0 2px #8e4126,
+    0 12px 38px #ffab422b;
+  background: #ffb349;
+  color: #171324;
+}
+.game-tile:is(:hover, :focus-visible) .icon {
+  color: inherit;
+}
+@media (min-width: 701px), (orientation: landscape) {
+  body:has(.game-library)::before {
+    transform: scaleX(-1);
+  }
+}
+@media (max-width: 940px) and (orientation: portrait) {
+  .game-grid {
+    --columns: 2;
+  }
+  .game-library {
+    grid-template-columns: 1fr min(52%, 46dvh);
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  body::before {
+    background-image: linear-gradient(#0e0b2166, #0e0b2199), var(--night);
+    background-size: cover;
+    background-position: 74% 30%;
+  }
+  #project {
+    padding: 1.5dvh 7px 44px;
+    max-width: 490px;
+  }
+  .cartridge {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .project-nav {
+    margin-bottom: 6vh;
+  }
+  h1 {
+    font-size: clamp(46px, 15vw, 74px);
+  }
+  .game-library {
+    gap: clamp(14px, 2.4dvh, 22px);
+  }
+  .game-library .project-nav {
+    margin-bottom: 2vh;
+  }
+  .game-grid {
+    width: min(100%, max(270px, 36.5dvh));
+    justify-self: center;
+    gap: clamp(14px, 3.8vw, 18px);
+    padding: 0;
+  }
+  .game-library h1 {
+    font-size: clamp(42px, 13vw, 68px);
+    margin-block: 0.1em 0.15em;
+  }
+  .game-library .project-copy > p {
+    font-size: clamp(19px, 5.3vw, 24px);
+    margin: 0;
+  }
+  .game-caption {
+    padding-inline: 0.4em;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #project {
+    padding-block: 0 22px;
+  }
+  .cartridge {
+    grid-template-columns: 54% minmax(0, 1fr);
+    gap: 4vw;
+  }
+  #project:has(.game-library) {
+    padding-block: 0 8px;
+  }
+  .game-library {
+    grid-template-columns: 1fr min(58%, 90dvh);
+  }
+  .game-grid {
+    gap: 10px;
+  }
+  .game-caption {
+    font-size: clamp(15px, 12.3cqw, 24px);
+    padding: 0.3em;
+  }
+  .project-nav {
+    margin-bottom: 2vh;
+  }
+  h1 {
+    font-size: min(6.8vw, 12dvh);
+  }
+  .number,
+  .project-copy > p {
+    font-size: 18px;
+  }
+}

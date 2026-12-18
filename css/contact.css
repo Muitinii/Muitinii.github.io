@@ -1,0 +1,264 @@
+.titlebar {
+  min-height: 52px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 24px;
+}
+.titlebar .icon {
+  height: 25px;
+  width: 25px;
+  stroke-width: 2.5;
+}
+.titlebar .dismiss {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+}
+.welcome {
+  display: grid;
+  grid-template-columns: 29% 1fr;
+  align-items: center;
+  padding: 36px 36px 34px;
+  gap: 32px;
+}
+@keyframes float-letter {
+  50% {
+    transform: translateY(-5%) rotate(1deg);
+  }
+}
+.email {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 13px;
+}
+.copy {
+  padding: 10px;
+}
+
+.invitation {
+  z-index: 3;
+  width: min(690px, 100% - 40px);
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  opacity: 0;
+  background: #171425;
+  color: var(--cream);
+  border: 2px solid #f8dda9;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 5px #100e1c,
+    0 6px 0 4px #8f4433,
+    0 18px 40px #07040ab0;
+}
+.invitation::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -24px;
+  background: url(../assets/snow.webp);
+  opacity: 0.04;
+  animation: snow 0.85s steps(1) infinite;
+  pointer-events: none;
+}
+@keyframes snow {
+  25% {
+    translate: 14px -10px;
+  }
+  50% {
+    translate: -12px 17px;
+  }
+  75% {
+    translate: -8px -13px;
+  }
+}
+.invitation::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 3px, #0a071615 3px 4px);
+  pointer-events: none;
+}
+.invitation .titlebar {
+  color: var(--ink);
+  background: var(--cream);
+  text-transform: uppercase;
+  font: 400 clamp(22px, 3.5vh, 30px)/1 var(--text);
+  letter-spacing: 0.055em;
+}
+.invitation .titlebar::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: var(--red);
+}
+.invitation .dismiss:hover {
+  background: var(--ink);
+  color: var(--cream);
+}
+.invitation :focus-visible {
+  outline-color: #ffb348;
+  outline-offset: -4px;
+}
+.invitation .dismiss:focus-visible {
+  outline-color: var(--ink);
+}
+.invitation .letter svg {
+  display: block;
+  width: 100%;
+  animation: float-letter 4s ease-in-out infinite;
+}
+#contact-heading {
+  font-size: clamp(46px, 5vw, 67px);
+  text-shadow:
+    0 0.05em #a25444,
+    0 0.1em #100d1b;
+}
+#contact-heading span {
+  color: #ffae42;
+}
+.invitation p {
+  margin-top: 14px;
+  font: 400 clamp(22px, 3.2vh, 28px)/1.09 var(--text);
+  color: #ffedce;
+  text-wrap: pretty;
+}
+.invitation .email {
+  color: #73e0d8;
+  position: relative;
+  font: 400 clamp(22px, 3.35vh, 30px)/1 var(--text);
+}
+.invitation .email small {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  color: #ffd68f;
+  font-size: 19px;
+}
+.invitation .email a:hover {
+  text-decoration: underline;
+}
+.invitation .copy:hover {
+  color: #ffac39;
+}
+.invitation .socials {
+  background: #0f0c1a75;
+  border-top: 1px solid #efc99855;
+  justify-content: center;
+  padding-block: 6px;
+}
+.invitation .socials a:hover {
+  background: #ffb348;
+  color: #22192a;
+}
+
+@media (max-width: 760px) {
+  .welcome {
+    padding: 28px 28px 32px;
+    gap: 22px;
+    grid-template-columns: 27% 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .invitation {
+    width: min(395px, 100% - 34px);
+  }
+  .titlebar {
+    min-height: 49px;
+    padding-inline: 18px;
+    gap: 10px;
+  }
+  .titlebar .icon {
+    width: 22px;
+    height: 22px;
+  }
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 22px 16px 16px;
+    text-align: center;
+  }
+  .letter {
+    width: min(28vw, 14vh, 116px);
+  }
+  #contact-heading {
+    font-size: 47px;
+  }
+  .invitation p {
+    font-size: clamp(20px, 5.75vw, 24px);
+  }
+  .invitation .email {
+    margin: 4px 0 10px;
+  }
+}
+@media (max-height: 630px) and (orientation: portrait) {
+  .invitation .welcome {
+    gap: 8px;
+    padding-block: 12px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .invitation .welcome {
+    padding-block: 9px;
+  }
+  .invitation .letter {
+    justify-self: center;
+    max-width: 30vh;
+  }
+  .invitation .email {
+    margin: 0;
+    font-size: 19px;
+  }
+  .invitation .email small {
+    top: 85%;
+    font-size: 17px;
+  }
+  .invitation p {
+    font-size: 18px;
+    margin-top: 6px;
+  }
+  #contact-heading {
+    font-size: 37px;
+  }
+}
+@media (max-height: 390px) and (orientation: landscape) {
+  .invitation {
+    width: min(94%, 650px);
+  }
+}
+
+@media (max-height: 550px) and (orientation: landscape) {
+  .titlebar {
+    min-height: 40px;
+  }
+  .welcome {
+    display: grid;
+    grid-template-columns: 26% 1fr;
+    padding: 14px 24px 14px 12px;
+    text-align: left;
+  }
+  .letter {
+    width: 100%;
+    max-width: 33vh;
+  }
+}
+@media (max-height: 390px) and (orientation: landscape) {
+  .titlebar {
+    min-height: 37px;
+  }
+  .titlebar .dismiss {
+    height: 35px;
+  }
+  .invitation .socials {
+    padding-block: 0;
+  }
+  .invitation .socials a {
+    height: 42px;
+  }
+}

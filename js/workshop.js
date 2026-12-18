@@ -1,5 +1,9 @@
 'use strict';
 
+function highlights(job) {
+  return `<ul>${job.highlights.map((note) => `<li>${note}</li>`).join('')}</ul>`;
+}
+
 function createWorkshop(onSettled, onViewChange) {
   const site = $('#site');
   const desk = $('.desk');

@@ -32,7 +32,16 @@ Use `inProgress: true` to show TV static and tape while keeping a page accessibl
 
 Search [content.js](content.js) for `Add description` to find the unfinished text. Each `summary` gives the short introduction. The chess robot also has two editable paragraphs under **Mechanical assembly** and **Software implementation**. Add entries to any project or game’s `sections` array for longer text and media.
 
-For example, after saving a screenshot and video in `assets/games`, replace an empty `sections` array with the following and use your own filenames and descriptions.
+To put photos or clips beside the introduction, add a `media` array next to `summary` on an individual project or game. The right column stays empty until you add something. On phones the media appears below the text. The Games menu uses that column for the six game tiles.
+
+```js
+media: [
+  { image: 'assets/projects/assembly.webp', alt: 'The gantry mounted on its frame' },
+  { video: 'assets/projects/demo.mp4', alt: 'Moving a chess piece' },
+],
+```
+
+Use `sections` for images or videos that belong inside the text. Replace these example paths with your own files.
 
 ```js
 sections: [
@@ -61,12 +70,13 @@ Omit `media` for text alone. Captions are optional.
 
 Replace [Justin-Tam-Resume.pdf](assets/Justin-Tam-Resume.pdf) to update the résumé. The older [résumé URL](resume.html) forwards to this file. The PDF and the experience text are maintained separately.
 
-## Code
+## Files
 
-- [assets/lakeside.svg](assets/lakeside.svg) draws the dock and the robot. The contact message uses the same robot head.
-- `startup.js` and `startup.css` draw the opening TV signal and animate the entrance.
-- `site.js` renders the shared navigation, contact controls and project pages. It also generates the sound effects with Web Audio.
-- `library.js` handles the carousel, screen changes and navigation history.
-- `workshop.js` and `workshop.css` control the TV, gantry, skills screen and contact message.
-- `style.css` and `transitions.css` define the responsive layout and cartridge transition.
-- [assets/fonts](assets/fonts/) contains the locally hosted fonts and their licenses.
+- `index.html` contains the four main screens. `project.html` hosts the detail pages and game grid.
+- [js/site.js](js/site.js) sets up shared navigation and links. [js/audio.js](js/audio.js) handles sound.
+- [js/startup.js](js/startup.js) draws the TV static. [js/portfolio.js](js/portfolio.js) handles the intro, contact controls and section changes.
+- [js/carousel.js](js/carousel.js) moves the project covers. [js/project.js](js/project.js) renders individual projects and games.
+- [js/workshop.js](js/workshop.js) controls the TV, gantry, skills screen and contact window.
+- [css](css/) contains the shared layout and styles for each screen.
+- [assets/scenes](assets/scenes/) contains the pixel backgrounds. [assets/lakeside.svg](assets/lakeside.svg) draws the robot and dock.
+- [assets/fonts](assets/fonts/) contains the local fonts and their licenses.

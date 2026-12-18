@@ -1,0 +1,135 @@
+'use strict';
+
+function gameLibrary(project) {
+  return `<nav class="game-grid" aria-label="Choose a game">
+    ${project.games
+      .map(
+        (game) => `
+      <a class="game-tile" data-game="${game.id}" href="${projectUrl(project, game)}">
+        ${cover(game)}
+        <span class="game-caption">${game.title}${icon('right')}</span>
+      </a>`
+      )
+      .join('')}
+  </nav>`;
+}
+
+function enableGameGrid() {
+  const grid = $('.game-grid');
+  const tiles = [...grid.children];
+  grid.addEventListener('keydown', (event) => {
+    if (!event.key.startsWith('Arrow') || event.metaKey || event.ctrlKey || event.altKey) return;
+    const columns = Number(getComputedStyle(grid).getPropertyValue('--columns'));
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
+    event.preventDefault();
+    const current = tiles.indexOf(event.target.closest('a'));
+    const next = (current + step + tiles.length) % tiles.length;
+    tiles[next].focus();
+    effect('select', next);
+  });
+}
+
+function projectMedia({ image, video, alt, caption }) {
+  const preview = video
+    ? `<video controls playsinline preload="metadata" src="${video}" aria-label="${alt}"></video>`
+    : `<img loading="lazy" src="${image}" alt="${alt}">`;
+  return `<figure>
+    ${preview}
+    ${caption ? `<figcaption>${caption}</figcaption>` : ''}
+  </figure>`;
+}
+
+function projectSection({ title, paragraphs = [], media = [] }) {
+  return `<section class="project-section">
+    <h2>${title}</h2>
+    ${paragraphs.map((text) => `<p>${text}</p>`).join('')}
+    ${media.map(projectMedia).join('')}
+  </section>`;
+}
+
+function renderProject(page) {
+  const params = new URLSearchParams(location.search);
+  const project = projects.find((item) => item.id === params.get('project'));
+  if (project?.locked) {
+    location.replace(`${homeUrl}#slot-${project.id}`);
+    return;
+  }
+  const game = project?.games?.find((item) => item.id === params.get('game'));
+  const insideGames = Boolean(project?.games) && params.has('game');
+  const parentUrl = insideGames
+    ? projectUrl(project)
+    : `${homeUrl}#${project ? 'slot-' + project.id : 'projects'}`;
+  const back = `<a class="back" href="${parentUrl}">${icon('left')} ${insideGames ? 'All games' : 'All projects'}</a>`;
+  const item = insideGames ? game : project;
+  if (!item) {
+    page.innerHTML = `<div>${back}<h1>${insideGames ? 'Game' : 'Project'} not found</h1></div>`;
+    return;
+  }
+  const collection = game ? project.games : projects.filter((entry) => !entry.locked);
+  const index = collection.indexOf(item);
+  const number = (n) => String(n).padStart(2, '0');
+  const nextGame = game && collection[(index + 1) % collection.length];
+  const next = nextGame
+    ? `<a class="next-game" href="${projectUrl(project, nextGame)}">Next game ${icon('right')}</a>`
+    : '';
+  const media = item.media?.length
+    ? `<div class="project-media">${item.media.map(projectMedia).join('')}</div>`
+    : '';
+  document.title = `${item.title} — ${fullName}`;
+  page.innerHTML = `
+    <article class="cartridge${item.games ? ' game-library' : ''}">
+      <div class="project-copy">
+        <nav class="project-nav" aria-label="Browse ${game ? 'games' : 'projects'}">${back}${next}</nav>
+        <div class="number">${game ? 'Game' : 'Project'} ${number(index + 1)} / ${number(collection.length)}</div>
+        <h1 tabindex="-1">${item.title}</h1>
+        ${item.inProgress ? '<span class="progress">In progress</span>' : ''}
+        ${item.summary ? `<p>${item.summary}</p>` : ''}
+        ${item.sections?.map(projectSection).join('') || ''}
+      </div>
+      ${item.games ? gameLibrary(item) : media}
+    </article>`;
+  if (item.games) enableGameGrid();
+}
+
+function projectPage() {
+  const page = $('#project');
+  let previousGame;
+  function show(restore = false) {
+    renderProject(page);
+    const tile = [...all('.game-tile')].find((link) => link.dataset.game === previousGame);
+    previousGame = new URLSearchParams(location.search).get('game');
+    if (!restore) return;
+    const target = tile || page.querySelector('h1');
+    target?.focus({ preventScroll: true });
+    if (tile) tile.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    else scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  page.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (
+      !link ||
+      link.origin !== location.origin ||
+      link.pathname !== location.pathname ||
+      !new URL(link.href).searchParams.has('project') ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    history.pushState(null, '', link.href);
+    show(true);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.repeat || event.defaultPrevented) return;
+    $('.back').click();
+  });
+  window.addEventListener('popstate', () => show(true));
+  show();
+}
+
+projectPage();
