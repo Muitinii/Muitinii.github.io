@@ -39,6 +39,7 @@ jobs:
           test -s public/project.html
           test -s public/assets/Justin-Tam-Resume.pdf
       - name: Refresh official itch.io game and video embeds
+        if: github.event_name == 'workflow_dispatch'
         run: python3 scripts/game_embeds.py
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -160,6 +161,12 @@ jobs:
                       expect(view.locator(".model-poster")).to_be_visible()
                       print("::warning::Chrome used a static model preview")
 
+              responses = {}
+              def record_player(response):
+                  if response.request.resource_type == "document":
+                      responses[response.url] = response.status
+
+              page.on("response", record_player)
               page.goto(site + "project.html?project=games")
               tiles = page.locator(".game-tile")
               titles = page.evaluate("games.map(game => game.title)")
@@ -189,25 +196,39 @@ jobs:
                       frame = player.element_handle().content_frame()
                       try:
                           frame.wait_for_url(source, wait_until="domcontentloaded", timeout=12000)
-                          if slug == "chroma":
-                              frame.locator("iframe, canvas, button").first.wait_for(state="attached", timeout=8000)
+                          status = responses.get(source, 0)
+                          if status >= 400:
+                              print(f"::warning::{slug} player host returned HTTP {status}. The direct link remains available.")
+                          elif slug == "chroma":
+                              start = frame.locator(".load_iframe_btn, .play_button, button:has-text('Run game'), button:has-text('Play')").first
+                              frame.locator("iframe, canvas, button, .play_button").first.wait_for(state="attached", timeout=8000)
                               print("::notice::CHROMA player loaded")
-                              start = frame.locator("button.load_iframe_btn, button:has-text('Run game'), button:has-text('Play')").first
                               if start.is_visible():
-                                  start.click(timeout=3000)
-                              game = frame.locator("iframe").first
-                              if game.count():
+                                  start.click(timeout=4000)
+                              if not frame.locator("canvas").count():
+                                  game = frame.locator("iframe").first
+                                  game.wait_for(state="attached", timeout=6000)
                                   frame = game.element_handle().content_frame()
-                              frame.locator("canvas").first.wait_for(state="visible", timeout=12000)
+                              frame.locator("canvas").first.wait_for(state="visible", timeout=18000)
                               print("::notice::CHROMA game canvas visible")
                           else:
                               frame.locator("video").first.wait_for(state="attached", timeout=10000)
                               print("::notice::TLWLB video player loaded")
-                              frame.locator(".ytp-large-play-button").first.click(timeout=5000)
-                              frame.wait_for_function("document.querySelector('video')?.currentTime > 0.5", timeout=10000)
+                              frame.locator(".ytp-large-play-button:visible, .ytp-play-button:visible").first.click(timeout=5000)
+                              frame.wait_for_function("document.querySelector('video')?.currentTime > 0.5", timeout=14000)
                               print("::notice::TLWLB playback started")
                       except Exception as error:
-                          print(f"::warning::Could not confirm external playback for {slug} ({type(error).__name__})")
+                          reason = type(error).__name__
+                          if not frame.is_detached():
+                              if frame.get_by_text("not a bot", exact=False).count():
+                                  reason = "YouTube requires human verification"
+                              elif frame.get_by_text("Playback on other websites", exact=False).count():
+                                  reason = "YouTube embedding disabled"
+                              elif frame.get_by_text("Video unavailable", exact=False).count():
+                                  reason = "YouTube video unavailable"
+                              elif frame.get_by_text("Too Many Requests", exact=False).count():
+                                  reason = "rate limit"
+                          print(f"::warning::Could not confirm external playback for {slug} ({reason})")
                   page.locator(".back").click()
                   expect(page).to_have_url(site + "project.html?project=games&v=" + version)
               page.goto(site + "project.html?project=games&game=azile")

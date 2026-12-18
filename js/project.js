@@ -14,6 +14,20 @@ function gameLibrary(project) {
 function enableGameGrid() {
   const grid = $('.game-grid');
   const tiles = [...grid.children];
+  function connectPlayer(event) {
+    const tile = event.target.closest('a[data-game]');
+    if (!tile) return;
+    const game = games.find((item) => item.id === tile.dataset.game);
+    if (!game?.itch) return;
+    const origin = game.youtube ? 'https://www.youtube-nocookie.com' : 'https://itch.io';
+    if (document.head.querySelector(`link[rel="preconnect"][href="${origin}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = origin;
+    document.head.append(link);
+  }
+  grid.addEventListener('pointerover', connectPlayer);
+  grid.addEventListener('focusin', connectPlayer);
   grid.addEventListener('keydown', (event) => {
     if (!event.key.startsWith('Arrow') || event.metaKey || event.ctrlKey || event.altKey) return;
     const columns = Number(getComputedStyle(grid).getPropertyValue('--columns'));
