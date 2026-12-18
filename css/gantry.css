@@ -1,0 +1,253 @@
+.chess-demo {
+  margin: 0 auto 2em;
+  text-shadow: none;
+}
+.chess-demo h2 {
+  color: #ffb349;
+  font-size: clamp(32px, 3.4vw, 46px);
+}
+.chess-demo p {
+  margin: 6px 0 14px;
+  font-size: clamp(19px, 1.85vw, 26px);
+}
+.machine {
+  width: min(100%, max(365px, 55svh));
+  background: #171528;
+  box-shadow: 0 6px #080716;
+  border: 2px solid #847492;
+  border-radius: 10px;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.readout,
+.game-controls,
+.promotion:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 3.5%;
+}
+.readout {
+  color: #71ffe1;
+  font-size: clamp(17px, 5.5cqw, 25px);
+  background: #0d101f;
+  line-height: 1.05;
+}
+.route {
+  color: #fbce79;
+  text-transform: uppercase;
+}
+.gantry {
+  margin: 0 auto;
+  background: linear-gradient(100deg, #28273c, #373347 50%, #191b30);
+  padding: 10% 8% 6%;
+  overflow: hidden;
+}
+.bed {
+  position: relative;
+  aspect-ratio: 1;
+  isolation: isolate;
+  box-shadow: 0 0 0 3px #100e22;
+}
+.bed::before,
+.bed::after {
+  content: '';
+  position: absolute;
+  top: -9%;
+  height: 111%;
+  width: 4%;
+  border-block: 0.9cqw solid #101221;
+  background: linear-gradient(
+    90deg,
+    #655c74 14%,
+    #afa8b4 14% 26%,
+    #474455 26% 42%,
+    #16192c 42% 58%,
+    #58546b 58% 74%,
+    #ccc4ca 74% 86%,
+    #615e75 86%
+  );
+}
+.bed::before {
+  left: -7%;
+}
+.bed::after {
+  right: -7%;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  height: 100%;
+}
+.board button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #ddd0b2;
+  border-radius: 0;
+  color: #261627;
+  line-height: 1;
+  font-size: clamp(11px, 3.5cqw, 17px);
+}
+.board .dark {
+  background: #66627b;
+}
+.board button[data-file]::after {
+  content: attr(data-file);
+  position: absolute;
+  top: 108%;
+  color: var(--cream);
+}
+.board button[data-rank]::before {
+  content: attr(data-rank);
+  position: absolute;
+  right: 156%;
+  color: var(--cream);
+}
+.board .last {
+  background: #d7ac6b;
+}
+.board .dark.last {
+  background: #96663d;
+}
+.board .selected {
+  background: #ffbc48;
+}
+.board .target {
+  background-image: radial-gradient(circle, #0d483f 0 12%, #76ffde 13% 22%, transparent 23%);
+  box-shadow: inset 0 0 0 0.6cqw #78f7d6;
+}
+.board .target:has(svg) {
+  background: #e97c65;
+}
+.board .check {
+  background: #f45049;
+}
+.board button:focus-visible {
+  outline-color: #44fff4;
+  outline-offset: -3px;
+  z-index: 1;
+}
+.board[aria-busy] button {
+  cursor: wait;
+}
+@media (hover: hover) {
+  .board:not([aria-busy]) button:hover {
+    box-shadow: inset 0 0 0 3px #ffea92;
+  }
+}
+.piece {
+  display: block;
+  width: 85%;
+  height: 85%;
+  stroke: #23172d;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  fill: #ffc256;
+  pointer-events: none;
+  filter: drop-shadow(0 0.45cqw #2111248c);
+}
+.piece.b {
+  fill: #c7e0ff;
+}
+.bridge {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12.5%;
+  pointer-events: none;
+  z-index: 2;
+}
+.bridge::before {
+  content: '';
+  position: absolute;
+  top: 34%;
+  height: 32%;
+  width: 114%;
+  left: -7%;
+  background: linear-gradient(
+    #363447 18%,
+    #beb8c7 18% 35%,
+    #6c6781 35% 56%,
+    #373449 56% 72%,
+    #9f9aab 72% 85%,
+    #42455b 85%
+  );
+  box-shadow: 0 0.6cqw #0c071b55;
+}
+.head {
+  position: relative;
+  width: 12.5%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.head::before {
+  content: '';
+  position: absolute;
+  width: 65%;
+  height: 52%;
+  border: 0.75cqw solid #141325;
+  border-radius: 12%;
+  background:
+    radial-gradient(circle, #70ffe7 0 15%, #2c2539 16% 35%, transparent 36%),
+    linear-gradient(#ffb349 70%, #c06736 70%);
+  box-shadow: 0 0.75cqw #0c0a1d88;
+}
+.head .piece {
+  position: relative;
+  transform: translateY(-12%) scale(1.12);
+  filter: drop-shadow(0 1.2cqw 1px #10091dbb);
+}
+.game-controls :is(button, select),
+.promotion button {
+  background: #29253e;
+  font: 400 clamp(16px, 4.9cqw, 22px)/1 var(--text);
+  color: var(--cream);
+  border: 1px solid #887990;
+  padding: 0.42em 0.45em;
+  min-height: 40px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.game-controls select {
+  margin-right: auto;
+  min-width: 0;
+}
+.game-controls button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.game-controls button:enabled:hover,
+.promotion button:hover {
+  color: #161226;
+  background: #ffbf65;
+}
+.promotion:not([hidden]) {
+  background: #221c38;
+  padding-inline: 4px;
+  gap: 3px;
+}
+.promotion button {
+  padding: 0.2em;
+}
+@media (min-width: 701px) {
+  #project:has(.chess-demo) {
+    padding-top: 1vh;
+  }
+  #project:has(.chess-demo) .project-meta {
+    margin-bottom: 10px;
+  }
+  .chess-demo h2 {
+    font-size: clamp(32px, 4.8vh, 46px);
+  }
+  .chess-demo p {
+    font-size: clamp(19px, 2.85vh, 26px);
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  .cartridge:has(.chess-demo) {
+    grid-template-columns: 40% 1fr;
+  }
+}

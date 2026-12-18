@@ -38,7 +38,7 @@ jobs:
           test -s public/index.html
           test -s public/project.html
           test -s public/assets/Justin-Tam-Resume.pdf
-      - name: Refresh official itch.io game and trailer embeds
+      - name: Refresh official itch.io game and video embeds
         run: python3 scripts/game_embeds.py
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -68,11 +68,11 @@ jobs:
           verify project.html "project.html?project=games&v=$VERSION"
           verify project.html "project.html?project=games&game=prairie-jumper&v=$VERSION"
           verify project.html "project.html?project=games&game=azile&v=$VERSION"
-          for file in content.js js/*.js css/*.css assets/scenes/*.png \
+          for file in content.js js/*.js css/*.css assets/scenes/*.png assets/models/* assets/vendor/*.js \
             assets/Justin-Tam-Resume.pdf assets/lakeside.svg assets/snow.webp assets/games/*.webp; do
             verify "$file" "$file?v=$VERSION"
           done
-      - name: Check the public homepage and game grid in Chrome
+      - name: Check navigation, project demos and games in Chrome
         env:
           SITE: ${{ steps.deploy.outputs.page_url }}
         run: |
@@ -85,7 +85,7 @@ jobs:
           site = os.environ["SITE"].rstrip("/") + "/"
           version = os.environ["VERSION"]
           with sync_playwright() as playwright:
-              browser = playwright.chromium.launch(channel="chrome")
+              browser = playwright.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
               page = browser.new_page(reduced_motion="no-preference")
               page.goto(site)
               expect(page.locator("#startup, .scroll-cue, .volume, .clock")).to_have_count(0)
@@ -129,8 +129,28 @@ jobs:
               expect(page.locator(".project-copy > :not(.back, h1, p)")).to_have_count(0)
               expect(page.locator(".project-details .number")).to_be_visible()
               expect(page.locator(".next-project, .art, .project-copy > img")).to_have_count(0)
+              expect(page.locator(".board button")).to_have_count(64)
+              page.locator(".game-controls select").select_option("local")
+              page.locator('[data-square="e2"]').click()
+              page.locator('[data-square="e4"].target').click()
+              expect(page.locator('[data-square="e4"] .piece.w')).to_have_count(1)
+              page.locator(".undo").click()
+              expect(page.locator('[data-square="e2"] .piece.w')).to_have_count(1)
               page.locator(".back").click()
               expect(page.locator(".description h3")).to_have_text(projects[0])
+
+              page.goto(site + f"project.html?project=warg-designs&v={version}")
+              expect(page.locator(".assembly h2")).to_have_text(["Landing gear", "ESC case"])
+              expect(page.locator(".assembly.ready, .assembly.unavailable")).to_have_count(2, timeout=20000)
+              for view in page.locator(".assembly").all():
+                  if view.locator("canvas").is_visible():
+                      view.locator("[data-separate]").click()
+                      expect(view.locator("[data-separate]")).to_have_text("Assemble")
+                      view.locator("[data-reset]").click()
+                      expect(view.locator("[data-separate]")).to_have_text("Separate")
+                  else:
+                      expect(view.locator(".model-poster")).to_be_visible()
+                      print("::warning::Chrome used a static model preview")
 
               page.goto(site + "project.html?project=games")
               tiles = page.locator(".game-tile")
@@ -154,18 +174,23 @@ jobs:
                       "href", page.evaluate("id => games.find(game => game.id === id).itch", slug)
                   )
                   launch = page.locator(".launch")
-                  if not launch.count():
-                      continue
+                  expect(launch).to_be_visible()
                   source = launch.get_attribute("data-player")
                   try:
                       with page.expect_response(lambda r: r.url == source, timeout=12000) as result:
                           launch.click()
                       expect(page.locator(".game-player iframe")).to_have_attribute("src", source)
                       frame = page.locator(".game-player iframe").element_handle().content_frame()
-                      frame.wait_for_load_state("domcontentloaded", timeout=12000)
-                      print(f"::notice::{slug} player returned {result.value.status} with title {frame.title()[:80]}")
+                      if not result.value.ok:
+                          print(f"::warning::{slug} player returned HTTP {result.value.status}")
+                          continue
+                      frame.wait_for_url(source, wait_until="domcontentloaded", timeout=12000)
                       if slug == "chroma":
-                          print(f"::notice::CHROMA embedded game frames {frame.locator('iframe').count()}, start controls {frame.locator('button').count()}")
+                          frame.locator("iframe, canvas, button").first.wait_for(state="attached", timeout=10000)
+                          print("::notice::CHROMA player loaded with game controls")
+                      else:
+                          frame.locator("video").first.wait_for(state="attached", timeout=10000)
+                          print("::notice::TLWLB video player loaded")
                   except Exception as error:
                       print(f"::warning::Could not confirm the external player for {slug} ({type(error).__name__})")
               browser.close()

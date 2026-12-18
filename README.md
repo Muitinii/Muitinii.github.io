@@ -1,6 +1,6 @@
 # Justin Tam’s engineering portfolio
 
-This is a static site for GitHub Pages. It runs without a build step or external scripts.
+This is a static site for GitHub Pages. Serve the files directly over HTTP for local development. The project demos load on their own pages. The external players load only when a visitor starts them.
 
 Start a local server from the repository root.
 
@@ -20,6 +20,12 @@ Open [the portfolio](http://127.0.0.1:3000/). Scroll down from the introduction 
 
 The side menu jumps to any section. System reduced motion settings turn off the transitions and automatic carousel movement.
 
+## Interactive projects
+
+- [XY Gantry Chess Robot](project.html?project=xy-gantry-chess-robot) lets you play Gold against the computer or switch to two local players. Choose a piece, then a highlighted destination. You can also use the arrow keys and Enter. Escape cancels your selection. The carriage simulates pickup, transport and capture. The paths and timings are illustrative. [chess.js](assets/vendor/chess.LICENSE.txt) handles the rules.
+- [WARG Designs](project.html?project=warg-designs) shows two assemblies converted from SolidWorks to GLB for [Three.js](assets/vendor/three.LICENSE.txt). Drag or use the arrow keys to rotate, use plus and minus to zoom, and choose **Separate** to inspect the parts. **Reset** or Home restores the initial view. The [model files](assets/models/) include a WebP preview for browsers without WebGL. The part names in [js/warg.js](js/warg.js) match the nodes in each GLB and control how they move apart.
+- [CHROMA*](project.html?project=games&game=chroma) opens the itch.io HTML5 player. [TLWLB](project.html?project=games&game=tlwlb) opens the YouTube playthrough. Direct links below each player stay available if a browser blocks embedded content. The publishing workflow checks Justin’s itch.io pages for updated IDs and uses the values in `content.js` if that check fails.
+
 ## Editing the site
 
 Edit [content.js](content.js) to change the introduction, contact links, skills, employers and project summaries. The contact message lives in [index.html](index.html).
@@ -32,7 +38,7 @@ Use `inProgress: true` to show TV static and tape while keeping a page accessibl
 
 Search [content.js](content.js) for `Add description` to find the unfinished text. Each `summary` gives the short introduction. The chess robot also has two editable paragraphs under **Mechanical assembly** and **Software implementation**. Add entries to any project or game’s `sections` array for longer text and media.
 
-To put photos or clips beside the introduction, add a `media` array next to `summary` on an individual project or game. The right column shows the project number, sections and media. If both `sections` and `media` are empty, it shows an “Add description” placeholder. On phones the details stack below the summary. The Games menu uses that column for the six game tiles.
+To put photos or clips beside the introduction, add a `media` array next to `summary` on an individual project or game. The right column shows the project number, sections and media. Pages without demos, sections or media show an “Add description” placeholder. On phones the details stack below the summary. The Games menu uses that column for the six game tiles.
 
 ```js
 media: [

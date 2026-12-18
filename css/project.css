@@ -393,7 +393,7 @@ figcaption {
   gap: 0 10px;
   padding-inline: 0.75em;
 }
-.player-links a {
+.player-links :is(a, button) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -401,11 +401,122 @@ figcaption {
   font-size: clamp(18px, 1.9vw, 24px);
   color: #7decdb;
 }
-.player-links a:hover {
+.player-links :is(a, button):hover {
   color: var(--cream);
 }
 .player-links .icon {
   width: 0.75em;
   height: 0.75em;
   transform: rotate(-45deg);
+}
+
+@media (min-width: 701px) {
+  .cartridge:has(.assemblies, .chess-demo) .project-copy {
+    position: sticky;
+    top: 36px;
+  }
+}
+.assemblies > p {
+  margin-bottom: 1em;
+  font-size: clamp(20px, 2vw, 26px);
+}
+.assembly {
+  margin-bottom: 2em;
+}
+.assembly h2 {
+  color: #ffb349;
+  font-size: clamp(32px, 3.4vw, 46px);
+  margin-bottom: 0.35em;
+}
+.model-space {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.6;
+  border: 2px solid #685e80;
+  border-radius: 10px;
+  background:
+    radial-gradient(#564969 1px, transparent 1px) center / 22px 22px,
+    #15142a;
+  overflow: hidden;
+}
+.model-space canvas,
+.model-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.model-space canvas {
+  visibility: hidden;
+  cursor: grab;
+  outline-offset: -4px;
+}
+.model-space canvas:active {
+  cursor: grabbing;
+}
+.model-status {
+  position: absolute;
+  bottom: 4px;
+  right: 8px;
+  padding: 0 6px;
+  background: #15142adb;
+}
+.ready canvas {
+  visibility: visible;
+}
+.ready :is(.model-poster, .model-status),
+.unavailable .model-tools {
+  display: none;
+}
+.model-tools {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  visibility: hidden;
+}
+.ready .model-tools {
+  visibility: visible;
+}
+.model-tools button {
+  min-height: 42px;
+  min-width: 40px;
+  border: 1px solid #80758f;
+  padding: 0 clamp(6px, 1vw, 14px);
+  background: #181527;
+  color: var(--cream);
+  border-radius: 5px;
+  box-shadow: 0 3px #090719;
+}
+.model-tools button:first-child {
+  margin-right: auto;
+  color: var(--mint);
+}
+.model-tools button:is(:hover, :focus-visible) {
+  background: var(--cream);
+  color: #181527;
+}
+@media (max-width: 620px) {
+  .model-tools {
+    gap: 5px;
+    font-size: 18px;
+  }
+}
+
+.game-player iframe:fullscreen {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.assemblies:not(:has(.assembly:not(.unavailable))) > p {
+  display: none;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .cartridge:has(.assemblies, .game-player) {
+    grid-template-columns: 39% minmax(0, 1fr);
+  }
+  .model-tools {
+    gap: 4px;
+    font-size: 17px;
+  }
 }
