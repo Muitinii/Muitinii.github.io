@@ -96,8 +96,10 @@ jobs:
               expect(page.locator(".loading")).to_have_text("loading...")
               expect(page.locator(".loading")).to_be_hidden()
               page.mouse.wheel(0, 120)
+              expect(page.locator(".loading")).to_be_visible()
               expect(page.locator("#projects-heading")).to_be_in_viewport()
               expect(page.locator("html.gliding")).to_have_count(0)
+              expect(page.locator(".loading")).to_be_hidden()
               expect(page.locator("header")).to_have_attribute("data-section", "projects")
               page.locator(".brand").click()
               expect(page.locator("#greeting")).to_be_in_viewport()
@@ -106,8 +108,14 @@ jobs:
               expect(page.locator("html.quiet")).to_have_count(1)
 
               projects = page.evaluate("projects.map(project => project.title)")
+              summaries = page.evaluate("projects.map(project => project.summary)")
               page.keyboard.press("PageDown")
               expect(page.locator(".loading")).to_be_hidden()
+              for index, summary in enumerate(summaries):
+                  page.locator(".dots button").nth(index).click()
+                  expect(page.locator(".description p")).to_have_text(summary)
+                  expect(page.locator(".description p")).to_be_in_viewport()
+              page.locator(".dots button").first.click()
               page.locator(".next-slot").click()
               expect(page.locator(".description h3")).to_have_text(projects[1])
               page.keyboard.press("ArrowLeft")
@@ -115,6 +123,7 @@ jobs:
 
               page.locator(".slot[aria-current=true]").click()
               expect(page.locator("h1")).to_have_text(projects[0])
+              expect(page.locator(".project-copy p")).to_have_text(summaries[0])
               expect(page.locator(".project-copy > :not(.back, h1, p)")).to_have_count(0)
               expect(page.locator(".project-details .number")).to_be_visible()
               expect(page.locator(".next-project, .art, .project-copy > img")).to_have_count(0)

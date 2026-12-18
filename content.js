@@ -125,7 +125,8 @@ const projects = [
         media: [],
       },
     ],
-    summary: 'Add description',
+    summary:
+      'Created a chess-playing robot with VEX IQ components and C++. Created and 3D printed SolidWorks designs for smooth gantry movement.',
   },
   {
     id: 'games',
@@ -133,7 +134,7 @@ const projects = [
     games,
     cover: 'assets/projects/games.webp',
     alt: 'A red tree against a dark field of static',
-    summary: 'Add description',
+    summary: 'I make games occasionally. Check them out here!',
   },
   {
     id: 'warg-designs',
@@ -141,7 +142,7 @@ const projects = [
     sections: [],
     cover: 'assets/projects/warg.webp',
     alt: 'CAD model of a quadcopter with landing skids',
-    summary: 'Add description',
+    summary: 'Some of the CAD designs I created for WARG, including a landing gear and ESC case.',
   },
   {
     id: 'speaker-challenge',
@@ -149,7 +150,7 @@ const projects = [
     sections: [],
     cover: 'assets/projects/speaker.webp',
     alt: 'A handmade cardboard speaker with a grinning face and long eyebrows',
-    summary: 'Add description',
+    summary: 'Challenged to create the loudest speaker using Arduino components and cardboard.',
   },
   {
     id: 'music-playing-controller',
@@ -157,12 +158,12 @@ const projects = [
     sections: [],
     cover: 'assets/projects/music.webp',
     alt: 'A dual-joystick controller with a small display and exposed breadboard wiring',
-    summary: 'Add description',
+    summary: 'An earlier project using Arduino and joysticks to create music.',
   },
   {
     id: '6-dof-robotic-arm',
     title: '6 DOF Robotic Arm',
     locked: true,
-    summary: 'Add description',
+    summary: 'Working towards automating a robotic arm through teleoperation.',
   },
 ];

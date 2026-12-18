@@ -238,6 +238,7 @@ img {
   pointer-events: none;
   user-select: none;
   opacity: 0;
+  will-change: opacity;
 }
 
 .site-header {
@@ -911,10 +912,13 @@ a.slot[aria-current='false'] .cover {
 }
 .description {
   margin: 0 auto;
-  width: min(490px, 90%);
+  width: min(26em, 90%);
+  font-size: clamp(22px, 2.97vh, 31px);
+}
+.description > * {
+  animation: appear 0.22s var(--ease);
 }
 .description h3 {
-  animation: appear 0.18s var(--ease);
   font: 400 clamp(32px, 5vh, 54px)/1 var(--pixel);
 }
 .description a:is(:hover, :focus-visible) {
@@ -923,13 +927,13 @@ a.slot[aria-current='false'] .cover {
   text-underline-offset: 0.13em;
 }
 .description p {
-  min-height: 2lh;
+  min-height: 3lh;
   margin-top: 8px;
   color: #fff3dd;
   text-shadow:
     0 2px 2px #0d0b1f,
     0 0 8px #0d0b1f;
-  font: 400 clamp(22px, 2.97vh, 31px)/1.08 var(--text);
+  line-height: 1.08;
   text-wrap: balance;
 }
 @keyframes appear {
@@ -976,13 +980,13 @@ a.slot[aria-current='false'] .cover {
     margin-top: 26px;
   }
   .description {
-    max-width: 385px;
+    font-size: min(5.65vw, 22px);
   }
   .dots button {
     width: 25px;
   }
   .description p {
-    font-size: 22px;
+    min-height: 4lh;
   }
   .description h3 {
     font-size: 28px;
@@ -1005,10 +1009,10 @@ a.slot[aria-current='false'] .cover {
   }
   .description {
     margin: 0 auto 14px;
+    font-size: min(5.65vw, 20px);
   }
   .description p {
     margin-top: 5px;
-    font-size: 20px;
   }
   .description h3 {
     font-size: 25px;
@@ -1018,7 +1022,7 @@ a.slot[aria-current='false'] .cover {
   .library {
     --tile: 24vh;
   }
-  .description p {
+  .description {
     font-size: 18px;
   }
   .description h3 {
@@ -1051,9 +1055,8 @@ a.slot[aria-current='false'] .cover {
     height: 29px;
   }
   .description p {
-    min-height: 1lh;
+    min-height: 3lh;
     margin-top: 4px;
-    font-size: 18px;
   }
   #projects-heading {
     font-size: 34px;
@@ -1063,6 +1066,7 @@ a.slot[aria-current='false'] .cover {
   }
   .description {
     margin: 0 auto;
+    font-size: 18px;
   }
   .description h3 {
     font-size: 21px;
@@ -1077,8 +1081,20 @@ a.slot[aria-current='false'] .cover {
     --tile: min(31vh, 26vw);
     padding-block: 39px 8px;
   }
-  .description p {
+  .description {
     font-size: 17px;
+  }
+}
+@media (max-height: 340px) and (orientation: landscape) {
+  .library {
+    --tile: 28vh;
+    padding-block: 36px 6px;
+  }
+  .project-controls {
+    margin-block: 11px 5px;
+  }
+  .description {
+    font-size: 16px;
   }
 }
 @media (max-height: 580px) and (orientation: portrait) {

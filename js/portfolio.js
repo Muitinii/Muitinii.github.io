@@ -50,6 +50,7 @@ function portfolioScroll() {
   const loading = $('.loading');
   const library = $('.library');
   const clamp = (n) => Math.min(1, Math.max(0, n));
+  const smooth = (t) => t * t * (3 - 2 * t);
   let current = -1;
 
   let destination = 0,
@@ -100,13 +101,13 @@ function portfolioScroll() {
   }
 
   function startGlide(index) {
-    root.classList.add('gliding');
-    carousel.schedule();
     glide = {
       index,
       top: scrollY,
       distance: sections[1].getBoundingClientRect().top + scrollY,
     };
+    root.classList.add('gliding');
+    carousel.schedule();
   }
 
   function stopGlide() {
@@ -118,9 +119,20 @@ function portfolioScroll() {
     carousel.schedule();
   }
 
+  function renderLake(progress) {
+    landscape.style.setProperty('--enter', progress);
+    intro.style.setProperty('--leave', progress >= 0.5 ? 1 : progress);
+    library.style.setProperty('--approach', progress < 0.46 ? 1 : 1 - progress);
+  }
+
   function moveGlide(top) {
-    window.scrollTo({ top: Math.max(0, Math.min(glide.distance, top)), behavior: 'instant' });
-    update();
+    const progress = clamp(top / glide.distance);
+    window.scrollTo({ top: progress * glide.distance, behavior: 'instant' });
+    const edge = Math.min(progress, 1 - progress);
+    loading.style.opacity = smooth(clamp((edge - 0.02) / 0.25));
+    const index = progress < 0.5 ? 0 : 1;
+    if (edge < 0.3 || index !== current) renderLake(progress);
+    activate(index);
   }
 
   function glideTo(index) {
@@ -128,13 +140,15 @@ function portfolioScroll() {
     glide.index = index;
     const from = scrollY;
     const delta = index * glide.distance - from;
-    const duration = 840 * Math.sqrt(Math.abs(delta) / glide.distance);
-    const start = performance.now();
+    const duration = 1480 * Math.sqrt(Math.abs(delta) / glide.distance);
+    let elapsed = 0;
+    let last = performance.now();
 
     function advance(now) {
-      const t = duration ? clamp((now - start) / duration) : 1;
-      const eased = t * t * (3 - 2 * t);
-      moveGlide(from + delta * eased);
+      elapsed += Math.max(0, Math.min(34, now - last));
+      last = now;
+      const t = duration ? clamp(elapsed / duration) : 1;
+      moveGlide(from + delta * smooth(t));
       if (t < 1) {
         glide.frame = requestAnimationFrame(advance);
         return;
@@ -165,17 +179,14 @@ function portfolioScroll() {
       0,
       tops.findLastIndex((y) => y <= height / 2)
     );
-    const slideIn = clamp(1 - tops[1] / height);
     const slideOut = clamp(1 - tops[2] / height);
-    if (glide) {
-      const edge = Math.min(slideIn, 1 - slideIn);
-      loading.style.opacity = clamp((edge - 0.09) / 0.22);
-    }
-    landscape.style.setProperty('--enter', slideIn);
+    renderLake(clamp(1 - tops[1] / height));
     aim(slideOut, direct || current < 0);
-    intro.style.setProperty('--leave', slideIn);
-    library.style.setProperty('--approach', 1 - slideIn);
     library.style.setProperty('--away', slideOut);
+    activate(index, direct);
+  }
+
+  function activate(index, direct = false) {
     if (index === current && !direct) return;
 
     if (sections[current]?.contains(document.activeElement)) {

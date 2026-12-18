@@ -251,7 +251,7 @@ figcaption {
     margin-bottom: 1dvh;
   }
   .game-library .project-details {
-    width: min(100%, max(180px, calc(49dvh - 120px)));
+    width: min(100%, max(180px, calc(49dvh - 132px)));
     justify-self: center;
   }
   .game-grid {
@@ -264,6 +264,7 @@ figcaption {
   }
   .game-library .project-copy > p {
     font-size: clamp(19px, 5.3vw, 24px);
+    text-wrap: balance;
     margin: 0;
   }
   .game-caption {
@@ -272,12 +273,16 @@ figcaption {
   }
 }
 @media (max-height: 685px) and (orientation: portrait) {
+  #project:has(.game-library) {
+    padding-bottom: 9px;
+  }
   .game-library .back {
+    min-height: 36px;
     margin-bottom: 0;
   }
   .game-library .project-meta {
-    min-height: 24px;
-    margin-bottom: 8px;
+    min-height: 20px;
+    margin-bottom: 6px;
   }
   .game-library .number {
     font-size: 18px;
