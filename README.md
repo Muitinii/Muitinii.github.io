@@ -8,7 +8,7 @@ Start a local server from the repository root.
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Open [the portfolio](http://127.0.0.1:3000/). Scroll down from the introduction to bring the project covers into view.
+Open [the portfolio](http://127.0.0.1:3000/). Scroll down from the introduction to bring the project covers into view. The brief loading screen follows the scroll in both directions.
 
 ## Navigation
 
@@ -32,7 +32,7 @@ Use `inProgress: true` to show TV static and tape while keeping a page accessibl
 
 Search [content.js](content.js) for `Add description` to find the unfinished text. Each `summary` gives the short introduction. The chess robot also has two editable paragraphs under **Mechanical assembly** and **Software implementation**. Add entries to any project or game’s `sections` array for longer text and media.
 
-To put photos or clips beside the introduction, add a `media` array next to `summary` on an individual project or game. The right column stays empty until you add something. On phones the media appears below the text. The Games menu uses that column for the six game tiles.
+To put photos or clips beside the introduction, add a `media` array next to `summary` on an individual project or game. The right column shows the project number, sections and media. If both `sections` and `media` are empty, it shows an “Add description” placeholder. On phones the details stack below the summary. The Games menu uses that column for the six game tiles.
 
 ```js
 media: [

@@ -47,6 +47,7 @@ function portfolioScroll() {
   const site = $('#site');
   const landscape = $('.landscape');
   const intro = $('.intro');
+  const loading = $('.loading');
   const library = $('.library');
   const clamp = (n) => Math.min(1, Math.max(0, n));
   let current = -1;
@@ -113,6 +114,7 @@ function portfolioScroll() {
     cancelAnimationFrame(glide.frame);
     glide = null;
     root.classList.remove('gliding');
+    loading.style.removeProperty('opacity');
     carousel.schedule();
   }
 
@@ -126,7 +128,7 @@ function portfolioScroll() {
     glide.index = index;
     const from = scrollY;
     const delta = index * glide.distance - from;
-    const duration = 980 * Math.sqrt(Math.abs(delta) / glide.distance);
+    const duration = 840 * Math.sqrt(Math.abs(delta) / glide.distance);
     const start = performance.now();
 
     function advance(now) {
@@ -165,6 +167,10 @@ function portfolioScroll() {
     );
     const slideIn = clamp(1 - tops[1] / height);
     const slideOut = clamp(1 - tops[2] / height);
+    if (glide) {
+      const edge = Math.min(slideIn, 1 - slideIn);
+      loading.style.opacity = clamp((edge - 0.09) / 0.22);
+    }
     landscape.style.setProperty('--enter', slideIn);
     aim(slideOut, direct || current < 0);
     intro.style.setProperty('--leave', slideIn);

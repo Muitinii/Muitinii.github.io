@@ -9,7 +9,7 @@
   font-display: swap;
 }
 :root {
-  --night: url(../assets/scenes/moonrise.png);
+  --night: url(../assets/scenes/causeway.png);
   --cream: #fff3d8;
   --ink: #312741;
   --teal: #137e97;
@@ -124,8 +124,9 @@ img {
 }
 .arcade {
   background-color: #15142e;
-  background-image: linear-gradient(transparent 52%, #080b2244 68%, transparent 90%), var(--night);
-  background-position: 74% 30%;
+  background-image:
+    radial-gradient(ellipse 42% 24% at 50% 75%, #080b22b8, transparent), var(--night);
+  background-position: center 24%;
   background-size:
     100% 100%,
     cover;
@@ -190,6 +191,11 @@ img {
     background-position: 77% center;
   }
 }
+@media (max-aspect-ratio: 13/10) {
+  :root {
+    --night: url(../assets/scenes/causeway-mid.png);
+  }
+}
 @media (max-aspect-ratio: 6/5) {
   .horizon {
     background-image: url(../assets/scenes/sunset-mid.png);
@@ -199,8 +205,10 @@ img {
   .horizon {
     background-image: url(../assets/scenes/sunset-tablet.png);
   }
+}
+@media (max-aspect-ratio: 7/10) {
   :root {
-    --night: url(../assets/scenes/moonrise-tall.png);
+    --night: url(../assets/scenes/causeway-tall.png);
   }
 }
 @media (max-aspect-ratio: 3/5) {
@@ -212,6 +220,24 @@ img {
   .horizon {
     background-size: cover;
   }
+}
+
+.loading {
+  display: none;
+}
+.gliding .loading {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: end;
+  padding: max(4dvh, env(safe-area-inset-bottom)) var(--gutter);
+  background: #070610;
+  color: var(--cream);
+  font: 400 clamp(26px, 3.6dvh, 44px)/1 var(--pixel);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
 }
 
 .site-header {
@@ -563,35 +589,6 @@ img {
   transform: translateY(3px);
   box-shadow: none;
 }
-.scroll-cue {
-  opacity: calc(1 - 8 * var(--leave, 0));
-  position: absolute;
-  bottom: max(14px, 3.3dvh);
-  left: calc(50% - 24px);
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  color: var(--cream);
-}
-.scroll-cue svg {
-  width: 24px;
-  filter: drop-shadow(0 2px 0 #120e20);
-  animation: browse 3s steps(3) infinite;
-}
-.scroll-cue:hover {
-  color: #ffb44b;
-}
-@keyframes browse {
-  0%,
-  68%,
-  100% {
-    transform: none;
-  }
-  82% {
-    transform: translateY(4px);
-  }
-}
 @media (max-aspect-ratio: 11/10) {
   .intro {
     align-items: start;
@@ -624,10 +621,6 @@ img {
   }
   .title-screen .socials {
     margin-top: 2.4dvh;
-  }
-  .scroll-cue {
-    left: calc(7vw - 10px);
-    bottom: 5dvh;
   }
 }
 @media (max-height: 680px) and (max-aspect-ratio: 11/10) {
@@ -673,9 +666,6 @@ img {
   }
   .lakeside {
     width: min(46vw, 85dvh);
-  }
-  .scroll-cue {
-    bottom: 7px;
   }
 }
 
@@ -1100,7 +1090,6 @@ a.slot[aria-current='false'] .cover {
     padding-bottom: 30px;
   }
 }
-.site-header:not([data-section='home']) ~ .portfolio .scroll-cue svg,
 .site-header:not([data-section='contact']) ~ .portfolio .invitation::before,
 .site-header:not([data-section='contact']) ~ .portfolio .invitation::after,
 .site-header:not([data-section='contact']) ~ .portfolio .invitation .letter > *,
@@ -1111,7 +1100,7 @@ a.slot[aria-current='false'] .cover {
 .quiet :is(.intro, .title-screen, .lakeside, .library, .selection, .horizon, .arcade, .workshop) {
   transform: none;
 }
-.quiet :is(.intro, .scroll-cue, .selection) {
+.quiet :is(.intro, .selection) {
   opacity: 1;
 }
 @media (forced-colors: active) {

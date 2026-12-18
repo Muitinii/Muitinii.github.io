@@ -86,13 +86,15 @@ jobs:
               browser = playwright.chromium.launch(channel="chrome")
               page = browser.new_page(reduced_motion="no-preference")
               page.goto(site)
-              expect(page.locator("#startup, .signal, .volume, .clock")).to_have_count(0)
+              expect(page.locator("#startup, .scroll-cue, .volume, .clock")).to_have_count(0)
               expect(page.locator("#greeting")).to_be_in_viewport()
               expect(page.locator(f'script[src="content.js?v={version}"]')).to_have_count(1)
               expect(page.locator("#bio")).to_have_text(page.evaluate("profile.intro"))
               expect(page.locator(".locked .tape")).to_have_text("In progress")
               expect(page.locator(".locked img, .locked .plank")).to_have_count(0)
 
+              expect(page.locator(".loading")).to_have_text("loading...")
+              expect(page.locator(".loading")).to_be_hidden()
               page.mouse.wheel(0, 120)
               expect(page.locator("#projects-heading")).to_be_in_viewport()
               expect(page.locator("html.gliding")).to_have_count(0)
@@ -104,7 +106,8 @@ jobs:
               expect(page.locator("html.quiet")).to_have_count(1)
 
               projects = page.evaluate("projects.map(project => project.title)")
-              page.locator(".scroll-cue").click()
+              page.keyboard.press("PageDown")
+              expect(page.locator(".loading")).to_be_hidden()
               page.locator(".next-slot").click()
               expect(page.locator(".description h3")).to_have_text(projects[1])
               page.keyboard.press("ArrowLeft")
@@ -112,6 +115,8 @@ jobs:
 
               page.locator(".slot[aria-current=true]").click()
               expect(page.locator("h1")).to_have_text(projects[0])
+              expect(page.locator(".project-copy > :not(.back, h1, p)")).to_have_count(0)
+              expect(page.locator(".project-details .number")).to_be_visible()
               expect(page.locator(".next-project, .art, .project-copy > img")).to_have_count(0)
               page.locator(".back").click()
               expect(page.locator(".description h3")).to_have_text(projects[0])
@@ -127,8 +132,9 @@ jobs:
               for index, title in enumerate(titles):
                   tiles.nth(index).click()
                   expect(page.locator("h1")).to_have_text(title)
+                  expect(page.locator(".project-details .next-game")).to_be_visible()
                   if page.evaluate("i => games[i].inProgress", index):
-                      expect(page.locator(".project-copy .progress")).to_have_text("In progress")
+                      expect(page.locator(".project-details .progress")).to_have_text("In progress")
                   page.locator(".back").click()
                   expect(page).to_have_url(site + "project.html?project=games&v=" + version)
               browser.close()

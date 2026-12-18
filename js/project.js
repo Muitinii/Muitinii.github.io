@@ -46,6 +46,19 @@ function projectSection({ title, paragraphs = [], media = [] }) {
   </section>`;
 }
 
+function projectDetails(item, isGame) {
+  const grid = item.games ? gameLibrary(item) : '';
+  const sections = item.sections?.map(projectSection).join('') || '';
+  const media = item.media?.length
+    ? `<div class="project-media">${item.media.map(projectMedia).join('')}</div>`
+    : '';
+  if (grid || sections || media) return grid + sections + media;
+  return projectSection({
+    title: isGame ? 'Game details' : 'Project details',
+    paragraphs: ['Add description'],
+  });
+}
+
 function renderProject(page) {
   const params = new URLSearchParams(location.search);
   const project = projects.find((item) => item.id === params.get('project'));
@@ -71,21 +84,22 @@ function renderProject(page) {
   const next = nextGame
     ? `<a class="next-game" href="${projectUrl(project, nextGame)}">Next game ${icon('right')}</a>`
     : '';
-  const media = item.media?.length
-    ? `<div class="project-media">${item.media.map(projectMedia).join('')}</div>`
-    : '';
   document.title = `${item.title} — ${fullName}`;
   page.innerHTML = `
     <article class="cartridge${item.games ? ' game-library' : ''}">
       <div class="project-copy">
-        <nav class="project-nav" aria-label="Browse ${game ? 'games' : 'projects'}">${back}${next}</nav>
-        <div class="number">${game ? 'Game' : 'Project'} ${number(index + 1)} / ${number(collection.length)}</div>
+        ${back}
         <h1 tabindex="-1">${item.title}</h1>
-        ${item.inProgress ? '<span class="progress">In progress</span>' : ''}
         ${item.summary ? `<p>${item.summary}</p>` : ''}
-        ${item.sections?.map(projectSection).join('') || ''}
       </div>
-      ${item.games ? gameLibrary(item) : media}
+      <div class="project-details">
+        <div class="project-meta">
+          <span class="number">${game ? 'Game' : 'Project'} ${number(index + 1)} / ${number(collection.length)}</span>
+          ${next}
+        </div>
+        ${item.inProgress ? '<span class="progress">In progress</span>' : ''}
+        ${projectDetails(item, Boolean(game))}
+      </div>
     </article>`;
   if (item.games) enableGameGrid();
 }
