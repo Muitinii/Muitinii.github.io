@@ -26,7 +26,6 @@ const icons = {
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => document.querySelectorAll(selector);
 const fullName = `${profile.firstName} ${profile.lastName}`.trim();
-const projectUrl = (project) => `project.html?project=${encodeURIComponent(project.id)}`;
 const icon = (
   name
 ) => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor"
@@ -338,16 +337,17 @@ function emailControl(element) {
   });
 }
 
+function projectUrl(project, game) {
+  const url = `project.html?project=${encodeURIComponent(project.id)}`;
+  return game ? `${url}&game=${encodeURIComponent(game.id)}` : url;
+}
+
 function cover(project, showAlt = false) {
-  const barrier = project.locked
-    ? `
-    <span class="plank"></span>
-    <span class="plank"></span>
-    <span class="tape">In progress</span>`
-    : '';
+  if (project.locked) {
+    return '<span class="cover"><span class="tape">In progress</span></span>';
+  }
   return `<span class="cover">
     <img src="${project.cover}" alt="${showAlt ? project.alt : ''}" decoding="async" ${showAlt ? 'fetchpriority="high"' : 'fetchpriority="low"'}>
-    ${barrier}
   </span>`;
 }
 
@@ -362,41 +362,105 @@ function home() {
   for (const link of all('.resume-links a')) link.href = profile.resume;
 }
 
+function gameLibrary(project) {
+  return `<nav class="game-grid" aria-label="Choose a game">
+    ${project.games
+      .map(
+        (game, index) => `
+      <a class="game-tile" href="${projectUrl(project, game)}" style="--order:${index}">
+        <span class="game-art" style="view-transition-name: cartridge-${game.id}">${cover(game)}</span>
+        <span class="game-caption">${game.title}${icon('right')}</span>
+      </a>`
+      )
+      .join('')}
+  </nav>`;
+}
+
+function enableGameGrid() {
+  const tiles = [...all('.game-tile')];
+  const movement = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 };
+  $('.game-grid').addEventListener('keydown', (event) => {
+    const step = movement[event.key];
+    if (!step || event.metaKey || event.ctrlKey || event.altKey) return;
+    event.preventDefault();
+    const current = tiles.indexOf(event.target.closest('a'));
+    const next = (current + step + tiles.length) % tiles.length;
+    tiles[next].focus();
+    effect('select', next);
+  });
+}
+
+function projectMedia({ image, video, alt, caption }) {
+  const preview = video
+    ? `<video controls playsinline preload="metadata" src="${video}" aria-label="${alt}"></video>`
+    : `<img loading="lazy" src="${image}" alt="${alt}">`;
+  return `<figure>
+    ${preview}
+    ${caption ? `<figcaption>${caption}</figcaption>` : ''}
+  </figure>`;
+}
+
+function projectSection({ title, paragraphs = [], media = [] }) {
+  return `<section class="project-section">
+    <h2>${title}</h2>
+    ${paragraphs.map((text) => `<p>${text}</p>`).join('')}
+    ${media.map(projectMedia).join('')}
+  </section>`;
+}
+
 function projectPage() {
-  const id = new URLSearchParams(location.search).get('project');
-  const project = projects.find((item) => item.id === id);
+  const params = new URLSearchParams(location.search);
+  const project = projects.find((item) => item.id === params.get('project'));
   if (project?.locked) {
     location.replace('index.html#slot-' + project.id);
     return;
   }
-  const back = `<a class="back" href="index.html#${project ? 'slot-' + project.id : 'projects'}">${icon('left')} All projects</a>`;
-  if (!project) {
-    $('#project').innerHTML = `<div>${back}<h1>Project not found</h1></div>`;
-    return;
-  }
-  const available = projects.filter((item) => !item.locked);
-  const index = available.indexOf(project);
-  const next = available[(index + 1) % available.length];
-  const number = (n) => String(n).padStart(2, '0');
-  document.title = `${project.title} — ${fullName}`;
-  $('#project').innerHTML = `
-    <article class="cartridge">
-      ${back}
-      <div class="art" style="view-transition-name: cartridge-${project.id}">${cover(project, true)}</div>
-      <div class="project-copy">
-        <div class="number">Project ${number(index + 1)} / ${number(available.length)}</div>
-        <h1>${project.title}</h1>
-        <p>${project.summary}</p>
-        <a href="${projectUrl(next)}" class="next-project">
-          ${cover(next)}
-          <span>Next project<strong>${next.title}</strong></span>
-          ${icon('right')}
-        </a>
-      </div>
-    </article>`;
+  const game = project?.games?.find((item) => item.id === params.get('game'));
+  const insideGames = Boolean(project?.games) && params.has('game');
+  const parentUrl = insideGames
+    ? projectUrl(project)
+    : `index.html#${project ? 'slot-' + project.id : 'projects'}`;
+  const back = `<a class="back" href="${parentUrl}">${icon('left')} ${insideGames ? 'All games' : 'All projects'}</a>`;
+  const page = $('#project');
+  const item = insideGames ? game : project;
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && $('#options').inert) $('.back').click();
   });
+  if (!item) {
+    page.innerHTML = `<div>${back}<h1>${insideGames ? 'Game' : 'Project'} not found</h1></div>`;
+    return;
+  }
+  const collection = game ? project.games : projects.filter((entry) => !entry.locked);
+  const index = collection.indexOf(item);
+  const next = collection[(index + 1) % collection.length];
+  const nextUrl = game ? projectUrl(project, next) : projectUrl(next);
+  const number = (n) => String(n).padStart(2, '0');
+  const details = item.sections?.length
+    ? `<div class="detail-sections">${item.sections.map(projectSection).join('')}</div>`
+    : '';
+  const summary = item.summary || (game && !details ? 'Game details coming soon.' : '');
+  document.title = `${item.title} — ${fullName}`;
+  page.innerHTML = `
+    <article class="cartridge${item.games ? ' game-library' : ''}">
+      ${back}
+      ${
+        item.games
+          ? gameLibrary(item)
+          : `<div class="art" style="view-transition-name: cartridge-${item.id}">${cover(item, true)}</div>`
+      }
+      <div class="project-copy">
+        <div class="number">${game ? 'Game' : 'Project'} ${number(index + 1)} / ${number(collection.length)}</div>
+        <h1>${item.title}</h1>
+        ${summary ? `<p>${summary}</p>` : ''}
+      </div>
+      ${details}
+      <a href="${nextUrl}" class="next-project">
+        ${cover(next)}
+        <span>Next ${game ? 'game' : 'project'}<strong>${next.title}</strong></span>
+        ${icon('right')}
+      </a>
+    </article>`;
+  if (item.games) enableGameGrid();
 }
 
 function highlights(job) {

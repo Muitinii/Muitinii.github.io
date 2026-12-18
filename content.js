@@ -3,7 +3,7 @@ const profile = {
   lastName: 'Tam',
   role: '1A Mechatronics Engineering Student @ University of Waterloo',
   intro:
-    'I like building things and tinkering with physical systems that include embedded systems and fabrication.',
+    'I like building things and tinkering with physical systems, including mechanical systems, embedded software, and 3D printing.',
   email: 'tam.justin23@gmail.com',
   github: 'https://github.com/Muitinii',
   linkedin: 'https://www.linkedin.com/in/justin-tam0',
@@ -57,18 +57,70 @@ const experience = [
   },
 ];
 
+const games = [
+  {
+    id: 'chroma',
+    title: 'CHROMA*',
+    cover: 'assets/games/chroma.webp',
+    alt: 'Rainbow pixel lettering on a black background',
+    summary: '',
+    sections: [],
+  },
+  {
+    id: 'tlwlb',
+    title: 'TLWLB',
+    cover: 'assets/games/tlwlb.webp',
+    alt: 'A red tree emerging from TV static',
+    summary: '',
+    sections: [],
+  },
+  {
+    id: 'the-time-drifter',
+    title: 'The Time Drifter',
+    cover: 'assets/games/the-time-drifter.webp',
+    alt: 'A pixel art runner with a purple scarf',
+    summary: '',
+    sections: [],
+  },
+  {
+    id: 'biome-run',
+    title: 'Biome Run',
+    cover: 'assets/games/biome-run.webp',
+    alt: 'Biome Run lettering over a pink and gray course',
+    summary: '',
+    sections: [],
+  },
+];
+
 const projects = [
   {
     id: 'xy-gantry-chess-robot',
     title: 'XY Gantry Chess Robot',
     cover: 'assets/projects/chess.webp',
     alt: 'A chessboard with gold and silver pieces under an aluminum gantry',
+    sections: [
+      {
+        title: 'Mechanical assembly',
+        paragraphs: [
+          'I designed rack-and-pinion parts in SolidWorks and machined the aluminum frame. I worked on reducing backlash and keeping the gantry from binding.',
+        ],
+        media: [],
+      },
+      {
+        title: 'Software implementation',
+        paragraphs: [
+          'I wrote C++ for the VEX IQ controller to read player input, calibrate sensors, validate moves and track each player’s time.',
+        ],
+        media: [],
+      },
+    ],
     summary:
       'I helped build a gantry that moves chess pieces and wrote the C++ code to check each move.',
   },
   {
     id: 'games',
     title: 'Games',
+    games,
     cover: 'assets/projects/games.webp',
     alt: 'A red tree against a dark field of static',
     summary:
@@ -77,6 +129,7 @@ const projects = [
   {
     id: 'warg-designs',
     title: 'WARG Designs',
+    sections: [],
     cover: 'assets/projects/warg.webp',
     alt: 'CAD model of a quadcopter with landing skids',
     summary:
@@ -85,6 +138,7 @@ const projects = [
   {
     id: 'speaker-challenge',
     title: 'Speaker Challenge',
+    sections: [],
     cover: 'assets/projects/speaker.webp',
     alt: 'A handmade cardboard speaker with a grinning face and long eyebrows',
     summary: 'I built a cardboard speaker and gave it a grin and a pair of oversized eyebrows.',
@@ -92,6 +146,7 @@ const projects = [
   {
     id: 'music-playing-controller',
     title: 'Music Playing Controller',
+    sections: [],
     cover: 'assets/projects/music.webp',
     alt: 'A dual-joystick controller with a small display and exposed breadboard wiring',
     summary: 'I wired up two joysticks and a small display to make a controller for playing music.',
@@ -99,7 +154,6 @@ const projects = [
   {
     id: '6-dof-robotic-arm',
     title: '6 DOF Robotic Arm',
-    cover: 'assets/projects/arm.webp',
     locked: true,
     summary:
       'I’m building a six-axis arm that follows my movements using a sensor glove or a second arm.',
