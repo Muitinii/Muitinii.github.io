@@ -1,6 +1,6 @@
 'use strict';
 
-function createWorkshop(onSettled) {
+function createWorkshop(onSettled, onViewChange) {
   const site = $('#site');
   const desk = $('.desk');
   const rig = $('.rig');
@@ -11,43 +11,72 @@ function createWorkshop(onSettled) {
   const record = $('.record');
   const back = $('.directory');
   const invitation = $('.invitation');
+  const heading = $('.tv-bar h2');
+  const skills = $('#skills');
+  const toggleSkills = $('.skills-toggle');
   const medals = ['trophy', 'bolt', 'flask'];
   let selected = 0;
 
-  channels.innerHTML = experience.map((job, index) => `
+  channels.innerHTML = experience
+    .map(
+      (job, index) => `
     <button class="channel">
       <span class="medal">${icon(medals[index % medals.length])}</span>
-      <span class="job"><strong>${job.role}</strong>${job.company}</span>
+      <span class="job"><strong>${job.shortName || job.company}</strong>${job.role}</span>
       <span class="period">${job.dates}</span>
       <i aria-hidden="true"></i>
-    </button>`).join('');
+    </button>`
+    )
+    .join('');
+  $('#skills ul').innerHTML = profile.skills.map((skill) => `<li>${skill}</li>`).join('');
+
+  function view(panel) {
+    heading.hidden = panel !== channels;
+    back.hidden = panel === channels;
+    channels.hidden = panel !== channels;
+    record.hidden = panel !== record;
+    skills.hidden = panel !== skills;
+    toggleSkills.setAttribute('aria-pressed', panel === skills);
+    panel.scrollTop = 0;
+    display.scrollTop = 0;
+    onViewChange();
+  }
 
   function tune(index, focus) {
     selected = (index + experience.length) % experience.length;
     const job = experience[selected];
     $('.record-body').innerHTML = `
       <h3>${job.role}</h3>
-      <p class="employer">${job.company} <span>· ${job.dates}</span></p>
-      <p>${job.description}</p>`;
-    channels.hidden = true;
-    record.hidden = false;
-    display.scrollTop = 0;
-    if (focus) back.focus({preventScroll:true});
+      <p class="employer">${job.company} · ${job.location} <span>${job.dates}</span></p>
+      ${highlights(job)}`;
+    view(record);
+    if (focus) record.focus({ preventScroll: true });
     effect('tune');
   }
 
   function directory() {
-    record.hidden = true;
-    channels.hidden = false;
-    channels.children[selected].focus({preventScroll:true});
-    display.scrollTop = 0;
+    view(channels);
+    channels.children[selected].focus({ preventScroll: true });
     effect('key');
   }
-  [...channels.children].forEach((button, i) => button.addEventListener('click', () => tune(i, true)));
+  [...channels.children].forEach((button, i) =>
+    button.addEventListener('click', () => tune(i, true))
+  );
   back.addEventListener('click', directory);
-  desk.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !record.hidden) directory();
+  toggleSkills.addEventListener('click', () => {
+    if (!skills.hidden) return directory();
+    view(skills);
+    skills.focus({ preventScroll: true });
+    effect('tune');
   });
+  desk.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && channels.hidden) directory();
+  });
+
+  function openPage(id) {
+    view(id === 'skills' ? skills : channels);
+    if (time === landed) switchTV(true);
+  }
 
   function switchTV(on, silent = false) {
     if (tv.classList.contains('on') === on) return;
@@ -65,35 +94,35 @@ function createWorkshop(onSettled) {
   $('.channel-down').addEventListener('click', () => changeChannel(-1));
   $('.channel-up').addEventListener('click', () => changeChannel(1));
 
-  // One reversible timeline. The handle, case and gantry share a coordinate
-  // system so the jaws stay locked onto the bar throughout the lift.
   const shadow = $('.shadow');
   const sparks = [$('.hit.left'), $('.hit.right')];
-  const first = 505, second = 675, landed = 980;
+  const first = 505,
+    second = 675,
+    landed = 980;
   const collected = landed + 1590;
-  let time = 0, target = 0, lastFrame, frame;
+  let time = 0,
+    target = 0,
+    lastFrame,
+    frame;
   let returning = false;
   const interval = (from, to) => Math.min(1, Math.max(0, (time - from) / (to - from)));
-  const ease = t => t * t * (3 - 2 * t);
+  const ease = (t) => t * t * (3 - 2 * t);
 
   function paint(previous) {
     const fall = interval(0, first);
     const lift = interval(landed + 730, landed + 1390);
     const high = 1 - fall * fall + lift * lift;
-    // The low foot is a pivot. Move the centre up by exactly the height
-    // lost to rotation, then rock about the other foot with diminishing energy.
     const swing = interval(first, second);
     const rebound = Math.sin(Math.PI * interval(second, 830));
     const settle = Math.sin(Math.PI * interval(830, 935));
-    const tilt = time >= 935 ? 0 : (-15 + 6 * fall) * (1 - swing * swing) + 3.6 * rebound - .95 * settle;
-    const rise = 39 * Math.abs(Math.sin(tilt * Math.PI / 180));
+    const tilt =
+      time >= 935 ? 0 : (-15 + 6 * fall) * (1 - swing * swing) + 3.6 * rebound - 0.95 * settle;
+    const rise = 39 * Math.abs(Math.sin((tilt * Math.PI) / 180));
     const claw = ease(interval(landed + 30, landed + 480));
     const grip = ease(interval(landed + 480, landed + 690));
     const popup = returning ? 0 : interval(collected - 370, collected);
     const atDesk = time === landed && target === landed;
     const onContact = time === collected && !returning;
-    // Hold the camera and the stand steady while the claw closes. The
-    // room recedes only once both feet have cleared the desk.
     const hold = ease(interval(first - 170, first)) * (1 - ease(interval(landed + 990, collected)));
     site.style.setProperty('--hold', hold);
     rig.style.visibility = time === 0 || time === collected ? 'hidden' : 'visible';
@@ -101,21 +130,22 @@ function createWorkshop(onSettled) {
     rig.style.transform = `translateY(calc(${-110 * high}dvh - ${rise}cqw)) rotate(${tilt}deg)`;
     rig.style.setProperty('--hang', `${(claw - 1) * 100}dvh`);
     rig.style.setProperty('--open', `${(1 - grip) * 32}deg`);
-    shadow.style.opacity = Math.max(0, 1 - high * 1.8 - rise * .08);
-    shadow.style.transform = `translateX(${tilt * 1.55}%) scaleX(${1 - rise * .05})`;
+    shadow.style.opacity = Math.max(0, 1 - high * 1.8 - rise * 0.08);
+    shadow.style.transform = `translateX(${tilt * 1.55}%) scaleX(${1 - rise * 0.05})`;
     const hits = [interval(first, first + 215), interval(second, second + 160)];
     let jolt = 0;
     hits.forEach((t, i) => {
       sparks[i].style.opacity = t === 0 ? 0 : (1 - t) ** 2;
-      sparks[i].style.transform = `scale(${.45 + t}) translateY(${-30 * t}%)`;
+      sparks[i].style.transform = `scale(${0.45 + t}) translateY(${-30 * t}%)`;
       jolt += Math.sin(t * 3 * Math.PI) * (1 - t) ** 2;
     });
     desk.style.setProperty('--jolt', `${jolt * 3}px`);
     site.style.setProperty('--message', popup);
     invitation.inert = !onContact;
     invitation.style.opacity = Math.min(1, popup * 2);
-    invitation.style.transform = quiet ? 'none' :
-      `translateY(${(1 - popup) * 45}px) scale(${1 + 2.6 * (popup - 1) ** 3 + 1.6 * (popup - 1) ** 2})`;
+    invitation.style.transform = quiet
+      ? 'none'
+      : `translateY(${(1 - popup) * 45}px) scale(${1 + 2.6 * (popup - 1) ** 3 + 1.6 * (popup - 1) ** 2})`;
 
     if (!quiet) {
       if (previous === 0 && time > 0) effect('drop');
@@ -127,7 +157,7 @@ function createWorkshop(onSettled) {
       if (previous === collected && time < collected) effect('winch');
       if (!returning && previous < collected - 300 && time >= collected - 300) effect('message');
     }
-    const powered = t => t >= 940 && t < landed + 700;
+    const powered = (t) => t >= 940 && t < landed + 700;
     if (powered(time) !== powered(previous)) switchTV(powered(time), quiet);
   }
 
@@ -136,10 +166,11 @@ function createWorkshop(onSettled) {
     const elapsed = Math.max(0, Math.min(64, now - lastFrame));
     lastFrame = now;
     const speed = returning ? 1.24 : 1;
-    time = quiet ? target : time + Math.sign(target - time) * Math.min(Math.abs(target - time), elapsed * speed);
+    time = quiet
+      ? target
+      : time + Math.sign(target - time) * Math.min(Math.abs(target - time), elapsed * speed);
     paint(previous);
     if (returning && time === collected) {
-      // Reset off screen so the next visit starts with a fresh drop.
       time = target = 0;
       returning = false;
       site.classList.remove('hoisting');
@@ -162,10 +193,13 @@ function createWorkshop(onSettled) {
       paint(time);
       if (target === collected && !quiet) {
         effect('message');
-        entrance = invitation.animate([
-          {opacity:.5, transform:'translateY(14px) scale(.91)'},
-          {opacity:1, transform:'none'}
-        ], {duration:280, easing:'cubic-bezier(.2,1.45,.45,1)'});
+        entrance = invitation.animate(
+          [
+            { opacity: 0.5, transform: 'translateY(14px) scale(.91)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 280, easing: 'cubic-bezier(.2,1.45,.45,1)' }
+        );
       }
       return;
     }
@@ -180,8 +214,11 @@ function createWorkshop(onSettled) {
   document.addEventListener('preferenceschange', () => show($('.site-header').dataset.section));
   paint(0);
   function moving() {
-    return !!frame || entrance?.playState === 'running' ||
-      display.getAnimations().some(animation => animation.playState === 'running');
+    return (
+      !!frame ||
+      entrance?.playState === 'running' ||
+      display.getAnimations().some((animation) => animation.playState === 'running')
+    );
   }
-  return {show, moving};
+  return { show, moving, openPage };
 }

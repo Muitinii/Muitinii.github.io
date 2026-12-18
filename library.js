@@ -8,12 +8,21 @@ function projectLibrary() {
   const dots = $('.dots');
   let current = -1;
 
-  // All covers are ordinary links. Fragment targets keep old selection URLs
-  // working even though the carousel no longer needs five vertical stops.
-  strip.innerHTML = projects.map(project =>
-    `<a href="${projectUrl(project)}" class="slot" aria-label="${project.title}">${cover(project)}</a>`).join('');
-  dots.innerHTML = projects.map(project =>
-    `<button aria-label="Select ${project.title}"></button>`).join('');
+  strip.style.setProperty('--count', count);
+  strip.innerHTML = projects
+    .map((project) => {
+      if (project.locked) {
+        return `<div class="slot locked" role="img" aria-label="${project.title}, in progress">${cover(project)}</div>`;
+      }
+      return `<a href="${projectUrl(project)}" class="slot" aria-label="${project.title}">${cover(project)}</a>`;
+    })
+    .join('');
+  dots.innerHTML = projects
+    .map(
+      (project) =>
+        `<button aria-label="Select ${project.title}${project.locked ? ', in progress' : ''}"></button>`
+    )
+    .join('');
   for (const project of projects) {
     const marker = document.createElement('span');
     marker.id = 'slot-' + project.id;
@@ -23,14 +32,15 @@ function projectLibrary() {
   const slots = [...strip.children];
   const markers = [...dots.children];
 
-  // Position is measured in covers, so resizing doesn't reset the row.
-  // The second picture within each link fills the opposite edge while
-  // the first one wraps. There is just one focus target per project.
-  const wrap = n => n - count * Math.round(n / count);
+  const wrap = (n) => n - count * Math.round(n / count);
   const msPerCover = 9000;
-  let position = 0, motion, frame, last;
-  let playing = false, hovering = false;
-  for (const slot of slots) slot.append(slot.firstElementChild.cloneNode());
+  let position = 0,
+    motion,
+    frame,
+    last;
+  let playing = false,
+    hovering = false;
+  const weights = Array(count);
 
   function describe(index, manual) {
     if (current === index) return;
@@ -46,9 +56,12 @@ function projectLibrary() {
   function render() {
     slots.forEach((slot, i) => {
       const offset = wrap(i - position);
-      slot.style.setProperty('--offset', offset);
-      slot.style.setProperty('--repeat', offset < 0 ? count : -count);
-      slot.style.setProperty('--weight', Math.max(0, 1 - Math.abs(offset)));
+      slot.style.transform = `translateX(calc(var(--stride) * ${offset}))`;
+      const weight = Math.max(0, 1 - Math.abs(offset));
+      if (weights[i] !== weight) {
+        slot.style.setProperty('--weight', weight);
+        weights[i] = weight;
+      }
     });
     if (!motion) describe((Math.round(position) + count) % count, false);
   }
@@ -56,9 +69,9 @@ function projectLibrary() {
     const dt = Math.max(0, Math.min(now - last, 80));
     last = now;
     if (motion) {
-      const t = Math.min(1, motion.elapsed / 580);
-      position = motion.from + motion.delta * (1 - (1 - t) ** 3);
       motion.elapsed += dt;
+      const t = Math.min(1, motion.elapsed / 410);
+      position = motion.from + motion.delta * (1 - (1 - t) ** 3);
       if (t === 1) {
         position = current;
         motion = null;
@@ -70,9 +83,14 @@ function projectLibrary() {
     frame = playing || motion ? requestAnimationFrame(tick) : null;
   }
   function schedule() {
-    playing = !quiet && !document.hidden && !hovering &&
-      !library.querySelector(':focus-visible') && !document.querySelector('dialog[open]') &&
-      $('#options').inert && $('.site-header').dataset.section === 'projects';
+    playing =
+      !quiet &&
+      !document.hidden &&
+      !hovering &&
+      !library.querySelector(':focus-visible') &&
+      !document.querySelector('dialog[open]') &&
+      $('#options').inert &&
+      $('.site-header').dataset.section === 'projects';
     if (quiet && motion) {
       position = current;
       motion = null;
@@ -87,7 +105,7 @@ function projectLibrary() {
     if (manual) effect('select', index);
     describe(index, manual);
     if (manual && !quiet) {
-      motion = {from:position, delta:wrap(index - position), elapsed:0};
+      motion = { from: position, delta: wrap(index - position), elapsed: 0 };
     } else {
       motion = null;
       position = index;
@@ -96,26 +114,34 @@ function projectLibrary() {
     schedule();
   }
 
-  function restore() {
-    const back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-    const id = back && history.state?.project || location.hash.slice('#slot-'.length);
-    select(Math.max(0, projects.findIndex(project => project.id === id)));
+  function restore(back = false) {
+    const id = (back && history.state?.project) || location.hash.slice('#slot-'.length);
+    select(
+      Math.max(
+        0,
+        projects.findIndex((project) => project.id === id)
+      )
+    );
   }
   slots.forEach((slot, i) => {
-    slot.style.viewTransitionName = 'cartridge-' + i;
-    slot.addEventListener('click', () => remember({project: projects[i].id}));
+    markers[i].addEventListener('click', () => select(i, true));
+    if (projects[i].locked) return;
+    slot.style.viewTransitionName = 'cartridge-' + projects[i].id;
+    slot.addEventListener('click', () => remember({ project: projects[i].id }));
     slot.addEventListener('focus', () => {
       if (slot.matches(':focus-visible')) select(i, true);
     });
-    markers[i].addEventListener('click', () => select(i, true));
   });
-  library.addEventListener('pointermove', event => {
+  library.addEventListener('pointermove', (event) => {
     const overCover = event.pointerType === 'mouse' && !!event.target.closest('.slot, .dots');
     if (hovering === overCover) return;
     hovering = overCover;
     schedule();
   });
-  library.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+  library.addEventListener('pointerleave', () => {
+    hovering = false;
+    schedule();
+  });
   library.addEventListener('focusin', schedule);
   library.addEventListener('focusout', () => queueMicrotask(schedule));
   document.addEventListener('visibilitychange', schedule);
@@ -124,36 +150,44 @@ function projectLibrary() {
   addEventListener('hashchange', () => {
     if (location.hash.startsWith('#slot-')) restore();
   });
-  restore();
+  addEventListener('pageshow', (event) => {
+    if (event.persisted && history.state?.project) restore(true);
+  });
+  restore(performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
   return {
     schedule,
-    open: () => slots[current].click(),
-    swipe: direction => select((current + count + direction) % count, true)
+    open: () => {
+      if (!projects[current].locked) slots[current].click();
+    },
+    swipe: (direction) => select((current + count + direction) % count, true),
   };
 }
 
 function portfolioScroll() {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   const carousel = projectLibrary();
-  const workshop = createWorkshop(() => coolDown(130));
+  const workshop = createWorkshop(() => coolDown(130), highlightSection);
   const sections = [...all('.portfolio > section')];
   const header = $('.site-header');
   const site = $('#site');
   const landscape = $('.landscape');
   const intro = $('.title-screen');
   const library = $('.library');
-  const clamp = n => Math.min(1, Math.max(0, n));
+  const clamp = (n) => Math.min(1, Math.max(0, n));
   let current = -1;
 
-  // Both the room and its foreground stand follow the same camera. Two
-  // low-pass stages ease into and out of the pullback, even on a short flick.
-  let destination = 0, zoom = 0, room = 0, last, cameraFrame;
+  let destination = 0,
+    zoom = 0,
+    room = 0,
+    last,
+    cameraFrame;
   function pullBack(now) {
     const dt = Math.max(0, Math.min(64, now - last));
     last = now;
     const rate = 1 - Math.exp(-dt / 78);
     zoom += (destination - zoom) * rate;
     room += (zoom - room) * rate;
-    if (Math.abs(room - destination) + Math.abs(zoom - destination) < .001) {
+    if (Math.abs(room - destination) + Math.abs(zoom - destination) < 0.001) {
       room = zoom = destination;
       cameraFrame = null;
     } else {
@@ -175,15 +209,16 @@ function portfolioScroll() {
   }
 
   const signal = $('.signal');
-  // A gesture gets one destination. Cover the native scroll first, then
-  // let the actual loader, gantry or CRT boot determine when we can move.
-  let readyAt = 0, pendingSection;
+  let readyAt = 0,
+    pendingSection;
   function coolDown(ms) {
     readyAt = performance.now() + ms;
   }
   function busy() {
-    return !quiet && (performance.now() < readyAt ||
-      signal.classList.contains('tuning') || workshop.moving());
+    return (
+      !quiet &&
+      (performance.now() < readyAt || signal.classList.contains('tuning') || workshop.moving())
+    );
   }
   function endSignal() {
     pendingSection = null;
@@ -196,19 +231,17 @@ function portfolioScroll() {
     signal.classList.add('tuning');
     effect('cartridge');
   }
-  // Change the picture only once the shutters cover the viewport. Using
-  // the meter as the cue keeps this aligned even when a frame runs late.
   function switchChannel() {
     if (!pendingSection) return;
     const section = pendingSection;
     pendingSection = null;
-    section.scrollIntoView({block:'start', behavior:'instant'});
+    section.scrollIntoView({ block: 'start', behavior: 'instant' });
     update();
   }
-  signal.addEventListener('animationstart', event => {
+  signal.addEventListener('animationstart', (event) => {
     if (event.animationName === 'read-game') switchChannel();
   });
-  signal.addEventListener('animationend', event => {
+  signal.addEventListener('animationend', (event) => {
     if (event.target !== signal || event.animationName !== 'shutters') return;
     switchChannel();
     endSignal();
@@ -223,76 +256,109 @@ function portfolioScroll() {
   document.addEventListener('drawerchange', () => {
     if (!$('#options').inert) endSignal();
   });
-  // Don't follow links hidden by the shutter or the departing television.
-  site.addEventListener('click', event => {
-    if ((signal.classList.contains('tuning') || site.classList.contains('hoisting')) &&
-        event.target.closest('#home, .library')) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-  }, true);
+  site.addEventListener(
+    'click',
+    (event) => {
+      if (
+        (signal.classList.contains('tuning') || site.classList.contains('hoisting')) &&
+        event.target.closest('#home, .library')
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    true
+  );
   window.addEventListener('pagehide', endSignal);
 
   function changeChannel(index) {
     return (current === 0 && index === 1) || (current === 1 && index === 0);
   }
-  function update({direct = false} = {}) {
-    const tops = sections.map(section => section.getBoundingClientRect().top);
+  function update({ direct = false } = {}) {
+    const tops = sections.map((section) => section.getBoundingClientRect().top);
     const height = innerHeight;
-    const index = Math.max(0, tops.findLastIndex(y => y <= height / 2));
+    const index = Math.max(
+      0,
+      tops.findLastIndex((y) => y <= height / 2)
+    );
     const slideIn = clamp(1 - tops[1] / height);
     const slideOut = clamp(1 - tops[2] / height);
     landscape.style.setProperty('--enter', slideIn);
     if (direct || index > 1) endSignal();
-    // Only unmanaged scrolling (for example, keyboard tabbing) needs a
-    // fallback. A change under the closed shutter already owns its loader.
     else if (changeChannel(index) && !signal.classList.contains('tuning')) tune();
     aim(slideOut, direct || current < 0);
     intro.style.setProperty('--leave', slideIn);
     library.style.setProperty('--away', Math.max(1 - slideIn, slideOut));
     if (index === current && !direct) return;
 
-    // Keep Tab and Enter on the visible screen after a scroll. Leave the
-    // header and any control already focused in the destination alone.
     if (sections[current]?.contains(document.activeElement)) {
-      sections[index].focus({preventScroll:true});
+      sections[index].focus({ preventScroll: true });
     }
     current = index;
     const section = sections[index].id;
     header.dataset.section = section;
-    for (const link of all('#options nav a')) {
-      if (link.hash === '#' + section) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
+    highlightSection();
     carousel.schedule();
     workshop.show(section, direct);
   }
 
-  // Menu selections are direct. A closed shutter covers the jump from a
-  // distant screen, so no intermediate section can start its own animation.
+  function activeSection() {
+    const section = header.dataset.section;
+    return section === 'experience' && !$('#skills').hidden ? 'skills' : section;
+  }
+
+  function highlightSection() {
+    const active = activeSection();
+    for (const link of all('#options nav a')) {
+      if (link.hash === '#' + active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
   function jump(section, animate = true) {
     resetSwipe();
     readyAt = 0;
     const from = current;
-    section.scrollIntoView({block:'start', behavior:'instant'});
-    update({direct:true});
-    section.focus({preventScroll:true});
+    if (section.id === 'skills' || section.id === 'experience') {
+      workshop.openPage(section.id);
+      section = $('#experience');
+    }
+    section.scrollIntoView({ block: 'start', behavior: 'instant' });
+    update({ direct: true });
+    section.focus({ preventScroll: true });
     if (animate && (section.id === 'projects' || (section.id === 'home' && from === 1))) {
       tune(true);
     }
   }
-  document.addEventListener('click', event => {
-    const link = event.target.closest('#options a, .brand');
-    if (!link || event.defaultPrevented || event.button !== 0 ||
-        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('#options a, .brand, #home a[href="#contact"]');
+    if (
+      !link ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
     event.preventDefault();
-    if (location.hash !== link.hash) {
-      try { history.pushState({entered:true}, '', link.hash); } catch { /* Embedded previews. */ }
+    const section = link.hash.slice(1);
+    if (activeSection() !== section) {
+      remember({ entered: true, section: activeSection() });
+      try {
+        history.pushState({ entered: true, section }, '', link.hash);
+      } catch {}
     }
     jump($(link.hash));
   });
+  addEventListener('popstate', (event) => {
+    const section = document.getElementById(event.state?.section);
+    if (section) jump(section, false);
+  });
   addEventListener('hashchange', () => {
-    if (location.hash === '#contact') jump($('#contact'));
+    if (history.state?.section) return;
+    if (location.hash === '#contact' || location.hash === '#skills') jump($(location.hash));
   });
 
   function go(index) {
@@ -302,25 +368,36 @@ function portfolioScroll() {
       return;
     }
     coolDown(550);
-    sections[index].scrollIntoView({block:'start', behavior:quiet ? 'instant' : 'smooth'});
+    sections[index].scrollIntoView({ block: 'start', behavior: quiet ? 'instant' : 'smooth' });
   }
   function nativeScroll(event, direction) {
-    const panel = event.target.closest('.display, #options');
+    const panel = event.target.closest('.record, #skills, .display, #options');
     if (panel && panel.scrollHeight > panel.clientHeight) {
-      return direction < 0 ? panel.scrollTop > 0 : panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
+      return direction < 0
+        ? panel.scrollTop > 0
+        : panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
     }
-    return sections[current].offsetHeight > innerHeight + 1;
+    const bounds = sections[current].getBoundingClientRect();
+    if (bounds.height <= innerHeight + 1) return false;
+    return direction < 0 ? bounds.top < -1 : bounds.bottom > innerHeight + 1;
   }
-  document.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        $('dialog[open]') || !$('#options').inert) return;
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      $('dialog[open]') ||
+      !$('#options').inert
+    )
+      return;
     const space = event.key === ' ' && !event.target.closest('a, button');
-    const direction = space ? 1 : {ArrowUp:-1, PageUp:-1, ArrowDown:1, PageDown:1}[event.key];
+    const direction = space ? 1 : { ArrowUp: -1, PageUp: -1, ArrowDown: 1, PageDown: 1 }[event.key];
     if (direction && !nativeScroll(event, direction)) {
       event.preventDefault();
       if (busy() || event.repeat) return;
       const destination = sections[current + direction];
-      destination?.focus({preventScroll:true});
+      destination?.focus({ preventScroll: true });
       go(current + direction);
     } else if (current === 1 && event.key === 'Enter' && !event.target.closest('a, button')) {
       event.preventDefault();
@@ -328,75 +405,89 @@ function portfolioScroll() {
     }
   });
 
-  // A swipe chooses a single neighbouring screen. Keep native scrolling
-  // for long text and zoomed pages, and let pinch gestures pass through.
   const page = $('.portfolio');
   let touch;
-  function resetSwipe() { touch = null; }
-  page.addEventListener('touchstart', event => {
-    if (event.touches.length !== 1 || window.visualViewport?.scale > 1) return resetSwipe();
-    const point = event.touches[0];
-    touch = {x:point.clientX, y:point.clientY, blocked:busy(), index:current};
-  }, {passive:true});
-  page.addEventListener('touchmove', event => {
-    if (!touch || event.touches.length !== 1 || !event.cancelable) return resetSwipe();
-    const point = event.touches[0];
-    const dy = touch.y - point.clientY;
-    if (Math.abs(dy) > Math.abs(touch.x - point.clientX) && nativeScroll(event, dy)) {
-      return resetSwipe();
-    }
-    event.preventDefault();
-  }, {passive:false});
-  page.addEventListener('touchcancel', resetSwipe, {passive:true});
-  page.addEventListener('touchend', event => {
-    if (!touch) return;
-    const {x, y, blocked, index} = touch;
-    resetSwipe();
-    if (blocked || busy() || current !== index) return;
-    const point = event.changedTouches[0];
-    const dx = x - point.clientX;
-    const dy = y - point.clientY;
-    if (Math.abs(dx) > Math.abs(dy)) {
-      if (index === 1 && Math.abs(dx) > 45) carousel.swipe(Math.sign(dx));
-    } else if (Math.abs(dy) > 45 && !nativeScroll(event, dy)) {
-      go(index + Math.sign(dy));
-    }
-  }, {passive:true});
+  function resetSwipe() {
+    touch = null;
+  }
+  page.addEventListener(
+    'touchstart',
+    (event) => {
+      if (event.touches.length !== 1 || window.visualViewport?.scale > 1) return resetSwipe();
+      const point = event.touches[0];
+      touch = { x: point.clientX, y: point.clientY, blocked: busy(), index: current };
+    },
+    { passive: true }
+  );
+  page.addEventListener(
+    'touchmove',
+    (event) => {
+      if (!touch || event.touches.length !== 1 || !event.cancelable) return resetSwipe();
+      const point = event.touches[0];
+      const dy = touch.y - point.clientY;
+      if (Math.abs(dy) > Math.abs(touch.x - point.clientX) && nativeScroll(event, dy)) {
+        return resetSwipe();
+      }
+      event.preventDefault();
+    },
+    { passive: false }
+  );
+  page.addEventListener('touchcancel', resetSwipe, { passive: true });
+  page.addEventListener(
+    'touchend',
+    (event) => {
+      if (!touch) return;
+      const { x, y, blocked, index } = touch;
+      resetSwipe();
+      if (blocked || busy() || current !== index) return;
+      const point = event.changedTouches[0];
+      const dx = x - point.clientX;
+      const dy = y - point.clientY;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        if (index === 1 && Math.abs(dx) > 45) carousel.swipe(Math.sign(dx));
+      } else if (Math.abs(dy) > 45 && !nativeScroll(event, dy)) {
+        go(index + Math.sign(dy));
+      }
+    },
+    { passive: true }
+  );
 
-  // Count one wheel gesture per screen, ignoring the tail of a trackpad flick.
-  let lastWheel = -Infinity, moved = -Infinity, delta = 0;
-  window.addEventListener('wheel', event => {
-    if (event.ctrlKey || event.metaKey || $('dialog[open]') || !$('#options').inert) return;
-    const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
-    const amount = horizontal ? event.deltaX : event.deltaY;
-    if (!amount || (horizontal && current !== 1) || nativeScroll(event, amount)) return;
-    event.preventDefault();
-    const now = event.timeStamp;
-    const fresh = now - lastWheel > 145;
-    lastWheel = now;
-    if (fresh) delta = 0;
-    if (busy() || now - moved < 410 || (!fresh && delta === 0 && Math.abs(amount) < 35)) return;
-    delta += event.deltaMode ? amount * 32 : amount;
-    if (Math.abs(delta) < 26) return;
-    moved = now;
+  let lastWheel = -Infinity,
+    moved = -Infinity,
     delta = 0;
-    if (horizontal) carousel.swipe(Math.sign(amount));
-    else go(current + Math.sign(amount));
-  }, {passive:false});
+  window.addEventListener(
+    'wheel',
+    (event) => {
+      if (event.ctrlKey || event.metaKey || $('dialog[open]') || !$('#options').inert) return;
+      const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      const amount = horizontal ? event.deltaX : event.deltaY;
+      if (!amount || (horizontal && current !== 1) || nativeScroll(event, amount)) return;
+      event.preventDefault();
+      const now = event.timeStamp;
+      const fresh = now - lastWheel > 145;
+      lastWheel = now;
+      if (fresh) delta = 0;
+      if (busy() || now - moved < 410 || (!fresh && delta === 0 && Math.abs(amount) < 35)) return;
+      delta += event.deltaMode ? amount * 32 : amount;
+      if (Math.abs(delta) < 26) return;
+      moved = now;
+      delta = 0;
+      if (horizontal) carousel.swipe(Math.sign(amount));
+      else go(current + Math.sign(amount));
+    },
+    { passive: false }
+  );
 
-  addEventListener('scroll', update, {passive:true});
+  addEventListener('scroll', update, { passive: true });
   addEventListener('resize', update);
   addEventListener('pageshow', update);
-  // A Projects menu link on a case study opens this document at #projects.
-  // Specific #slot- links restore the selected cover without a loading screen.
   const initial = document.getElementById(location.hash.slice(1));
   const restoring = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-  // Scroll navigation can leave an older menu hash in the address bar.
-  // Browser Back must restore the open cover before considering that hash.
   if (restoring && history.state?.project) jump($('#projects'), false);
-  else if (restoring) update();
+  else if (restoring && history.state?.section)
+    jump(document.getElementById(history.state.section), false);
   else if (initial?.matches('.marker')) jump($('#projects'), false);
-  else if (sections.includes(initial)) jump(initial);
+  else if (sections.includes(initial) || initial?.id === 'skills') jump(initial);
   else update();
 }
 
