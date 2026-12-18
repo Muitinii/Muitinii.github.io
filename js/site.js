@@ -4,8 +4,6 @@ const icons = {
   right:
     '<path stroke="none" fill="currentColor" d="M12 3h3v2h2v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-2v2h-3v-3h2v-2h2v-2H1v-4h15V8h-2V6h-2z"/>',
   power: '<path d="M12 2v9M6.5 5.6a9 9 0 1 0 11 0" stroke-width="2.8"/>',
-  sound:
-    '<g fill="currentColor" stroke="none"><path d="M1 8h4V6h2V4h2V2h3v20H9v-2H7v-2H5v-2H1z"/><path class="audible" d="M14 8h2v2h2v4h-2v2h-2v-2h1v-4h-1zM17 4h2v2h2v2h2v8h-2v2h-2v2h-2v-2h2v-3h1V9h-1V6h-2z"/><path class="muted" d="M14 8h3v2h3V8h3v3h-2v2h2v3h-3v-2h-3v2h-3v-3h2v-2h-2z"/></g>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />',
   file: '<path d="M14 2.5H6A1.5 1.5 0 0 0 4.5 4v16A1.5 1.5 0 0 0 6 21.5h12a1.5 1.5 0 0 0 1.5-1.5V8Z"/><path d="M14 2.5V8h5.5M8.5 12h7m-7 4h5"/>',
   mail: '<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M1 4h22v16H1zM4 6v2h2v2h3v2h2v2h2v-2h2v-2h3V8h2V6zM3 10v8h18v-8h-2v2h-3v2h-2v2h-4v-2H8v-2H5v-2z"/>',
@@ -60,8 +58,6 @@ function navigation() {
     <a class="brand" href="${base}#home">
       <span class="avatar"><img src="assets/tam.svg" width="78" height="24" alt=""></span><span class="brand-name">${fullName}</span>
     </a>
-    <time class="clock"></time>
-    <button class="volume" data-sound aria-label="Sound effects">${icon('sound')}</button>
     <button class="menu" aria-label="Menu" aria-controls="options" aria-expanded="false">
       <i></i><i></i><i></i>
     </button>
@@ -74,20 +70,10 @@ function navigation() {
     </div>`;
 
   if ($('#project')) $('#options a[href$="#projects"]').setAttribute('aria-current', 'location');
-  const clock = $('.clock');
-  const formatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
-  function tick() {
-    const now = new Date();
-    clock.dateTime = now.toTimeString().slice(0, 5);
-    clock.textContent = formatter.format(now);
-  }
-  tick();
-  setInterval(tick, 10000);
-  soundControls();
   const menu = $('.menu');
   const panel = $('#options');
   const header = $('.site-header');
-  const background = [$('.brand'), $('.volume'), $('main')];
+  const background = [$('.brand'), $('main')];
   function toggle(open) {
     if (open === !panel.inert) return;
     for (const region of background) region.inert = open;

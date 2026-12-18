@@ -53,13 +53,11 @@ function createWorkshop(onSettled, onViewChange) {
       ${highlights(job)}`;
     view(record);
     if (focus) record.focus({ preventScroll: true });
-    effect('tune');
   }
 
   function directory() {
     view(channels);
     channels.children[selected].focus({ preventScroll: true });
-    effect('key');
   }
   [...channels.children].forEach((button, i) =>
     button.addEventListener('click', () => tune(i, true))
@@ -69,7 +67,6 @@ function createWorkshop(onSettled, onViewChange) {
     if (!skills.hidden) return directory();
     view(skills);
     skills.focus({ preventScroll: true });
-    effect('tune');
   });
   desk.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && channels.hidden) directory();
@@ -80,13 +77,11 @@ function createWorkshop(onSettled, onViewChange) {
     if (time === landed) switchTV(true);
   }
 
-  function switchTV(on, silent = false) {
+  function switchTV(on) {
     if (tv.classList.contains('on') === on) return;
     tv.classList.toggle('on', on);
     display.inert = !on;
     power.setAttribute('aria-pressed', on);
-    if (silent) return;
-    effect(on ? 'boot' : 'off');
   }
   power.addEventListener('click', () => switchTV(!tv.classList.contains('on')));
   function changeChannel(delta) {
@@ -149,18 +144,8 @@ function createWorkshop(onSettled, onViewChange) {
       ? 'none'
       : `translateY(${(1 - popup) * 45}px) scale(${1 + 2.6 * (popup - 1) ** 3 + 1.6 * (popup - 1) ** 2})`;
 
-    if (!quiet) {
-      if (previous === 0 && time > 0) effect('drop');
-      if (previous < first && time >= first) effect('thump');
-      if (previous < second && time >= second) effect('knock');
-      if (previous === landed && time > landed) effect('winch');
-      if (previous < landed + 680 && time >= landed + 680) effect('clamp');
-      if (previous < landed + 730 && time >= landed + 730) effect('winch');
-      if (previous === collected && time < collected) effect('winch');
-      if (!returning && previous < collected - 300 && time >= collected - 300) effect('message');
-    }
     const powered = (t) => t >= 940 && t < landed + 700;
-    if (powered(time) !== powered(previous)) switchTV(powered(time), quiet);
+    if (powered(time) !== powered(previous)) switchTV(powered(time));
   }
 
   function tick(now) {
@@ -191,10 +176,9 @@ function createWorkshop(onSettled, onViewChange) {
       cancelAnimationFrame(frame);
       frame = null;
       time = target;
-      switchTV(false, true);
+      switchTV(false);
       paint(time);
       if (target === collected && !quiet) {
-        effect('message');
         entrance = invitation.animate(
           [
             { opacity: 0.5, transform: 'translateY(14px) scale(.91)' },

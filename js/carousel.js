@@ -4,7 +4,6 @@ function projectLibrary() {
   const library = $('.library');
   const strip = $('.slots');
   const header = $('.site-header');
-  const signal = $('.signal');
   const site = $('#site');
   const description = $('.description');
   const count = projects.length;
@@ -90,7 +89,7 @@ function projectLibrary() {
       !document.hidden &&
       header.dataset.section === 'projects' &&
       !header.classList.contains('drawer-open') &&
-      !signal.classList.contains('tuning') &&
+      !root.classList.contains('gliding') &&
       !site.classList.contains('hoisting');
     playing = active && !hovering && !resumeTimer && !library.querySelector(':focus-visible');
     if (!active && motion) {
@@ -108,7 +107,6 @@ function projectLibrary() {
   }
   function select(index, manual = false) {
     if (manual) {
-      effect('select', index);
       clearTimeout(resumeTimer);
       resumeTimer = setTimeout(() => {
         resumeTimer = null;

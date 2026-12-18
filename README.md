@@ -8,7 +8,7 @@ Start a local server from the repository root.
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Open [the portfolio](http://127.0.0.1:3000/) and press Enter.
+Open [the portfolio](http://127.0.0.1:3000/). Scroll down from the introduction to bring the project covers into view.
 
 ## Navigation
 
@@ -18,7 +18,7 @@ Open [the portfolio](http://127.0.0.1:3000/) and press Enter.
 - **Experience** opens the TV. Choose an employer or press CH− or CH+ to read a role. Longer entries scroll inside the screen. **All roles** or Escape returns to the directory. **Skills** works from both the TV and the side menu. **Résumé** opens the original PDF in a new tab. The download arrow beside it saves a copy.
 - **Contact** displays the summer 2027 co-op message. Select the address to open a mail app or use the copy control. Close the message or scroll up to return to the TV.
 
-The side menu jumps to any section. Sound can be muted on the entry screen or in the header. System reduced motion settings turn off the transitions and automatic carousel movement.
+The side menu jumps to any section. System reduced motion settings turn off the transitions and automatic carousel movement.
 
 ## Editing the site
 
@@ -73,8 +73,8 @@ Replace [Justin-Tam-Resume.pdf](assets/Justin-Tam-Resume.pdf) to update the rés
 ## Files
 
 - `index.html` contains the four main screens. `project.html` hosts the detail pages and game grid.
-- [js/site.js](js/site.js) sets up shared navigation and links. [js/audio.js](js/audio.js) handles sound.
-- [js/startup.js](js/startup.js) draws the TV static. [js/portfolio.js](js/portfolio.js) handles the intro, contact controls and section changes.
+- [js/site.js](js/site.js) sets up shared navigation and links.
+- [js/portfolio.js](js/portfolio.js) handles the intro, contact controls and section changes.
 - [js/carousel.js](js/carousel.js) moves the project covers. [js/project.js](js/project.js) renders individual projects and games.
 - [js/workshop.js](js/workshop.js) controls the TV, gantry, skills screen and contact window.
 - [css](css/) contains the shared layout and styles for each screen.

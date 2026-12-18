@@ -46,7 +46,7 @@ function portfolioScroll() {
   const header = $('.site-header');
   const site = $('#site');
   const landscape = $('.landscape');
-  const intro = $('.title-screen');
+  const intro = $('.intro');
   const library = $('.library');
   const clamp = (n) => Math.min(1, Math.max(0, n));
   let current = -1;
@@ -83,75 +83,79 @@ function portfolioScroll() {
     }
   }
 
-  const signal = $('.signal');
-  let readyAt = 0,
-    pendingSection;
+  let readyAt = 0;
+  let glide;
+
   function coolDown(ms) {
     readyAt = performance.now() + ms;
   }
+
   function busy() {
-    return (
-      !quiet &&
-      (performance.now() < readyAt || signal.classList.contains('tuning') || workshop.moving())
-    );
+    return !quiet && (!!glide || performance.now() < readyAt || workshop.moving());
   }
-  function endSignal() {
-    pendingSection = null;
-    if (!signal.classList.contains('tuning')) return;
-    signal.classList.remove('tuning', 'preset');
+
+  function crossesLake(index) {
+    return (current === 0 && index === 1) || (current === 1 && index === 0);
+  }
+
+  function startGlide(index) {
+    root.classList.add('gliding');
+    carousel.schedule();
+    glide = {
+      index,
+      top: scrollY,
+      distance: sections[1].getBoundingClientRect().top + scrollY,
+    };
+  }
+
+  function stopGlide() {
+    if (!glide) return;
+    cancelAnimationFrame(glide.frame);
+    glide = null;
+    root.classList.remove('gliding');
     carousel.schedule();
   }
-  function tune(preset = false, destination = null) {
-    if (quiet || $('dialog[open]') || signal.classList.contains('tuning')) return;
-    pendingSection = destination;
-    signal.classList.toggle('preset', preset);
-    signal.classList.add('tuning');
-    carousel.schedule();
-    effect('cartridge');
-  }
-  function switchChannel() {
-    if (!pendingSection) return;
-    const section = pendingSection;
-    pendingSection = null;
-    section.scrollIntoView({ block: 'start', behavior: 'instant' });
+
+  function moveGlide(top) {
+    window.scrollTo({ top: Math.max(0, Math.min(glide.distance, top)), behavior: 'instant' });
     update();
   }
-  signal.addEventListener('animationstart', (event) => {
-    if (event.animationName === 'read-game') switchChannel();
-  });
-  signal.addEventListener('animationend', (event) => {
-    if (event.target !== signal || event.animationName !== 'shutters') return;
-    switchChannel();
-    endSignal();
-    coolDown(100);
-  });
+
+  function glideTo(index) {
+    if (!glide) startGlide(index);
+    glide.index = index;
+    const from = scrollY;
+    const delta = index * glide.distance - from;
+    const duration = 980 * Math.sqrt(Math.abs(delta) / glide.distance);
+    const start = performance.now();
+
+    function advance(now) {
+      const t = duration ? clamp((now - start) / duration) : 1;
+      const eased = t * t * (3 - 2 * t);
+      moveGlide(from + delta * eased);
+      if (t < 1) {
+        glide.frame = requestAnimationFrame(advance);
+        return;
+      }
+      stopGlide();
+      sections[index].focus({ preventScroll: true });
+      coolDown(90);
+    }
+
+    glide.frame = requestAnimationFrame(advance);
+  }
+
+  function settleGlide() {
+    if (glide) jump(sections[glide.index]);
+  }
+
   document.addEventListener('preferenceschange', () => {
-    switchChannel();
-    endSignal();
+    settleGlide();
     readyAt = 0;
     aim(destination, true);
   });
-  document.addEventListener('drawerchange', () => {
-    if (!$('#options').inert) endSignal();
-  });
-  site.addEventListener(
-    'click',
-    (event) => {
-      if (
-        (signal.classList.contains('tuning') || site.classList.contains('hoisting')) &&
-        event.target.closest('#home, .library')
-      ) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    },
-    true
-  );
-  window.addEventListener('pagehide', endSignal);
+  window.addEventListener('pagehide', settleGlide);
 
-  function changeChannel(index) {
-    return (current === 0 && index === 1) || (current === 1 && index === 0);
-  }
   function update({ direct = false } = {}) {
     const tops = sections.map((section) => section.getBoundingClientRect().top);
     const height = innerHeight;
@@ -162,11 +166,10 @@ function portfolioScroll() {
     const slideIn = clamp(1 - tops[1] / height);
     const slideOut = clamp(1 - tops[2] / height);
     landscape.style.setProperty('--enter', slideIn);
-    if (direct || index > 1) endSignal();
-    else if (changeChannel(index) && !signal.classList.contains('tuning')) tune();
     aim(slideOut, direct || current < 0);
     intro.style.setProperty('--leave', slideIn);
-    library.style.setProperty('--away', Math.max(1 - slideIn, slideOut));
+    library.style.setProperty('--approach', 1 - slideIn);
+    library.style.setProperty('--away', slideOut);
     if (index === current && !direct) return;
 
     if (sections[current]?.contains(document.activeElement)) {
@@ -193,10 +196,10 @@ function portfolioScroll() {
     }
   }
 
-  function jump(section, animate = true) {
+  function jump(section) {
     resetSwipe();
+    stopGlide();
     readyAt = 0;
-    const from = current;
     if (section.id === 'skills' || section.id === 'experience') {
       workshop.openPage(section.id);
       section = $('#experience');
@@ -204,9 +207,6 @@ function portfolioScroll() {
     section.scrollIntoView({ block: 'start', behavior: 'instant' });
     update({ direct: true });
     section.focus({ preventScroll: true });
-    if (animate && (section.id === 'projects' || (section.id === 'home' && from === 1))) {
-      tune(true);
-    }
   }
   document.addEventListener('click', (event) => {
     const link = event.target.closest('#options a, .brand, #home a[href^="#"]');
@@ -223,20 +223,19 @@ function portfolioScroll() {
     event.preventDefault();
     const section = link.hash.slice(1);
     if (activeSection() !== section) {
-      remember({ entered: true, section: activeSection() });
+      remember({ section: activeSection() });
       try {
-        history.pushState({ entered: true, section }, '', link.hash);
+        history.pushState({ section }, '', link.hash);
       } catch {}
     }
-    if (!quiet && changeChannel(sections.indexOf($(link.hash)))) {
-      tune(true, $(link.hash));
-      return;
-    }
-    jump($(link.hash), activeSection() !== section);
+    const target = $(link.hash);
+    const index = sections.indexOf(target);
+    if (!quiet && !glide && crossesLake(index)) glideTo(index);
+    else jump(target);
   });
   addEventListener('popstate', (event) => {
     const section = document.getElementById(event.state?.section);
-    if (section) jump(section, false);
+    if (section) jump(section);
   });
   addEventListener('hashchange', () => {
     if (history.state?.section) return;
@@ -245,8 +244,8 @@ function portfolioScroll() {
 
   function go(index) {
     if (!sections[index] || busy()) return;
-    if (!quiet && changeChannel(index)) {
-      tune(false, sections[index]);
+    if (!quiet && crossesLake(index)) {
+      glideTo(index);
       return;
     }
     coolDown(550);
@@ -264,14 +263,7 @@ function portfolioScroll() {
     return direction < 0 ? bounds.top < -1 : bounds.bottom > innerHeight + 1;
   }
   document.addEventListener('keydown', (event) => {
-    if (
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      $('dialog[open]') ||
-      !$('#options').inert
-    )
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !$('#options').inert)
       return;
     if (current === 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault();
@@ -295,6 +287,7 @@ function portfolioScroll() {
   const page = $('.portfolio');
   let touch;
   function resetSwipe() {
+    if (touch?.dragging && glide) glideTo(touch.index);
     touch = null;
   }
   page.addEventListener(
@@ -312,10 +305,20 @@ function portfolioScroll() {
       if (!touch || event.touches.length !== 1 || !event.cancelable) return resetSwipe();
       const point = event.touches[0];
       const dy = touch.y - point.clientY;
-      if (Math.abs(dy) > Math.abs(touch.x - point.clientX) && nativeScroll(event, dy)) {
-        return resetSwipe();
-      }
+      const vertical = Math.abs(dy) > Math.abs(touch.x - point.clientX);
+      if (!touch.dragging && vertical && nativeScroll(event, dy)) return resetSwipe();
       event.preventDefault();
+      if (touch.blocked || quiet) return;
+      if (
+        !touch.dragging &&
+        vertical &&
+        Math.abs(dy) > 6 &&
+        crossesLake(touch.index + Math.sign(dy))
+      ) {
+        startGlide(touch.index);
+        touch.dragging = true;
+      }
+      if (touch.dragging) moveGlide(glide.top + dy);
     },
     { passive: false }
   );
@@ -324,12 +327,17 @@ function portfolioScroll() {
     'touchend',
     (event) => {
       if (!touch) return;
-      const { x, y, blocked, index } = touch;
-      resetSwipe();
-      if (blocked || busy() || current !== index) return;
+      const { x, y, blocked, index, dragging } = touch;
+      touch = null;
       const point = event.changedTouches[0];
       const dx = x - point.clientX;
       const dy = y - point.clientY;
+      if (dragging) {
+        const next = index + Math.sign(dy);
+        glideTo(Math.abs(dy) > 45 && (next === 0 || next === 1) ? next : index);
+        return;
+      }
+      if (blocked || busy() || current !== index) return;
       if (Math.abs(dx) > Math.abs(dy)) {
         if (index === 1 && Math.abs(dx) > 45) carousel.step(Math.sign(dx));
       } else if (Math.abs(dy) > 45 && !nativeScroll(event, dy)) {
@@ -345,7 +353,7 @@ function portfolioScroll() {
   window.addEventListener(
     'wheel',
     (event) => {
-      if (event.ctrlKey || event.metaKey || $('dialog[open]') || !$('#options').inert) return;
+      if (event.ctrlKey || event.metaKey || !$('#options').inert) return;
       const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
       const amount = horizontal ? event.deltaX : event.deltaY;
       if (!amount || (horizontal && current !== 1) || nativeScroll(event, amount)) return;
@@ -365,16 +373,21 @@ function portfolioScroll() {
     { passive: false }
   );
 
-  addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', update);
+  addEventListener('scroll', () => {
+    if (!glide) update();
+  });
+  addEventListener('resize', () => {
+    settleGlide();
+    update();
+  });
   addEventListener('pageshow', update);
   const initial = document.getElementById(location.hash.slice(1));
   const restoring = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-  if (restoring && history.state?.project) jump($('#projects'), false);
+  if (restoring && history.state?.project) jump($('#projects'));
   else if (restoring && history.state?.section)
-    jump(document.getElementById(history.state.section), false);
+    jump(document.getElementById(history.state.section));
   else if (initial?.matches('.marker')) {
-    jump($('#projects'), false);
+    jump($('#projects'));
     library.classList.add('arriving');
   } else if (sections.includes(initial) || initial?.id === 'skills') jump(initial);
   else update();

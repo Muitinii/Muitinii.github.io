@@ -1,9 +1,4 @@
 @font-face {
-  font-family: 'Press Start 2P';
-  src: url(../assets/fonts/press-start-2p.woff2) format('woff2');
-  font-display: swap;
-}
-@font-face {
   font-family: 'VT323';
   src: url(../assets/fonts/vt323.woff2) format('woff2');
   font-display: swap;
@@ -32,14 +27,16 @@
 * {
   box-sizing: border-box;
 }
-html:has(.portfolio) {
+html:has(.portfolio):not(.gliding) {
   scroll-snap-type: y mandatory;
+}
+html:has(.portfolio) {
   scrollbar-width: none;
 }
 html:has(.portfolio)::-webkit-scrollbar {
   display: none;
 }
-html:has(dialog[open], .drawer-open) {
+html:has(.drawer-open) {
   overflow: hidden;
 }
 body {
@@ -122,7 +119,8 @@ img {
 }
 .horizon {
   background-image: url(../assets/scenes/sunset.png);
-  transform: scale(calc(1 + var(--enter) * 0.12));
+  transform-origin: 58% 70%;
+  transform: translateY(calc(12% * var(--enter, 0))) scale(calc(1 + var(--enter, 0) * 0.22));
 }
 .arcade {
   background-color: #15142e;
@@ -131,8 +129,9 @@ img {
   background-size:
     100% 100%,
     cover;
-  opacity: var(--enter);
-  transform: scale(calc(1.12 - var(--enter) * 0.12 + var(--exit) * 0.15));
+  opacity: clamp(0, calc((var(--enter, 0) - 0.2) / 0.52), 1);
+  transform-origin: 50% 60%;
+  transform: scale(calc(1.22 - var(--enter, 0) * 0.22 + var(--exit) * 0.15));
 }
 .stars {
   opacity: 0.6;
@@ -247,14 +246,6 @@ img {
 .avatar img {
   width: 100%;
 }
-.clock {
-  font:
-    400 1.45em/1 'VT323',
-    monospace;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.volume,
 .menu {
   width: 44px;
   height: 44px;
@@ -267,19 +258,6 @@ img {
   border-radius: 4px;
   transition: background 0.16s;
 }
-.volume .icon {
-  width: 26px;
-  height: 26px;
-  stroke-width: 2.2;
-}
-[data-sound][aria-pressed='false'] .audible,
-[data-sound][aria-pressed='true'] .muted {
-  display: none;
-}
-.volume[aria-pressed='true'] {
-  color: #ffb04b;
-}
-.volume:hover,
 .menu:hover,
 .menu[aria-expanded='true'] {
   background: #ffffff24;
@@ -456,7 +434,7 @@ img {
   }
 }
 
-#home,
+.intro,
 #contact,
 .library,
 #experience {
@@ -475,13 +453,15 @@ img {
 .portfolio > section:focus-visible {
   outline: none;
 }
-#home {
+.intro {
   isolation: isolate;
   overflow: clip;
   justify-items: start;
+  transform: translateY(min(calc(100% * var(--leave, 0)), calc(125% * (1 - var(--leave, 0)))));
+  opacity: clamp(0, calc((0.46 - var(--leave, 0)) / 0.38), 1);
   padding-inline: max(8.5vw, (100vw - 1460px) / 2);
 }
-#home::before {
+.intro::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -493,13 +473,14 @@ img {
   right: 0;
   bottom: -1px;
   width: min(49vw, 94dvh);
+  transform-origin: bottom right;
+  transform: translateY(calc(54% * var(--leave, 0))) scale(calc(1 + 0.34 * var(--leave, 0)));
   pointer-events: none;
   user-select: none;
 }
 .title-screen {
   position: relative;
-  transform: translateY(calc(32px * var(--leave)));
-  opacity: calc(1 - var(--leave));
+  transform: translateY(calc(-36dvh * var(--leave, 0)));
   color: var(--cream);
   text-shadow: 0 2px 1px #100a1e;
 }
@@ -583,6 +564,7 @@ img {
   box-shadow: none;
 }
 .scroll-cue {
+  opacity: calc(1 - 8 * var(--leave, 0));
   position: absolute;
   bottom: max(14px, 3.3dvh);
   left: calc(50% - 24px);
@@ -610,22 +592,13 @@ img {
     transform: translateY(4px);
   }
 }
-#site.starting .title-screen {
-  animation: start-title 0.48s 0.36s var(--ease) backwards;
-}
-@keyframes start-title {
-  from {
-    translate: 0 12px;
-    opacity: 0;
-  }
-}
 @media (max-aspect-ratio: 11/10) {
-  #home {
+  .intro {
     align-items: start;
     padding-top: max(calc(var(--bar) + 4dvh), 15dvh);
     padding-inline: 7vw;
   }
-  #home::before {
+  .intro::before {
     background: linear-gradient(
       165deg,
       #09091b4d 5%,
@@ -658,7 +631,7 @@ img {
   }
 }
 @media (max-height: 680px) and (max-aspect-ratio: 11/10) {
-  #home {
+  .intro {
     padding-top: calc(var(--bar) + 1.6dvh);
   }
   .lakeside {
@@ -669,11 +642,11 @@ img {
   }
 }
 @media (max-height: 550px) and (min-aspect-ratio: 11/10) {
-  #home,
+  .intro,
   #contact {
     padding-bottom: 15px;
   }
-  #home {
+  .intro {
     padding-inline: 6vw;
   }
   #greeting {
@@ -718,6 +691,9 @@ img {
   grid-template-columns: 100%;
   touch-action: pan-y pinch-zoom;
   overflow: clip;
+  transform: translateY(
+    max(calc(-62dvh * var(--approach, 0)), calc(-124dvh * (1 - var(--approach, 0))))
+  );
   --tile: min(26vw, 34vh, 390px);
   --stride: calc(var(--tile) + 10px);
 }
@@ -726,11 +702,13 @@ img {
   min-width: 0;
   text-align: center;
   color: var(--cream);
-  --fade: max(var(--away, 0), var(--hold, 0));
+  --fade: max(min(1, var(--approach, 0) / 0.54), var(--away, 0), var(--hold, 0));
   opacity: calc(1 - var(--fade));
-  transform: perspective(1300px) rotateX(calc(25deg * var(--exit)))
+  transform: perspective(1300px) rotateX(calc(25deg * var(--exit) + 14deg * var(--approach, 0)))
     scale(calc(1 - var(--fade) * 0.35));
 }
+.gliding .intro,
+.gliding .selection,
 .hoisting .selection {
   pointer-events: none;
 }
@@ -998,12 +976,6 @@ a.slot[aria-current='false'] .cover {
   .avatar {
     width: 60px;
   }
-  .clock {
-    font-size: 21px;
-  }
-  .volume .icon {
-    width: 22px;
-  }
   .menu i {
     width: 24px;
   }
@@ -1024,11 +996,6 @@ a.slot[aria-current='false'] .cover {
   }
   .description h3 {
     font-size: 28px;
-  }
-}
-@media (max-width: 375px) {
-  .clock {
-    display: none;
   }
 }
 @media (max-height: 730px) {
@@ -1137,15 +1104,14 @@ a.slot[aria-current='false'] .cover {
 .site-header:not([data-section='contact']) ~ .portfolio .invitation::before,
 .site-header:not([data-section='contact']) ~ .portfolio .invitation::after,
 .site-header:not([data-section='contact']) ~ .portfolio .invitation .letter > *,
-.site-header:not([data-section='experience']) ~ .portfolio .tv-bar h2::after,
-#startup[open]:not(.arriving) ~ #site :is(.stars, .scroll-cue svg) {
+.site-header:not([data-section='experience']) ~ .portfolio .tv-bar h2::after {
   animation-play-state: paused;
 }
 
-.quiet :is(.title-screen, .selection, .horizon, .arcade, .workshop) {
+.quiet :is(.intro, .title-screen, .lakeside, .library, .selection, .horizon, .arcade, .workshop) {
   transform: none;
 }
-.quiet :is(.title-screen, .selection) {
+.quiet :is(.intro, .scroll-cue, .selection) {
   opacity: 1;
 }
 @media (forced-colors: active) {

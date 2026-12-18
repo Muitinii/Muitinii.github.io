@@ -25,7 +25,6 @@ function enableGameGrid() {
     const current = tiles.indexOf(event.target.closest('a'));
     const next = (current + step + tiles.length) % tiles.length;
     tiles[next].focus();
-    effect('select', next);
   });
 }
 

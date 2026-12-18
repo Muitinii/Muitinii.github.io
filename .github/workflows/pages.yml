@@ -84,13 +84,24 @@ jobs:
           version = os.environ["VERSION"]
           with sync_playwright() as playwright:
               browser = playwright.chromium.launch(channel="chrome")
-              page = browser.new_page(reduced_motion="reduce")
+              page = browser.new_page(reduced_motion="no-preference")
               page.goto(site)
-              page.locator(".enter").click()
+              expect(page.locator("#startup, .signal, .volume, .clock")).to_have_count(0)
+              expect(page.locator("#greeting")).to_be_in_viewport()
               expect(page.locator(f'script[src="content.js?v={version}"]')).to_have_count(1)
               expect(page.locator("#bio")).to_have_text(page.evaluate("profile.intro"))
               expect(page.locator(".locked .tape")).to_have_text("In progress")
               expect(page.locator(".locked img, .locked .plank")).to_have_count(0)
+
+              page.mouse.wheel(0, 120)
+              expect(page.locator("#projects-heading")).to_be_in_viewport()
+              expect(page.locator("html.gliding")).to_have_count(0)
+              expect(page.locator("header")).to_have_attribute("data-section", "projects")
+              page.locator(".brand").click()
+              expect(page.locator("#greeting")).to_be_in_viewport()
+              expect(page.locator("html.gliding")).to_have_count(0)
+              page.emulate_media(reduced_motion="reduce")
+              expect(page.locator("html.quiet")).to_have_count(1)
 
               projects = page.evaluate("projects.map(project => project.title)")
               page.locator(".scroll-cue").click()
