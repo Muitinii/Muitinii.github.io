@@ -148,5 +148,25 @@ jobs:
                       expect(page.locator(".project-details .progress")).to_have_text("In progress")
                   page.locator(".back").click()
                   expect(page).to_have_url(site + "project.html?project=games&v=" + version)
+              for slug in ["chroma", "tlwlb"]:
+                  page.goto(site + f"project.html?project=games&game={slug}&v={version}")
+                  expect(page.locator(".player-links a").first).to_have_attribute(
+                      "href", page.evaluate("id => games.find(game => game.id === id).itch", slug)
+                  )
+                  launch = page.locator(".launch")
+                  if not launch.count():
+                      continue
+                  source = launch.get_attribute("data-player")
+                  try:
+                      with page.expect_response(lambda r: r.url == source, timeout=12000) as result:
+                          launch.click()
+                      expect(page.locator(".game-player iframe")).to_have_attribute("src", source)
+                      frame = page.locator(".game-player iframe").element_handle().content_frame()
+                      frame.wait_for_load_state("domcontentloaded", timeout=12000)
+                      print(f"::notice::{slug} player returned {result.value.status} with title {frame.title()[:80]}")
+                      if slug == "chroma":
+                          print(f"::notice::CHROMA embedded game frames {frame.locator('iframe').count()}, start controls {frame.locator('button').count()}")
+                  except Exception as error:
+                      print(f"::warning::Could not confirm the external player for {slug} ({type(error).__name__})")
               browser.close()
           PYTHON

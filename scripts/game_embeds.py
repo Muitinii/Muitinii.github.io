@@ -16,7 +16,7 @@ def embed_id(slug, pattern):
     source = html.unescape(html.unescape(page)).replace("\\/", "/")
     match = re.search(pattern, source, flags=re.IGNORECASE)
     if match:
-        print(f"{slug} embed ID {match[1]}")
+        print(f"::notice::{slug} embed ID {match[1]}")
         return match[1]
     print(f"::warning::No supported embed on the {slug} page. Keeping the existing link.")
     return None
