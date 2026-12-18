@@ -9,7 +9,7 @@
   margin: 0;
   border: 0;
   color: var(--cream);
-  background: radial-gradient(ellipse at 50% 46%, #30243a, #131121 49%, #080712 80%, #030307);
+  background: radial-gradient(ellipse at 50% 46%, #2c2137, #100e1f 49%, #080712 80%, #030307);
   overflow: hidden;
   isolation: isolate;
   user-select: none;
@@ -63,9 +63,7 @@
   font:
     400 clamp(23px, 3.8vmin, 44px)/1 'VT323',
     monospace;
-  text-shadow:
-    1px 2px #924538,
-    0 0 12px #ffca7b44;
+  text-shadow: 1px 2px #924538;
   letter-spacing: 0.055em;
 }
 .hud:first-child {

@@ -7,6 +7,15 @@ function television(canvas) {
   grain.width = 240;
   grain.height = 120;
   const texture = noise.createImageData(grain.width, grain.height);
+  for (let i = 0; i < texture.data.length; i += 4) {
+    const n = Math.random() * 255;
+    texture.data[i] = n;
+    texture.data[i + 1] = n * 0.91;
+    texture.data[i + 2] = n * 0.77;
+    texture.data[i + 3] = 14;
+  }
+  noise.putImageData(texture, 0, 0);
+  const pattern = ctx.createPattern(grain, 'repeat');
   let streaks,
     frame,
     last = 0;
@@ -32,16 +41,13 @@ function television(canvas) {
     const w = canvas.width,
       h = canvas.height;
     ctx.clearRect(0, 0, w, h);
-    for (let i = 0; i < texture.data.length; i += 4) {
-      const n = Math.random() * 255;
-      texture.data[i] = n;
-      texture.data[i + 1] = n * 0.91;
-      texture.data[i + 2] = n * 0.77;
-      texture.data[i + 3] = 14;
-    }
-    noise.putImageData(texture, 0, 0);
-    ctx.fillStyle = ctx.createPattern(grain, 'repeat');
-    ctx.fillRect(0, 0, w, h);
+    const xOffset = Math.floor(Math.random() * grain.width);
+    const yOffset = Math.floor(Math.random() * grain.height);
+    ctx.save();
+    ctx.translate(-xOffset, -yOffset);
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, w + xOffset, h + yOffset);
+    ctx.restore();
 
     for (const streak of streaks) {
       const phase = (streak.offset + t * 0.00035 * streak.speed) % 1;

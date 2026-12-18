@@ -43,6 +43,8 @@ function projectLibrary() {
     last;
   let playing = false,
     hovering = false;
+  let resumeTimer;
+
   function describe(index, manual) {
     if (current === index) return;
     current = index;
@@ -90,7 +92,7 @@ function projectLibrary() {
       !header.classList.contains('drawer-open') &&
       !signal.classList.contains('tuning') &&
       !site.classList.contains('hoisting');
-    playing = active && !hovering && !library.querySelector(':focus-visible');
+    playing = active && !hovering && !resumeTimer && !library.querySelector(':focus-visible');
     if (!active && motion) {
       position = current;
       motion = null;
@@ -105,7 +107,14 @@ function projectLibrary() {
     }
   }
   function select(index, manual = false) {
-    if (manual) effect('select', index);
+    if (manual) {
+      effect('select', index);
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        resumeTimer = null;
+        schedule();
+      }, 1600);
+    }
     describe(index, manual);
     if (manual && !quiet && Math.abs(wrap(index - position)) > 0.001) {
       motion = { from: position, delta: wrap(index - position), elapsed: 0 };
@@ -117,6 +126,16 @@ function projectLibrary() {
     schedule();
   }
 
+  function step(direction) {
+    const index = (current + count + direction) % count;
+    select(index, true);
+    const focus = document.activeElement;
+    if (dots.contains(focus) || strip.contains(focus)) {
+      const next = strip.contains(focus) && !projects[index].locked ? slots[index] : markers[index];
+      next.focus({ preventScroll: true });
+    }
+  }
+
   function restore(back = false) {
     const id = (back && history.state?.project) || location.hash.slice('#slot-'.length);
     select(
@@ -126,11 +145,13 @@ function projectLibrary() {
       )
     );
   }
+  $('.previous-slot').addEventListener('click', () => step(-1));
+  $('.next-slot').addEventListener('click', () => step(1));
   slots.forEach((slot, i) => {
     markers[i].addEventListener('click', () => select(i, true));
     if (projects[i].locked) return;
     slot.addEventListener('focus', () => {
-      if (slot.matches(':focus-visible')) select(i, true);
+      if (i !== current && slot.matches(':focus-visible')) select(i, true);
     });
   });
   library.addEventListener('click', (event) => {
@@ -141,7 +162,8 @@ function projectLibrary() {
   });
   library.addEventListener('pointermove', (event) => {
     const overCover =
-      event.pointerType === 'mouse' && !!event.target.closest('.slot, .dots, .description a');
+      event.pointerType === 'mouse' &&
+      !!event.target.closest('.slot, .project-controls, .description a');
     if (hovering === overCover) return;
     hovering = overCover;
     schedule();
@@ -168,7 +190,7 @@ function projectLibrary() {
     open: () => {
       if (!projects[current].locked) slots[current].click();
     },
-    swipe: (direction) => select((current + count + direction) % count, true),
+    step,
   };
 }
 
@@ -346,7 +368,7 @@ function portfolioScroll() {
     }
   }
   document.addEventListener('click', (event) => {
-    const link = event.target.closest('#options a, .brand, #home a[href="#contact"]');
+    const link = event.target.closest('#options a, .brand, #home a[href^="#"]');
     if (
       !link ||
       event.defaultPrevented ||
@@ -410,6 +432,11 @@ function portfolioScroll() {
       !$('#options').inert
     )
       return;
+    if (current === 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault();
+      if (!busy() && !event.repeat) carousel.step(event.key === 'ArrowLeft' ? -1 : 1);
+      return;
+    }
     const space = event.key === ' ' && !event.target.closest('a, button');
     const direction = space ? 1 : { ArrowUp: -1, PageUp: -1, ArrowDown: 1, PageDown: 1 }[event.key];
     if (direction && !nativeScroll(event, direction)) {
@@ -463,7 +490,7 @@ function portfolioScroll() {
       const dx = x - point.clientX;
       const dy = y - point.clientY;
       if (Math.abs(dx) > Math.abs(dy)) {
-        if (index === 1 && Math.abs(dx) > 45) carousel.swipe(Math.sign(dx));
+        if (index === 1 && Math.abs(dx) > 45) carousel.step(Math.sign(dx));
       } else if (Math.abs(dy) > 45 && !nativeScroll(event, dy)) {
         go(index + Math.sign(dy));
       }
@@ -491,7 +518,7 @@ function portfolioScroll() {
       if (Math.abs(delta) < 26) return;
       moved = now;
       delta = 0;
-      if (horizontal) carousel.swipe(Math.sign(amount));
+      if (horizontal) carousel.step(Math.sign(amount));
       else go(current + Math.sign(amount));
     },
     { passive: false }

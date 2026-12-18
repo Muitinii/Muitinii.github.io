@@ -1,20 +1,14 @@
 'use strict';
 
 const icons = {
-  tools:
-    '<path d="M21 4.5 17 8.5 14.5 6 18.5 2A6 6 0 0 0 11 9.5l-8 8a2.5 2.5 0 0 0 3.5 3.5l8-8A6 6 0 0 0 21 4.5Z"/>',
-  games:
-    '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-  tv: '<rect x="2" y="6" width="20" height="15" rx="3"/><path d="m8 2 4 4 4-4M17 11v1m0 3v1M5 10h8v7H5z"/>',
+  right:
+    '<path stroke="none" fill="currentColor" d="M12 3h3v2h2v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-2v2h-3v-3h2v-2h2v-2H1v-4h15V8h-2V6h-2z"/>',
   power: '<path d="M12 2v9M6.5 5.6a9 9 0 1 0 11 0" stroke-width="2.8"/>',
-  user: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-7 16-7 16 0v2"/>',
   sound:
-    '<path fill="currentColor" stroke="none" d="M1 9h4l6-5v16l-6-5H1z"/><path class="muted" d="m16 9 6 6m-6 0 6-6"/><path class="audible" d="M15 8q4 4 0 8M18 5q7 7 0 14"/>',
+    '<g fill="currentColor" stroke="none"><path d="M1 8h4V6h2V4h2V2h3v20H9v-2H7v-2H5v-2H1z"/><path class="audible" d="M14 8h2v2h2v4h-2v2h-2v-2h1v-4h-1zM17 4h2v2h2v2h2v8h-2v2h-2v2h-2v-2h2v-3h1V9h-1V6h-2z"/><path class="muted" d="M14 8h3v2h3V8h3v3h-2v2h2v3h-3v-2h-3v2h-3v-3h2v-2h-2z"/></g>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />',
-  left: '<path d="M21 12H3m7-7-7 7 7 7"/>',
-  right: '<path d="M3 12h18m-7-7 7 7-7 7"/>',
   file: '<path d="M14 2.5H6A1.5 1.5 0 0 0 4.5 4v16A1.5 1.5 0 0 0 6 21.5h12a1.5 1.5 0 0 0 1.5-1.5V8Z"/><path d="M14 2.5V8h5.5M8.5 12h7m-7 4h5"/>',
-  mail: '<rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>',
+  mail: '<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M1 4h22v16H1zM4 6v2h2v2h3v2h2v2h2v-2h2v-2h3V8h2V6zM3 10v8h18v-8h-2v2h-3v2h-2v2h-4v-2H8v-2H5v-2z"/>',
   github:
     '<path fill="currentColor" stroke="none" d="M12 .9a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.12c-3.2.7-3.86-1.35-3.86-1.35-.52-1.34-1.27-1.69-1.27-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.01 1.75 2.67 1.25 3.32.96.1-.74.4-1.25.73-1.54-2.55-.29-5.22-1.27-5.22-5.66 0-1.25.44-2.27 1.18-3.07-.12-.29-.51-1.45.11-3.03 0 0 .96-.31 3.15 1.17a11 11 0 0 1 5.74 0c2.19-1.48 3.15-1.17 3.15-1.17.62 1.58.23 2.74.11 3.03.74.8 1.18 1.82 1.18 3.07 0 4.4-2.68 5.36-5.23 5.65.41.36.78 1.06.78 2.14v3.13c0 .3.2.66.79.55A11.4 11.4 0 0 0 12 .9Z"/>',
   linkedin:
@@ -22,6 +16,8 @@ const icons = {
   close: '<path d="m5 5 14 14M5 19 19 5"/>',
   copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 4V3H3v12h1"/>',
 };
+
+icons.left = `<g transform="translate(24 0) scale(-1 1)">${icons.right}</g>`;
 
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => document.querySelectorAll(selector);
@@ -243,15 +239,13 @@ function options() {
 function navigation() {
   const base = $('#home') ? '' : homeUrl;
   const links = [
-    ['home', 'user', 'About Me'],
-    ['projects', 'games', 'Projects'],
-    ['experience', 'tv', 'Experience'],
-    ['skills', 'tools', 'Skills'],
-    ['contact', 'mail', 'Contact'],
+    ['home', 'About Me'],
+    ['projects', 'Projects'],
+    ['experience', 'Experience'],
+    ['skills', 'Skills'],
+    ['contact', 'Contact'],
   ];
-  const items = links
-    .map(([id, glyph, label]) => `<a href="${base}#${id}">${icon(glyph)}${label}</a>`)
-    .join('');
+  const items = links.map(([id, label]) => `<a href="${base}#${id}">${label}</a>`).join('');
   $('.site-header').innerHTML = `
     <a class="brand" href="${base}#home">
       <span class="avatar"><img src="assets/tam.svg" width="78" height="24" alt=""></span><span class="brand-name">${fullName}</span>
@@ -269,6 +263,7 @@ function navigation() {
       </nav>
     </div>`;
 
+  if ($('#project')) $('#options a[href$="#projects"]').setAttribute('aria-current', 'location');
   const clock = $('.clock');
   const formatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
   function tick() {
@@ -353,7 +348,7 @@ function cover(project, showAlt = false) {
     return '<span class="cover static-cover"><span class="tape">In progress</span></span>';
   }
   return `<span class="cover">
-    <img src="${project.cover}" alt="${showAlt ? project.alt : ''}" decoding="async" ${showAlt ? 'fetchpriority="high"' : 'fetchpriority="low"'}>
+    <img src="${project.cover}" alt="${showAlt ? project.alt : ''}" ${showAlt ? 'fetchpriority="high"' : ''}>
   </span>`;
 }
 
@@ -454,7 +449,6 @@ function renderProject(page) {
       ${item.games ? gameLibrary(item) : ''}
       ${details}
       <a href="${nextUrl}" class="next-project">
-        ${cover(next)}
         <span>Next ${game ? 'game' : 'project'}<strong>${next.title}</strong></span>
         ${icon('right')}
       </a>
@@ -482,6 +476,7 @@ function projectPage() {
       !link ||
       link.origin !== location.origin ||
       link.pathname !== location.pathname ||
+      !new URL(link.href).searchParams.has('project') ||
       event.defaultPrevented ||
       event.button !== 0 ||
       event.ctrlKey ||

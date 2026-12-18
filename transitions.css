@@ -1,5 +1,5 @@
 #site {
-  --switch: 1.16s;
+  --switch: 1.04s;
 }
 .signal {
   position: fixed;
@@ -22,7 +22,7 @@
   animation-delay: -0.13s;
 }
 .signal.preset .meter::before {
-  animation-delay: 0.1s;
+  animation-delay: 0.08s;
 }
 @keyframes shutters {
   0%,
@@ -100,7 +100,7 @@
   width: min(28vmin, 244px);
   margin: 0 auto;
   animation: insert-pack var(--switch) both;
-  filter: drop-shadow(0 0 24px #ea63514d);
+  filter: drop-shadow(0 5px #090714);
 }
 .game-pack svg {
   display: block;
@@ -128,73 +128,11 @@
     transform: translateY(1%);
   }
 }
-.game-pack i {
-  position: absolute;
-  width: 15%;
-  aspect-ratio: 1;
-  background: #ffdf74;
-  clip-path: polygon(
-    40% 0,
-    60% 0,
-    60% 30%,
-    70% 30%,
-    70% 40%,
-    100% 40%,
-    100% 60%,
-    70% 60%,
-    70% 70%,
-    60% 70%,
-    60% 100%,
-    40% 100%,
-    40% 70%,
-    30% 70%,
-    30% 60%,
-    0 60%,
-    0 40%,
-    30% 40%,
-    30% 30%,
-    40% 30%
-  );
-  animation: pop-star 0.41s steps(4) alternate infinite;
-}
-.game-pack i:nth-of-type(1) {
-  top: 24%;
-  left: -37%;
-}
-.game-pack i:nth-of-type(2) {
-  top: 62%;
-  right: -35%;
-  animation-delay: -0.25s;
-}
-.game-pack i:nth-of-type(3) {
-  top: 6%;
-  right: -24%;
-  background: #42c4d9;
-  width: 9%;
-}
-.game-pack i:nth-of-type(4) {
-  bottom: 10%;
-  left: -22%;
-  background: #42c4d9;
-  width: 9%;
-  animation-delay: -0.2s;
-}
-@keyframes pop-star {
-  from {
-    scale: 0.4;
-  }
-  to {
-    scale: 1.15;
-  }
-}
 .loading {
   margin: 3.2vmin 0 2.2vmin;
   color: white;
   font: 400 clamp(30px, 6vmin, 62px)/1 var(--pixel);
-  text-shadow:
-    -0.035em 0 #137e97,
-    0.035em 0 #e95142,
-    0 0.08em #7b4239;
+  text-shadow: 0 0.06em #aa6249;
 }
 .meter {
   height: clamp(15px, 2.5vmin, 25px);
@@ -209,7 +147,7 @@
   display: block;
   height: 100%;
   background: repeating-linear-gradient(90deg, #ff9922 0 5.25%, transparent 5.25% 6.25%);
-  animation: read-game 0.54s 0.23s steps(16) both;
+  animation: read-game 0.48s 0.21s steps(16) both;
 }
 @keyframes read-game {
   from {

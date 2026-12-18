@@ -17,7 +17,14 @@
     />
     <link rel="stylesheet" href="startup.css" />
     <link rel="icon" href="assets/tam.svg" />
-    <link rel="preload" href="assets/fonts/oxanium.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="assets/fonts/jersey-10.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="assets/fonts/vt323.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/sunset.webp" as="image" media="(min-aspect-ratio: 6/5)" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="workshop.css" />
@@ -137,10 +144,6 @@
               <path fill="#a57262" d="M16 98h6v6h-6zm106 0h6v6h-6z" />
             </svg>
             <img src="assets/tam.svg" width="212" height="66" alt="" />
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
           </div>
           <div class="loading">Loading...</div>
           <div class="meter"></div>
@@ -149,18 +152,19 @@
       <header class="site-header"></header>
       <main class="portfolio">
         <section id="home" tabindex="-1" aria-labelledby="greeting">
+          <img class="lakeside" src="assets/lakeside.svg" alt="" width="198" height="156" />
           <div class="title-screen">
-            <div class="mascot" aria-hidden="true">
-              <img src="assets/bot.webp" alt="" width="520" height="520" />
-              <i></i>
-              <i></i>
-              <i></i>
-            </div>
             <h1 id="greeting"></h1>
             <p id="role"></p>
             <p id="bio"></p>
             <div class="socials"></div>
           </div>
+          <a class="scroll-cue" href="#projects" aria-label="Scroll to projects">
+            <svg viewBox="0 0 18 14" fill="currentColor" aria-hidden="true">
+              <path d="M1 0h4v2h2v2h4V2h2V0h4v2h-2v2h-2v2h-2v2H7V6H5V4H3V2H1z" />
+              <path opacity=".55" d="M1 6h4v2h2v2h4V8h2V6h4v2h-2v2h-2v2h-2v2H7v-2H5v-2H3V8H1z" />
+            </svg>
+          </a>
         </section>
 
         <section id="projects" tabindex="-1" aria-labelledby="projects-heading">
@@ -173,7 +177,23 @@
             <div class="selection">
               <h2 id="projects-heading">Projects</h2>
               <div class="slots"></div>
-              <div class="dots" role="group" aria-label="Choose a project"></div>
+              <div class="project-controls" role="group" aria-label="Choose a project">
+                <button
+                  class="previous-slot"
+                  aria-label="Previous project"
+                  aria-keyshortcuts="ArrowLeft"
+                  title="Previous project (←)"
+                  data-icon="left"
+                ></button>
+                <div class="dots"></div>
+                <button
+                  class="next-slot"
+                  aria-label="Next project"
+                  aria-keyshortcuts="ArrowRight"
+                  title="Next project (→)"
+                  data-icon="right"
+                ></button>
+              </div>
               <div class="description" aria-live="off"></div>
             </div>
           </div>
@@ -326,25 +346,30 @@
             </div>
             <div class="welcome">
               <div class="mascot" aria-hidden="true">
-                <svg viewBox="0 0 48 42" shape-rendering="crispEdges">
-                  <path fill="#110c1b" d="M5 10h38v2h2v23h-2v2H5v-2H3V12h2z" />
-                  <path fill="#e6ae6a" d="M5 12h38v23H5z" />
-                  <path fill="#a45541" d="m5 13 19 12 19-12v4L24 29 5 17z" />
-                  <path fill="#f8d08a" d="m5 33 15-11h8l15 11v2H5z" />
-                  <path fill="#fff3d8" d="M5 12h38v2L24 27 5 14z" />
+                <svg viewBox="0 0 90 106" shape-rendering="crispEdges">
+                  <use href="assets/lakeside.svg#robot-head" x="-39" />
+                  <path fill="#140f23" d="M5 62h77v41H5z" />
+                  <path fill="#ffd78d" d="M8 65h71v35H8z" />
+                  <path fill="#b96545" d="m8 65 36 20 35-20v6L44 91 8 71z" />
+                  <path fill="#c28b69" d="m8 96 25-16 11 5 11-5 24 16v4H8z" />
+                  <path fill="#ffdda3" d="m8 99 26-16 10 5 10-5 25 16v1H8z" />
+                  <path fill="#fff1c5" d="M8 65h71L44 85z" />
                   <path
-                    fill="#331c2b"
-                    d="M14 15h3v-2h5v2h4v-2h5v2h3v8h-2v2h-2v2h-2v2h-2v2h-4v-2h-2v-2h-2v-2h-2v-2h-2z"
+                    fill="#732b39"
+                    d="M34 78h2v-2h6v2h4v-2h6v2h2v8h-2v2h-2v2h-2v2h-2v2h-4v-2h-2v-2h-2v-2h-2v-2h-2z"
                   />
                   <path
-                    fill="#ee5136"
-                    d="M16 17h3v-2h3v2h4v-2h3v2h3v5h-2v2h-2v2h-2v2h-4v-2h-2v-2h-2v-2h-2z"
+                    fill="#ec5136"
+                    d="M36 78h5v2h6v-2h5v7h-2v2h-2v2h-2v2h-4v-2h-2v-2h-2v-2h-2z"
                   />
-                  <path fill="#fff1cb" d="M18 17h3v3h-3z" />
+                  <path fill="#ffd190" d="M37 79h3v2h-3z" />
+                  <g id="clamp">
+                    <path fill="#110e22" d="M1 75h12v2h3v5h-2v2h2v6h-3v2H1z" />
+                    <path fill="#be7749" d="M3 77h9v2h2v3H3zM3 85h10v4H3z" />
+                    <path fill="#ffd984" d="M4 77h8v2H4zM5 85h7v1H5z" />
+                  </g>
+                  <use href="#clamp" transform="translate(87 0) scale(-1 1)" />
                 </svg>
-                <i></i>
-                <i></i>
-                <i></i>
               </div>
               <div>
                 <h2 id="contact-heading">

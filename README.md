@@ -13,7 +13,7 @@ Open [the portfolio](http://127.0.0.1:3000/) and press Enter.
 ## Navigation
 
 - **About Me** shows Justin’s introduction. The envelope opens the contact message directly. The LinkedIn icon opens his profile in a new tab.
-- **Projects** cycles through six covers. Hover or focus a cover to pause. Use the dots, a horizontal swipe or a horizontal trackpad gesture to choose one. Click a cover or the featured title, or press Enter to open the featured project page. Choose **All projects** or press Escape to return. The robotic arm stays on the shelf while it’s in progress.
+- **Projects** cycles through six covers. Use the arrows beside the dots or the left and right arrow keys to move one cover at a time. The dots, horizontal swipes and trackpad gestures also work. Hover over a cover or the controls, or focus them with the keyboard, to pause the automatic movement. Click a cover or the featured title, or press Enter to open the featured project page. Choose **All projects** or press Escape to return. The robotic arm stays on the shelf while it’s in progress.
 - **Games** opens six covers in three columns on desktop and two on phones in portrait mode. Click or tap a cover, or focus a tile and use the arrow keys and Enter. Each game has a page with a **Next game** link. Choose **All games** or press Escape to return to the grid.
 - **Experience** opens the TV. Choose an employer or press CH− or CH+ to read a role. Longer entries scroll inside the screen. **All roles** or Escape returns to the directory. **Skills** works from both the TV and the side menu. **Résumé** opens the original PDF in a new tab. The download arrow beside it saves a copy.
 - **Contact** displays the summer 2027 co-op message. Select the address to open a mail app or use the copy control. Close the message or scroll up to return to the TV.
@@ -63,6 +63,7 @@ Replace [Justin-Tam-Resume.pdf](assets/Justin-Tam-Resume.pdf) to update the rés
 
 ## Code
 
+- [assets/lakeside.svg](assets/lakeside.svg) draws the dock and the robot. The contact message uses the same robot head.
 - `startup.js` and `startup.css` draw the opening TV signal and animate the entrance.
 - `site.js` renders the shared navigation, contact controls and project pages. It also generates the sound effects with Web Audio.
 - `library.js` handles the carousel, screen changes and navigation history.

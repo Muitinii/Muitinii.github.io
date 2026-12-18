@@ -66,7 +66,7 @@ jobs:
           verify project.html "project.html?project=games&game=prairie-jumper&v=$VERSION"
           verify project.html "project.html?project=games&game=azile&v=$VERSION"
           for file in *.js *.css \
-            assets/Justin-Tam-Resume.pdf assets/snow.webp assets/games/*.webp; do
+            assets/Justin-Tam-Resume.pdf assets/lakeside.svg assets/snow.webp assets/games/*.webp; do
             verify "$file" "$file?v=$VERSION"
           done
       - name: Check the public homepage and game grid in Chrome
@@ -90,6 +90,12 @@ jobs:
               expect(page.locator("#bio")).to_have_text(page.evaluate("profile.intro"))
               expect(page.locator(".locked .tape")).to_have_text("In progress")
               expect(page.locator(".locked img, .locked .plank")).to_have_count(0)
+
+              page.locator(".scroll-cue").click()
+              page.locator(".next-slot").click()
+              expect(page.locator(".description h3")).to_have_text(page.evaluate("projects[1].title"))
+              page.keyboard.press("ArrowLeft")
+              expect(page.locator(".description h3")).to_have_text(page.evaluate("projects[0].title"))
 
               page.goto(site + "project.html?project=games")
               tiles = page.locator(".game-tile")
