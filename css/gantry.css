@@ -9,6 +9,7 @@
 .chess-demo p {
   margin: 6px 0 14px;
   font-size: clamp(19px, 1.85vw, 26px);
+  text-wrap: balance;
 }
 .machine {
   width: min(100%, max(378px, 57svh));
@@ -20,7 +21,6 @@
   container-type: inline-size;
 }
 .readout,
-.game-controls,
 .promotion:not([hidden]) {
   display: flex;
   align-items: center;
@@ -34,9 +34,19 @@
   background: #0d101f;
   line-height: 1.05;
 }
-.route {
+.move-input input {
+  width: 8ch;
+  border: 0;
+  border-bottom: 1px solid #81718a;
+  padding: 0 0 2px;
+  background: transparent;
+  color: var(--cream);
+  font: inherit;
+  text-align: center;
+}
+.move-input input::placeholder {
   color: #fbce79;
-  text-transform: uppercase;
+  opacity: 1;
 }
 .gantry {
   margin: 0 auto;
@@ -145,12 +155,14 @@
   stroke: #23172d;
   stroke-width: 1.5;
   stroke-linejoin: round;
-  fill: #ffc256;
+  fill: #fff5dc;
   pointer-events: none;
   filter: drop-shadow(0 0.45cqw #2111248c);
 }
 .piece.b {
-  fill: #c7e0ff;
+  fill: #191528;
+  stroke: #ced2e6;
+  stroke-width: 1.25;
 }
 .bridge {
   position: absolute;
@@ -200,7 +212,6 @@
   transform: translateY(-12%) scale(1.12);
   filter: drop-shadow(0 1.2cqw 1px #10091dbb);
 }
-.game-controls :is(button, input),
 .promotion button {
   background: #29253e;
   font: 400 clamp(16px, 4.9cqw, 22px)/1 var(--text);
@@ -211,39 +222,6 @@
   border-radius: 4px;
   cursor: pointer;
 }
-.move-input {
-  display: flex;
-  gap: 4px;
-  margin-right: auto;
-  min-width: 0;
-}
-.move-input input {
-  background: #0d101f;
-  color: var(--mint);
-  cursor: text;
-  min-width: 0;
-  width: 8ch;
-}
-.move-input input::placeholder {
-  color: #b9b6cc;
-}
-.game-controls button {
-  white-space: nowrap;
-}
-@container (width < 320px) {
-  .game-controls {
-    padding-inline: 5px;
-    gap: 4px;
-  }
-  .game-controls :is(input, button) {
-    padding-inline: 5px;
-  }
-}
-.game-controls button:disabled {
-  opacity: 0.58;
-  cursor: default;
-}
-.game-controls button:enabled:hover,
 .promotion button:hover {
   color: #161226;
   background: #ffbf65;
@@ -274,4 +252,25 @@
   .cartridge:has(.chess-demo) {
     grid-template-columns: 40% 1fr;
   }
+}
+
+.chess-demo + .project-section figure {
+  margin-block: clamp(22px, 3.8vh, 38px);
+}
+.chess-demo + .project-section h3 {
+  color: var(--mint);
+  font-size: clamp(27px, 2.6vw, 38px);
+  margin-bottom: 0.35em;
+}
+.chess-demo + .project-section figcaption {
+  color: var(--cream);
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.18;
+  margin-top: 0.4em;
+}
+.chess-demo + .project-section img {
+  width: auto;
+  max-width: 100%;
+  max-height: 72svh;
+  margin-inline: auto;
 }

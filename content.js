@@ -120,8 +120,38 @@ const projects = [
     sections: [
       {
         title: 'Mechanical assembly',
-        paragraphs: ['Add description'],
-        media: [],
+        media: [
+          {
+            title: 'Printing the frame connectors',
+            alt: 'Slicer preview of corner connectors and mounting blocks on a single build plate',
+            caption:
+              'I modelled the corner connectors and mounting blocks in SolidWorks to fit the aluminum rails, then arranged them on one build plate.',
+          },
+          {
+            title: 'Building the frame',
+            alt: 'Aluminum rails and short uprights joined by black 3D-printed corners',
+            caption:
+              'I used the printed corners to join the aluminum rails. Short uprights hold the top frame high enough for the gripper to clear the chess pieces.',
+          },
+          {
+            title: 'Assembling the gripper',
+            alt: 'Handheld gripper with two tapered jaws, white contact pads and a vertical toothed rack',
+            caption:
+              'The jaws need to fit between neighbouring pieces. I added a pad to each jaw to keep the piece from slipping as the gripper lifts it.',
+          },
+          {
+            title: 'Mounting the carriage',
+            alt: 'Gripper and motor assembly suspended from two perpendicular guide rods above a red and cream chessboard',
+            caption:
+              'I mounted the gripper where the two guide rods cross. One axis lines it up with a file on the board and the other sets the rank.',
+          },
+          {
+            title: 'Fitting the chessboard',
+            alt: 'Overhead view of a chessboard with gold and silver pieces inside the gantry frame',
+            caption:
+              'I centred the board inside the frame so the gantry could reach all 64 squares and still have room at the edges to set down captured pieces.',
+          },
+        ],
       },
       {
         title: 'Software implementation',

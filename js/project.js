@@ -42,11 +42,13 @@ function enableGameGrid() {
   });
 }
 
-function projectMedia({ image, video, alt, caption }) {
-  const preview = video
-    ? `<video controls playsinline preload="metadata" src="${video}" aria-label="${alt}"></video>`
-    : `<img loading="lazy" src="${image}" alt="${alt}">`;
+function projectMedia({ title, image, video, alt, caption }) {
+  let preview = '';
+  if (image) preview = `<img loading="lazy" decoding="async" src="${image}" alt="${alt}">`;
+  if (video)
+    preview = `<video controls playsinline preload="metadata" src="${video}" aria-label="${alt}"></video>`;
   return `<figure>
+    ${title ? `<h3>${title}</h3>` : ''}
     ${preview}
     ${caption ? `<figcaption>${caption}</figcaption>` : ''}
   </figure>`;

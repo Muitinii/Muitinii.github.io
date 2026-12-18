@@ -1,7 +1,7 @@
 import { Chess, SQUARES } from '../assets/vendor/chess.js';
 
 const names = { p: 'pawn', r: 'rook', n: 'knight', b: 'bishop', q: 'queen', k: 'king' };
-const sides = { w: 'Gold', b: 'Silver' };
+const sides = { w: 'White', b: 'Black' };
 const shapes = {
   p: 'M9 5h6v2h2v5h-2v2h-1v2h3v3H7v-3h3v-2H9v-2H7V7h2Z',
   r: 'M5 3h3v3h3V3h2v3h3V3h3v7h-2v2h-1v5h2v2H6v-2h2v-5H7v-2H5Z M8 10h8',
@@ -28,9 +28,15 @@ export function playChess(panel) {
   const game = new Chess();
   panel.innerHTML = `
     <h2>Gantry simulator</h2>
-    <p>Move Gold by hand. Enter Silver’s move for the gantry.</p>
+    <p>White player moves by hand, black player is moved by the gantry.</p>
     <div class="machine">
-      <div class="readout"><span role="status"></span><span class="route"></span></div>
+      <div class="readout">
+        <span role="status"></span>
+        <form class="move-input">
+          <input aria-label="Move coordinates, for example e2 e4. Press Enter to play." enterkeyhint="go"
+            maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        </form>
+      </div>
       <div class="gantry">
         <div class="bed">
           <div class="board" role="group" aria-label="Chessboard"></div>
@@ -38,14 +44,6 @@ export function playChess(panel) {
         </div>
       </div>
       <div class="promotion" hidden></div>
-      <div class="game-controls">
-        <form class="move-input">
-          <input aria-label="Move coordinates, for example e2 e4" placeholder="e2 e4" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-          <button type="submit">Move</button>
-        </form>
-        <button type="button" class="undo">Undo</button>
-        <button type="button" class="restart">New game</button>
-      </div>
     </div>`;
   const board = panel.querySelector('.board');
   const bridge = panel.querySelector('.bridge');
@@ -53,17 +51,14 @@ export function playChess(panel) {
   const form = panel.querySelector('.move-input');
   const input = form.querySelector('input');
   const message = panel.querySelector('[role=status]');
-  const route = panel.querySelector('.route');
   const promotion = panel.querySelector('.promotion');
-  const undo = panel.querySelector('.undo');
   const squares = new Map();
   let selected;
   let options = [];
   let busy = false;
-  let serial = 0;
+  let previous;
   const home = [0, -0.92];
   let location = home;
-  const history = [];
 
   for (const square of SQUARES) {
     const [x, y] = position(square);
@@ -85,15 +80,12 @@ export function playChess(panel) {
 
   function paint() {
     const side = sides[game.turn()];
-    const previous = history.at(-1);
-    input.placeholder = game.turn() === 'w' ? 'e2 e4' : 'e7 e5';
-    form.querySelector('button').disabled = game.isGameOver();
-    undo.disabled = !previous;
+    input.readOnly = game.isGameOver();
     const check = game.inCheck();
     if (game.isCheckmate()) message.textContent = `${sides[previous.color]} wins!`;
     else if (game.isDraw()) message.textContent = game.isStalemate() ? 'Stalemate' : 'Draw';
     else message.textContent = check ? `${side} in check` : `${side} to move`;
-    route.textContent = selected || (previous ? previous.from + ' → ' + previous.to : '');
+    input.placeholder = selected || (previous ? previous.from + ' → ' + previous.to : 'e2 e4');
     for (const [square, cell] of squares) {
       const piece = game.get(square);
       const valid = options.some((move) => move.to === square);
@@ -115,6 +107,7 @@ export function playChess(panel) {
 
   function select(square) {
     if (busy || game.isGameOver()) return;
+    input.value = '';
     promotion.hidden = true;
     const choices = options.filter((move) => move.to === square);
     if (choices.length > 1) {
@@ -163,84 +156,50 @@ export function playChess(panel) {
     await Promise.all(motions);
   }
 
-  async function transfer(from, target, run) {
+  async function transfer(from, target) {
     await travel(position(from));
-    if (run !== serial) return;
     head.replaceChildren(...squares.get(from).children);
     await travel(target);
-    if (run !== serial) return;
     const cell = squares.get(SQUARES[target[1] * 8 + target[0]]);
     if (target[0] >= 0 && target[0] < 8 && cell) cell.replaceChildren(...head.children);
     else head.replaceChildren();
   }
 
-  async function moveSilver(action, run) {
+  async function moveBlack(action) {
     const [x, y] = position(action.to);
     if (action.captured) {
       message.textContent = 'Clearing capture';
       const captured = action.isEnPassant() ? action.to[0] + action.from[1] : action.to;
-      await transfer(captured, [x < 4 ? -0.93 : 7.93, position(captured)[1]], run);
-      if (run !== serial) return;
+      await transfer(captured, [x < 4 ? -0.93 : 7.93, position(captured)[1]]);
     }
     message.textContent = 'Gantry moving';
-    await transfer(action.from, [x, y], run);
-    if (run !== serial) return;
+    await transfer(action.from, [x, y]);
     if (action.isKingsideCastle() || action.isQueensideCastle()) {
       const short = action.isKingsideCastle();
-      await transfer((short ? 'h' : 'a') + action.from[1], [short ? 5 : 3, y], run);
-      if (run !== serial) return;
+      await transfer((short ? 'h' : 'a') + action.from[1], [short ? 5 : 3, y]);
     }
     await travel(home);
   }
 
   async function play(move) {
     const action = game.move(move);
-    const run = ++serial;
-    history.push(action);
+    previous = action;
     selected = null;
     options = [];
     input.value = '';
     promotion.hidden = true;
     if (action.color === 'b' && !quiet) {
       busy = true;
-      undo.disabled = false;
       input.readOnly = true;
-      form.querySelector('button').disabled = true;
       board.setAttribute('aria-busy', 'true');
       for (const cell of squares.values())
         cell.classList.remove('selected', 'target', 'last', 'check');
-      route.textContent = action.from + ' → ' + action.to;
-      await moveSilver(action, run);
-      if (run !== serial) return;
-      input.readOnly = false;
+      input.placeholder = action.from + ' → ' + action.to;
+      await moveBlack(action);
     }
     paint();
     busy = false;
     board.removeAttribute('aria-busy');
-  }
-
-  function reset(takeBack = false) {
-    serial++;
-    busy = false;
-    for (const part of [bridge, head])
-      for (const animation of part.getAnimations()) animation.cancel();
-    if (takeBack) {
-      game.undo();
-      history.pop();
-    } else {
-      game.reset();
-      history.length = 0;
-    }
-    options = [];
-    selected = null;
-    input.readOnly = false;
-    input.value = '';
-    head.replaceChildren();
-    location = home;
-    [head.style.transform, bridge.style.transform] = axes(home);
-    board.removeAttribute('aria-busy');
-    promotion.hidden = true;
-    paint();
   }
 
   panel.addEventListener('keydown', (event) => {
@@ -279,7 +238,7 @@ export function playChess(panel) {
     options = legal;
     select(to);
   });
-  undo.addEventListener('click', () => reset(true));
-  panel.querySelector('.restart').addEventListener('click', () => reset());
-  reset();
+
+  [head.style.transform, bridge.style.transform] = axes(home);
+  paint();
 }
