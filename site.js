@@ -302,6 +302,7 @@ function navigation() {
   document.addEventListener('click', closeOutside);
   document.addEventListener('focusin', closeOutside);
   window.addEventListener('pagehide', () => toggle(false));
+  window.addEventListener('popstate', () => toggle(false));
   document.addEventListener('keydown', (event) => {
     if (panel.inert) return;
     if (event.key === 'Escape') {
@@ -348,8 +349,8 @@ function projectUrl(project, game) {
 }
 
 function cover(project, showAlt = false) {
-  if (project.locked) {
-    return '<span class="cover"><span class="tape">In progress</span></span>';
+  if (project.locked || project.inProgress) {
+    return '<span class="cover static-cover"><span class="tape">In progress</span></span>';
   }
   return `<span class="cover">
     <img src="${project.cover}" alt="${showAlt ? project.alt : ''}" decoding="async" ${showAlt ? 'fetchpriority="high"' : 'fetchpriority="low"'}>
@@ -371,9 +372,9 @@ function gameLibrary(project) {
   return `<nav class="game-grid" aria-label="Choose a game">
     ${project.games
       .map(
-        (game, index) => `
-      <a class="game-tile" href="${projectUrl(project, game)}" style="--order:${index}">
-        <span class="game-art" style="view-transition-name: cartridge-${game.id}">${cover(game)}</span>
+        (game) => `
+      <a class="game-tile" data-game="${game.id}" href="${projectUrl(project, game)}">
+        ${cover(game)}
         <span class="game-caption">${game.title}${icon('right')}</span>
       </a>`
       )
@@ -382,11 +383,12 @@ function gameLibrary(project) {
 }
 
 function enableGameGrid() {
-  const tiles = [...all('.game-tile')];
-  const movement = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 };
-  $('.game-grid').addEventListener('keydown', (event) => {
-    const step = movement[event.key];
-    if (!step || event.metaKey || event.ctrlKey || event.altKey) return;
+  const grid = $('.game-grid');
+  const tiles = [...grid.children];
+  grid.addEventListener('keydown', (event) => {
+    if (!event.key.startsWith('Arrow') || event.metaKey || event.ctrlKey || event.altKey) return;
+    const columns = Number(getComputedStyle(grid).getPropertyValue('--columns'));
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
     event.preventDefault();
     const current = tiles.indexOf(event.target.closest('a'));
     const next = (current + step + tiles.length) % tiles.length;
@@ -413,7 +415,7 @@ function projectSection({ title, paragraphs = [], media = [] }) {
   </section>`;
 }
 
-function projectPage() {
+function renderProject(page) {
   const params = new URLSearchParams(location.search);
   const project = projects.find((item) => item.id === params.get('project'));
   if (project?.locked) {
@@ -426,11 +428,7 @@ function projectPage() {
     ? projectUrl(project)
     : `${homeUrl}#${project ? 'slot-' + project.id : 'projects'}`;
   const back = `<a class="back" href="${parentUrl}">${icon('left')} ${insideGames ? 'All games' : 'All projects'}</a>`;
-  const page = $('#project');
   const item = insideGames ? game : project;
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && $('#options').inert) $('.back').click();
-  });
   if (!item) {
     page.innerHTML = `<div>${back}<h1>${insideGames ? 'Game' : 'Project'} not found</h1></div>`;
     return;
@@ -443,21 +441,17 @@ function projectPage() {
   const details = item.sections?.length
     ? `<div class="detail-sections">${item.sections.map(projectSection).join('')}</div>`
     : '';
-  const summary = item.summary || (game && !details ? 'Game details coming soon.' : '');
   document.title = `${item.title} — ${fullName}`;
   page.innerHTML = `
     <article class="cartridge${item.games ? ' game-library' : ''}">
       ${back}
-      ${
-        item.games
-          ? gameLibrary(item)
-          : `<div class="art" style="view-transition-name: cartridge-${item.id}">${cover(item, true)}</div>`
-      }
+      ${item.games ? '' : `<div class="art">${cover(item, true)}</div>`}
       <div class="project-copy">
         <div class="number">${game ? 'Game' : 'Project'} ${number(index + 1)} / ${number(collection.length)}</div>
-        <h1>${item.title}</h1>
-        ${summary ? `<p>${summary}</p>` : ''}
+        <h1 tabindex="-1">${item.title}</h1>
+        ${item.summary ? `<p>${item.summary}</p>` : ''}
       </div>
+      ${item.games ? gameLibrary(item) : ''}
       ${details}
       <a href="${nextUrl}" class="next-project">
         ${cover(next)}
@@ -466,6 +460,45 @@ function projectPage() {
       </a>
     </article>`;
   if (item.games) enableGameGrid();
+}
+
+function projectPage() {
+  const page = $('#project');
+  let previousGame;
+  function show(restore = false) {
+    renderProject(page);
+    const tile = [...all('.game-tile')].find((link) => link.dataset.game === previousGame);
+    previousGame = new URLSearchParams(location.search).get('game');
+    if (!restore) return;
+    const target = tile || page.querySelector('h1');
+    target?.focus({ preventScroll: true });
+    if (tile) tile.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    else scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  page.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (
+      !link ||
+      link.origin !== location.origin ||
+      link.pathname !== location.pathname ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    history.pushState(null, '', link.href);
+    show(true);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !event.repeat && $('#options').inert) $('.back').click();
+  });
+  window.addEventListener('popstate', () => show(true));
+  show();
 }
 
 function highlights(job) {
@@ -477,8 +510,3 @@ else projectPage();
 navigation();
 
 for (const item of all('[data-icon]')) item.innerHTML = icon(item.dataset.icon);
-for (const event of ['pageswap', 'pagereveal']) {
-  window.addEventListener(event, (e) => {
-    e.viewTransition?.ready.catch(() => {});
-  });
-}

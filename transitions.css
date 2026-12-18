@@ -18,8 +18,7 @@
 }
 
 .signal.preset,
-.signal.preset :is(.signal-beam, .loader, .game-pack),
-.signal.preset ~ .portfolio .slot {
+.signal.preset :is(.signal-beam, .loader, .game-pack) {
   animation-delay: -0.13s;
 }
 .signal.preset .meter::before {
@@ -218,23 +217,5 @@
   }
   to {
     clip-path: inset(0);
-  }
-}
-
-.signal.tuning ~ .portfolio .slot {
-  animation: unpack var(--switch) both;
-}
-@keyframes unpack {
-  0%,
-  12%,
-  100% {
-    translate: 0;
-    scale: 1;
-  }
-  22%,
-  80% {
-    translate: calc(-1 * var(--offset) * var(--stride)) 0;
-    scale: 0.66;
-    animation-timing-function: cubic-bezier(0.22, 0.85, 0.35, 1.12);
   }
 }

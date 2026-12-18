@@ -3,6 +3,9 @@
 function projectLibrary() {
   const library = $('.library');
   const strip = $('.slots');
+  const header = $('.site-header');
+  const signal = $('.signal');
+  const site = $('#site');
   const description = $('.description');
   const count = projects.length;
   const dots = $('.dots');
@@ -40,8 +43,6 @@ function projectLibrary() {
     last;
   let playing = false,
     hovering = false;
-  const weights = Array(count);
-
   function describe(index, manual) {
     if (current === index) return;
     current = index;
@@ -59,12 +60,8 @@ function projectLibrary() {
   function render() {
     slots.forEach((slot, i) => {
       const offset = wrap(i - position);
-      slot.style.transform = `translateX(calc(var(--stride) * ${offset}))`;
-      const weight = Math.max(0, 1 - Math.abs(offset));
-      if (weights[i] !== weight) {
-        slot.style.setProperty('--weight', weight);
-        weights[i] = weight;
-      }
+      const scale = 1 - 0.165 * Math.min(1, Math.abs(offset));
+      slot.style.transform = `translateX(calc(var(--stride) * ${offset})) scale(${scale})`;
     });
     if (!motion) describe((Math.round(position) + count) % count, false);
   }
@@ -73,7 +70,7 @@ function projectLibrary() {
     last = now;
     if (motion) {
       motion.elapsed += dt;
-      const t = Math.min(1, motion.elapsed / 410);
+      const t = Math.min(1, motion.elapsed / 320);
       position = motion.from + motion.delta * (1 - (1 - t) ** 3);
       if (t === 1) {
         position = current;
@@ -86,20 +83,23 @@ function projectLibrary() {
     frame = playing || motion ? requestAnimationFrame(tick) : null;
   }
   function schedule() {
-    playing =
+    const active =
       !quiet &&
       !document.hidden &&
-      !hovering &&
-      !library.querySelector(':focus-visible') &&
-      !document.querySelector('dialog[open]') &&
-      $('#options').inert &&
-      $('.site-header').dataset.section === 'projects';
-    if (quiet && motion) {
+      header.dataset.section === 'projects' &&
+      !header.classList.contains('drawer-open') &&
+      !signal.classList.contains('tuning') &&
+      !site.classList.contains('hoisting');
+    playing = active && !hovering && !library.querySelector(':focus-visible');
+    if (!active && motion) {
       position = current;
       motion = null;
       render();
     }
-    if (!frame && (motion || playing)) {
+    if (!playing && !motion) {
+      cancelAnimationFrame(frame);
+      frame = null;
+    } else if (!frame) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     }
@@ -107,7 +107,7 @@ function projectLibrary() {
   function select(index, manual = false) {
     if (manual) effect('select', index);
     describe(index, manual);
-    if (manual && !quiet) {
+    if (manual && !quiet && Math.abs(wrap(index - position)) > 0.001) {
       motion = { from: position, delta: wrap(index - position), elapsed: 0 };
     } else {
       motion = null;
@@ -129,7 +129,6 @@ function projectLibrary() {
   slots.forEach((slot, i) => {
     markers[i].addEventListener('click', () => select(i, true));
     if (projects[i].locked) return;
-    slot.style.viewTransitionName = 'cartridge-' + projects[i].id;
     slot.addEventListener('focus', () => {
       if (slot.matches(':focus-visible')) select(i, true);
     });
@@ -161,6 +160,7 @@ function projectLibrary() {
   });
   addEventListener('pageshow', (event) => {
     if (event.persisted && history.state?.project) restore(true);
+    schedule();
   });
   restore(performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
   return {
@@ -175,7 +175,10 @@ function projectLibrary() {
 function portfolioScroll() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   const carousel = projectLibrary();
-  const workshop = createWorkshop(() => coolDown(130), highlightSection);
+  const workshop = createWorkshop(() => {
+    coolDown(130);
+    carousel.schedule();
+  }, highlightSection);
   const sections = [...all('.portfolio > section')];
   const header = $('.site-header');
   const site = $('#site');
@@ -231,13 +234,16 @@ function portfolioScroll() {
   }
   function endSignal() {
     pendingSection = null;
+    if (!signal.classList.contains('tuning')) return;
     signal.classList.remove('tuning', 'preset');
+    carousel.schedule();
   }
   function tune(preset = false, destination = null) {
     if (quiet || $('dialog[open]') || signal.classList.contains('tuning')) return;
     pendingSection = destination;
     signal.classList.toggle('preset', preset);
     signal.classList.add('tuning');
+    carousel.schedule();
     effect('cartridge');
   }
   function switchChannel() {
@@ -307,8 +313,8 @@ function portfolioScroll() {
     const section = sections[index].id;
     header.dataset.section = section;
     highlightSection();
-    carousel.schedule();
     workshop.show(section, direct);
+    carousel.schedule();
   }
 
   function activeSection() {
@@ -359,7 +365,11 @@ function portfolioScroll() {
         history.pushState({ entered: true, section }, '', link.hash);
       } catch {}
     }
-    jump($(link.hash));
+    if (!quiet && changeChannel(sections.indexOf($(link.hash)))) {
+      tune(true, $(link.hash));
+      return;
+    }
+    jump($(link.hash), activeSection() !== section);
   });
   addEventListener('popstate', (event) => {
     const section = document.getElementById(event.state?.section);
@@ -495,8 +505,10 @@ function portfolioScroll() {
   if (restoring && history.state?.project) jump($('#projects'), false);
   else if (restoring && history.state?.section)
     jump(document.getElementById(history.state.section), false);
-  else if (initial?.matches('.marker')) jump($('#projects'), false);
-  else if (sections.includes(initial) || initial?.id === 'skills') jump(initial);
+  else if (initial?.matches('.marker')) {
+    jump($('#projects'), false);
+    library.classList.add('arriving');
+  } else if (sections.includes(initial) || initial?.id === 'skills') jump(initial);
   else update();
 }
 

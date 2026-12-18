@@ -63,7 +63,8 @@ jobs:
           verify index.html "?v=$VERSION"
           verify project.html "project.html?project=games"
           verify project.html "project.html?project=games&v=$VERSION"
-          verify project.html "project.html?project=games&game=the-time-drifter&v=$VERSION"
+          verify project.html "project.html?project=games&game=prairie-jumper&v=$VERSION"
+          verify project.html "project.html?project=games&game=azile&v=$VERSION"
           for file in *.js *.css \
             assets/Justin-Tam-Resume.pdf assets/snow.webp assets/games/*.webp; do
             verify "$file" "$file?v=$VERSION"
@@ -92,12 +93,17 @@ jobs:
 
               page.goto(site + "project.html?project=games")
               tiles = page.locator(".game-tile")
-              expect(tiles).to_have_count(4)
-              expect(tiles).to_have_text(page.evaluate("games.map(game => game.title)"))
+              titles = page.evaluate("games.map(game => game.title)")
+              expect(tiles).to_have_count(len(titles))
+              expect(tiles.locator(".game-caption")).to_have_text(titles)
+              expect(tiles.locator("img")).to_have_count(page.evaluate("games.filter(g => g.cover).length"))
               assert tiles.locator("img").evaluate_all("imgs => imgs.every(img => img.naturalWidth > 0)")
-              tiles.first.click()
-              expect(page.locator("h1")).to_have_text(page.evaluate("games[0].title"))
-              page.locator(".back").click()
-              expect(page).to_have_url(site + "project.html?project=games&v=" + version)
+              for index, title in enumerate(titles):
+                  tiles.nth(index).click()
+                  expect(page.locator("h1")).to_have_text(title)
+                  if page.evaluate("i => games[i].inProgress", index):
+                      expect(page.locator(".art .tape")).to_have_text("In progress")
+                  page.locator(".back").click()
+                  expect(page).to_have_url(site + "project.html?project=games&v=" + version)
               browser.close()
           PYTHON

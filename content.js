@@ -63,7 +63,7 @@ const games = [
     title: 'CHROMA*',
     cover: 'assets/games/chroma.webp',
     alt: 'Rainbow pixel lettering on a black background',
-    summary: '',
+    summary: 'Add description',
     sections: [],
   },
   {
@@ -71,7 +71,7 @@ const games = [
     title: 'TLWLB',
     cover: 'assets/games/tlwlb.webp',
     alt: 'A red tree emerging from TV static',
-    summary: '',
+    summary: 'Add description',
     sections: [],
   },
   {
@@ -79,7 +79,7 @@ const games = [
     title: 'The Time Drifter',
     cover: 'assets/games/the-time-drifter.webp',
     alt: 'A pixel art runner with a purple scarf',
-    summary: '',
+    summary: 'Add description',
     sections: [],
   },
   {
@@ -87,7 +87,22 @@ const games = [
     title: 'Biome Run',
     cover: 'assets/games/biome-run.webp',
     alt: 'Biome Run lettering over a pink and gray course',
-    summary: '',
+    summary: 'Add description',
+    sections: [],
+  },
+  {
+    id: 'prairie-jumper',
+    title: 'Prairie Jumper',
+    cover: 'assets/games/prairie-jumper.webp',
+    alt: 'An orange pixel fox on a grassy platform',
+    summary: 'Add description',
+    sections: [],
+  },
+  {
+    id: 'azile',
+    title: 'Azile',
+    inProgress: true,
+    summary: 'Add description',
     sections: [],
   },
 ];
@@ -101,21 +116,16 @@ const projects = [
     sections: [
       {
         title: 'Mechanical assembly',
-        paragraphs: [
-          'I designed rack-and-pinion parts in SolidWorks and machined the aluminum frame. I worked on reducing backlash and keeping the gantry from binding.',
-        ],
+        paragraphs: ['Add description'],
         media: [],
       },
       {
         title: 'Software implementation',
-        paragraphs: [
-          'I wrote C++ for the VEX IQ controller to read player input, calibrate sensors, validate moves and track each player’s time.',
-        ],
+        paragraphs: ['Add description'],
         media: [],
       },
     ],
-    summary:
-      'I helped build a gantry that moves chess pieces and wrote the C++ code to check each move.',
+    summary: 'Add description',
   },
   {
     id: 'games',
@@ -123,8 +133,7 @@ const projects = [
     games,
     cover: 'assets/projects/games.webp',
     alt: 'A red tree against a dark field of static',
-    summary:
-      'I make games in Godot and Unreal Engine. One took first place at the University of Toronto game jam.',
+    summary: 'Add description',
   },
   {
     id: 'warg-designs',
@@ -132,8 +141,7 @@ const projects = [
     sections: [],
     cover: 'assets/projects/warg.webp',
     alt: 'CAD model of a quadcopter with landing skids',
-    summary:
-      'I designed landing gear parts and a speed controller enclosure for Waterloo Aerial Robotics Group.',
+    summary: 'Add description',
   },
   {
     id: 'speaker-challenge',
@@ -141,7 +149,7 @@ const projects = [
     sections: [],
     cover: 'assets/projects/speaker.webp',
     alt: 'A handmade cardboard speaker with a grinning face and long eyebrows',
-    summary: 'I built a cardboard speaker and gave it a grin and a pair of oversized eyebrows.',
+    summary: 'Add description',
   },
   {
     id: 'music-playing-controller',
@@ -149,13 +157,12 @@ const projects = [
     sections: [],
     cover: 'assets/projects/music.webp',
     alt: 'A dual-joystick controller with a small display and exposed breadboard wiring',
-    summary: 'I wired up two joysticks and a small display to make a controller for playing music.',
+    summary: 'Add description',
   },
   {
     id: '6-dof-robotic-arm',
     title: '6 DOF Robotic Arm',
     locked: true,
-    summary:
-      'I’m building a six-axis arm that follows my movements using a sensor glove or a second arm.',
+    summary: 'Add description',
   },
 ];
