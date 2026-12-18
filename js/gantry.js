@@ -13,31 +13,10 @@ const shapes = {
 
 function sprite(piece) {
   if (!piece) return '';
-  return `<svg class="piece ${piece.color}" viewBox="0 0 24 24" aria-hidden="true">
+  return `<svg class="piece ${piece.color}" data-token="${piece.color}${piece.type}" viewBox="0 0 24 24" aria-hidden="true">
     <path d="${shapes[piece.type]}"/>
     <path d="M6 18h12v2h2v2H4v-2h2Z"/>
   </svg>`;
-}
-
-function chooseReply(game) {
-  const value = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-  let best;
-  let score = -Infinity;
-  for (const move of game.moves({ verbose: true })) {
-    if (move.san.endsWith('#')) return move;
-    let rating = Math.random() + (value[move.captured] || 0);
-    if (move.promotion) rating += value[move.promotion] - 1;
-    if (move.san.endsWith('+')) rating += 0.4;
-    if ('cdef'.includes(move.to[0]) && '3456'.includes(move.to[1])) rating += 0.45;
-    game.move(move);
-    if (game.isAttacked(move.to, 'w')) rating -= value[move.promotion || move.piece];
-    game.undo();
-    if (rating > score) {
-      score = rating;
-      best = move;
-    }
-  }
-  return best;
 }
 
 function position(square) {
@@ -49,7 +28,7 @@ export function playChess(panel) {
   const game = new Chess();
   panel.innerHTML = `
     <h2>Gantry simulator</h2>
-    <p>Select a piece, then a highlighted square.</p>
+    <p>Move Gold by hand. Enter Silver’s move for the gantry.</p>
     <div class="machine">
       <div class="readout"><span role="status"></span><span class="route"></span></div>
       <div class="gantry">
@@ -60,10 +39,10 @@ export function playChess(panel) {
       </div>
       <div class="promotion" hidden></div>
       <div class="game-controls">
-        <select aria-label="Choose opponent">
-          <option value="cpu">vs computer</option>
-          <option value="local">2 players</option>
-        </select>
+        <form class="move-input">
+          <input aria-label="Move coordinates, for example e2 e4" placeholder="e2 e4" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <button type="submit">Move</button>
+        </form>
         <button type="button" class="undo">Undo</button>
         <button type="button" class="restart">New game</button>
       </div>
@@ -71,7 +50,8 @@ export function playChess(panel) {
   const board = panel.querySelector('.board');
   const bridge = panel.querySelector('.bridge');
   const head = panel.querySelector('.head');
-  const mode = panel.querySelector('select');
+  const form = panel.querySelector('.move-input');
+  const input = form.querySelector('input');
   const message = panel.querySelector('[role=status]');
   const route = panel.querySelector('.route');
   const promotion = panel.querySelector('.promotion');
@@ -106,6 +86,8 @@ export function playChess(panel) {
   function paint() {
     const side = sides[game.turn()];
     const previous = history.at(-1);
+    input.placeholder = game.turn() === 'w' ? 'e2 e4' : 'e7 e5';
+    form.querySelector('button').disabled = game.isGameOver();
     undo.disabled = !previous;
     const check = game.inCheck();
     if (game.isCheckmate()) message.textContent = `${sides[previous.color]} wins!`;
@@ -115,7 +97,8 @@ export function playChess(panel) {
     for (const [square, cell] of squares) {
       const piece = game.get(square);
       const valid = options.some((move) => move.to === square);
-      cell.innerHTML = sprite(piece);
+      const token = piece ? piece.color + piece.type : '';
+      if ((cell.firstElementChild?.dataset.token || '') !== token) cell.innerHTML = sprite(piece);
       cell.classList.toggle('selected', selected === square);
       cell.classList.toggle('target', valid);
       cell.classList.toggle('last', previous?.from === square || previous?.to === square);
@@ -191,19 +174,7 @@ export function playChess(panel) {
     else head.replaceChildren();
   }
 
-  async function play(move) {
-    const run = ++serial;
-    busy = true;
-    selected = null;
-    options = [];
-    promotion.hidden = true;
-    board.setAttribute('aria-busy', 'true');
-    for (const cell of squares.values())
-      cell.classList.remove('selected', 'target', 'last', 'check');
-    const action = game.move(move);
-    history.push(action);
-    undo.disabled = false;
-    route.textContent = action.from + ' → ' + action.to;
+  async function moveSilver(action, run) {
     const [x, y] = position(action.to);
     if (action.captured) {
       message.textContent = 'Clearing capture';
@@ -220,14 +191,30 @@ export function playChess(panel) {
       if (run !== serial) return;
     }
     await travel(home);
-    if (run !== serial) return;
-    paint();
-    if (mode.value === 'cpu' && game.turn() === 'b' && !game.isGameOver()) {
-      message.textContent = 'Computer thinking';
-      await new Promise((done) => setTimeout(done, quiet ? 80 : 240));
-      if (run === serial) play(chooseReply(game));
-      return;
+  }
+
+  async function play(move) {
+    const action = game.move(move);
+    const run = ++serial;
+    history.push(action);
+    selected = null;
+    options = [];
+    input.value = '';
+    promotion.hidden = true;
+    if (action.color === 'b' && !quiet) {
+      busy = true;
+      undo.disabled = false;
+      input.readOnly = true;
+      form.querySelector('button').disabled = true;
+      board.setAttribute('aria-busy', 'true');
+      for (const cell of squares.values())
+        cell.classList.remove('selected', 'target', 'last', 'check');
+      route.textContent = action.from + ' → ' + action.to;
+      await moveSilver(action, run);
+      if (run !== serial) return;
+      input.readOnly = false;
     }
+    paint();
     busy = false;
     board.removeAttribute('aria-busy');
   }
@@ -238,16 +225,16 @@ export function playChess(panel) {
     for (const part of [bridge, head])
       for (const animation of part.getAnimations()) animation.cancel();
     if (takeBack) {
-      do {
-        game.undo();
-        history.pop();
-      } while (mode.value === 'cpu' && game.turn() === 'b');
+      game.undo();
+      history.pop();
     } else {
       game.reset();
       history.length = 0;
     }
     options = [];
     selected = null;
+    input.readOnly = false;
+    input.value = '';
     head.replaceChildren();
     location = home;
     [head.style.transform, bridge.style.transform] = axes(home);
@@ -273,7 +260,25 @@ export function playChess(panel) {
     const to = SQUARES[((y + delta[1] + 8) % 8) * 8 + ((x + delta[0] + 8) % 8)];
     squares.get(to).focus({ preventScroll: true });
   });
-  mode.addEventListener('change', () => reset());
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (busy || game.isGameOver()) return;
+    const coordinates = input.value.toLowerCase().replace(/[\s-]/g, '');
+    const from = coordinates.slice(0, 2);
+    const to = coordinates.slice(2);
+    const legal =
+      coordinates.length === 4 && SQUARES.includes(from)
+        ? game.moves({ square: from, verbose: true })
+        : [];
+    if (!legal.some((move) => move.to === to)) {
+      message.textContent = 'Invalid move';
+      input.select();
+      return;
+    }
+    selected = from;
+    options = legal;
+    select(to);
+  });
   undo.addEventListener('click', () => reset(true));
   panel.querySelector('.restart').addEventListener('click', () => reset());
   reset();

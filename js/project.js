@@ -1,17 +1,14 @@
 'use strict';
 
 function gameLibrary(project) {
-  return `<nav class="game-grid" aria-label="Choose a game">
-    ${project.games
-      .map(
-        (game) => `
-      <a class="game-tile" data-game="${game.id}" href="${projectUrl(project, game)}">
-        ${cover(game)}
-        <span class="game-caption">${game.title}${icon('right')}</span>
-      </a>`
-      )
-      .join('')}
-  </nav>`;
+  const tiles = project.games.map((game) => {
+    const caption = `<span class="game-caption">${game.title}${game.locked ? '' : icon('right')}</span>`;
+    const content = cover(game) + caption;
+    return game.locked
+      ? `<span class="game-tile" data-game="${game.id}" aria-disabled="true" role="link">${content}</span>`
+      : `<a class="game-tile" data-game="${game.id}" href="${projectUrl(project, game)}">${content}</a>`;
+  });
+  return `<nav class="game-grid" aria-label="Choose a game">${tiles.join('')}</nav>`;
 }
 
 function enableGameGrid() {
@@ -23,7 +20,10 @@ function enableGameGrid() {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
     event.preventDefault();
     const current = tiles.indexOf(event.target.closest('a'));
-    const next = (current + step + tiles.length) % tiles.length;
+    let next = current;
+    do {
+      next = (next + step + tiles.length) % tiles.length;
+    } while (!tiles[next].hasAttribute('href') && next !== current);
     tiles[next].focus();
   });
 }
@@ -46,51 +46,42 @@ function projectSection({ title, paragraphs = [], media = [] }) {
   </section>`;
 }
 
+function description(text) {
+  return `<p class="description-box">${text}</p>`;
+}
+
 function gamePlayer(game) {
   const video = game.youtube;
   const source = video
-    ? `https://www.youtube-nocookie.com/embed/${video}?autoplay=1&rel=0`
-    : game.itchUpload && `https://itch.io/embed-upload/${game.itchUpload}?color=100f23`;
-  const action = video ? 'Watch playthrough' : 'Play CHROMA*';
-  const launch = source
-    ? `<button type="button" class="launch" data-player="${source}">
-         <img src="${game.cover}" alt="">
-         <span>${icon('right')} ${action}</span>
-       </button>`
-    : '';
+    ? `https://www.youtube-nocookie.com/embed/${video}?playsinline=1&rel=0`
+    : `https://itch.io/embed-upload/${game.itchUpload}?color=100f23`;
+  const fullScreen =
+    document.fullscreenEnabled && !video
+      ? '<button type="button" class="expand">Full screen</button>'
+      : '';
   return `<div class="game-player">
-    ${launch}
+    <div class="player-stage">
+      <iframe title="${game.title} ${video ? 'walkthrough' : 'game'}" src="${source}"
+        allow="autoplay; fullscreen; gamepad; picture-in-picture; encrypted-media"
+        allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
     <div class="player-links">
       <a href="${game.itch}" target="_blank" rel="noopener">Open on itch.io ${icon('right')}</a>
-      ${video ? `<a href="https://www.youtube.com/watch?v=${video}" target="_blank" rel="noopener">YouTube ${icon('right')}</a>` : ''}
+      ${video ? `<a href="https://www.youtube.com/watch?v=${video}" target="_blank" rel="noopener">YouTube ${icon('right')}</a>` : fullScreen}
     </div>
-  </div>`;
+  </div>
+  ${description(game.summary)}`;
 }
 
-function launchPlayer(button, title) {
-  const frame = document.createElement('iframe');
-  frame.title = title;
-  frame.allow = 'autoplay; fullscreen; gamepad; picture-in-picture';
-  frame.allowFullscreen = true;
-  frame.referrerPolicy = 'strict-origin-when-cross-origin';
-  frame.src = button.dataset.player;
-  if (document.fullscreenEnabled && !frame.src.includes('youtube-nocookie.com')) {
-    const expand = document.createElement('button');
-    expand.type = 'button';
-    expand.textContent = 'Full screen';
-    expand.addEventListener('click', () =>
-      frame
-        .requestFullscreen()
-        .then(() => frame.focus())
-        .catch(() => frame.focus())
-    );
-    button.parentElement.querySelector('.player-links').append(expand);
-  }
-  button.replaceWith(frame);
-  frame.focus();
+function expandGame() {
+  const frame = $('.game-player iframe');
+  frame
+    .requestFullscreen()
+    .then(() => frame.focus())
+    .catch(() => frame.focus());
 }
 
-function assembly(id, name) {
+function assembly(id, name, text) {
   return `<section class="assembly" data-assembly="${id}">
     <h2>${name}</h2>
     <div class="model-space">
@@ -104,15 +95,37 @@ function assembly(id, name) {
       <button data-zoom="1.2" aria-label="Zoom out">−</button>
       <button data-zoom="0.83" aria-label="Zoom in">+</button>
     </div>
+    ${description(text)}
   </section>`;
 }
 
-function wargModels() {
+function wargModels(project) {
   return `<div class="assemblies">
+    <figure class="full-drone">
+      <img src="${project.cover}" alt="${project.alt}" fetchpriority="high">
+    </figure>
     <p>Drag a model to rotate it.</p>
-    ${assembly('landing-gear', 'Landing gear')}
-    ${assembly('esc-case', 'ESC case')}
+    ${assembly('landing-gear', 'Landing gear', project.descriptions.landingGear)}
+    ${assembly('esc-case', 'ESC case', project.descriptions.escCase)}
   </div>`;
+}
+
+function loadModels(page) {
+  const viewer = import(`./warg.js?v=${release || 'local'}`);
+  for (const section of page.querySelectorAll('.assembly')) {
+    const model = fetch(
+      `assets/models/${section.dataset.assembly}.glb?v=${release || 'local'}`
+    ).then((response) => {
+      if (!response.ok) throw new Error('Could not load model');
+      return response.arrayBuffer();
+    });
+    Promise.all([viewer, model])
+      .then(([{ mount }, data]) => mount(section, data))
+      .catch(() => {
+        section.classList.add('unavailable');
+        section.querySelector('.model-status').textContent = '3D view unavailable';
+      });
+  }
 }
 
 function projectDetails(item, isGame) {
@@ -120,7 +133,7 @@ function projectDetails(item, isGame) {
     item.id === 'xy-gantry-chess-robot'
       ? '<section class="chess-demo">Loading simulator...</section>'
       : item.id === 'warg-designs'
-        ? wargModels()
+        ? wargModels(item)
         : '';
   const grid = item.games ? gameLibrary(item) : '';
   const player = item.itch ? gamePlayer(item) : '';
@@ -143,7 +156,10 @@ function renderProject(page) {
     return;
   }
   const game = project?.games?.find((item) => item.id === params.get('game'));
-  const insideGames = Boolean(project?.games) && params.has('game');
+  if (game?.locked) {
+    history.replaceState(null, '', projectUrl(project));
+  }
+  const insideGames = Boolean(project?.games) && params.has('game') && !game?.locked;
   const parentUrl = insideGames
     ? projectUrl(project)
     : `${homeUrl}#${project ? 'slot-' + project.id : 'projects'}`;
@@ -153,42 +169,28 @@ function renderProject(page) {
     page.innerHTML = `<div>${back}<h1>${insideGames ? 'Game' : 'Project'} not found</h1></div>`;
     return;
   }
-  const collection = game ? project.games : projects.filter((entry) => !entry.locked);
+  const collection = insideGames ? project.games : projects.filter((entry) => !entry.locked);
   const index = collection.indexOf(item);
   const number = (n) => String(n).padStart(2, '0');
-  const nextGame = game && collection[(index + 1) % collection.length];
-  const next = nextGame
-    ? `<a class="next-game" href="${projectUrl(project, nextGame)}">Next game ${icon('right')}</a>`
-    : '';
   document.title = `${item.title} — ${fullName}`;
   page.innerHTML = `
     <article class="cartridge${item.games ? ' game-library' : ''}">
       <div class="project-copy">
         ${back}
         <h1 tabindex="-1">${item.title}</h1>
-        ${item.summary ? `<p>${item.summary}</p>` : ''}
+        ${item.summary && !item.itch ? `<p>${item.summary}</p>` : ''}
       </div>
       <div class="project-details">
         <div class="project-meta">
-          <span class="number">${game ? 'Game' : 'Project'} ${number(index + 1)} / ${number(collection.length)}</span>
-          ${next}
+          <span class="number">${insideGames ? 'Game' : 'Project'} ${number(index + 1)} / ${number(collection.length)}</span>
         </div>
         ${item.inProgress ? '<span class="progress">In progress</span>' : ''}
-        ${projectDetails(item, Boolean(game))}
+        ${projectDetails(item, insideGames)}
       </div>
     </article>`;
   if (item.games) enableGameGrid();
-  if (item.id === 'warg-designs') {
-    const viewer = import(`./warg.js?v=${release || 'local'}`);
-    for (const section of page.querySelectorAll('.assembly')) {
-      viewer
-        .then(({ mount }) => mount(section))
-        .catch(() => {
-          section.classList.add('unavailable');
-          section.querySelector('.model-status').textContent = '3D view unavailable';
-        });
-    }
-  }
+  if (item.id === 'warg-designs') loadModels(page);
+  if (item.itch) page.querySelector('.expand')?.addEventListener('click', expandGame);
   if (item.id === 'xy-gantry-chess-robot') {
     const demo = page.querySelector('.chess-demo');
     import(`./gantry.js?v=${release || 'local'}`)
@@ -214,8 +216,6 @@ function projectPage() {
   }
 
   page.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-player]');
-    if (button) return launchPlayer(button, page.querySelector('h1').textContent);
     const link = event.target.closest('a');
     if (
       !link ||
@@ -235,7 +235,13 @@ function projectPage() {
     show(true);
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || event.repeat || event.defaultPrevented) return;
+    if (
+      event.key !== 'Escape' ||
+      event.repeat ||
+      event.defaultPrevented ||
+      document.fullscreenElement
+    )
+      return;
     $('.back').click();
   });
   window.addEventListener('popstate', () => show(true));

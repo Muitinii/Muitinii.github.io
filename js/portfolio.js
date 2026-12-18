@@ -116,6 +116,7 @@ function portfolioScroll() {
     glide = null;
     root.classList.remove('gliding');
     loading.style.removeProperty('opacity');
+    loading.firstElementChild.style.removeProperty('opacity');
     carousel.schedule();
   }
 
@@ -130,6 +131,7 @@ function portfolioScroll() {
     window.scrollTo({ top: progress * glide.distance, behavior: 'instant' });
     const edge = Math.min(progress, 1 - progress);
     loading.style.opacity = smooth(clamp((edge - 0.02) / 0.25));
+    loading.firstElementChild.style.opacity = smooth(clamp((edge - 0.16) / 0.1));
     const index = progress < 0.5 ? 0 : 1;
     if (edge < 0.3 || index !== current) renderLake(progress);
     activate(index);

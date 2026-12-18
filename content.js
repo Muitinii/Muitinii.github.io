@@ -105,7 +105,7 @@ const games = [
   {
     id: 'azile',
     title: 'Azile',
-    inProgress: true,
+    locked: true,
     summary: 'Add description',
     sections: [],
   },
@@ -143,6 +143,12 @@ const projects = [
   {
     id: 'warg-designs',
     title: 'WARG Designs',
+    descriptions: {
+      landingGear:
+        'I designed the landing gear in SolidWorks. The clamp connects the vertical tube to the drone frame, and a T-joint holds the horizontal skid.',
+      escCase:
+        'I designed this two-piece case around the electronic speed controller (ESC). The openings in the cover leave space for the components on the board.',
+    },
     sections: [],
     cover: 'assets/projects/warg.webp',
     alt: 'CAD model of a quadcopter with landing skids',

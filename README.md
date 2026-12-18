@@ -1,6 +1,6 @@
 # Justin Tam’s engineering portfolio
 
-This is a static site for GitHub Pages. Serve the files directly over HTTP for local development. The project demos load on their own pages. The external players load only when a visitor starts them.
+This is a static site for GitHub Pages. Serve the files directly over HTTP for local development. The project demos load on their own pages. The external players load on their own detail pages so they are ready to play sooner.
 
 Start a local server from the repository root.
 
@@ -14,7 +14,7 @@ Open [the portfolio](http://127.0.0.1:3000/). Scroll down from the introduction 
 
 - **About Me** shows Justin’s introduction. The envelope opens the contact message directly. The LinkedIn icon opens his profile in a new tab.
 - **Projects** cycles through six covers. Use the arrows beside the dots or the left and right arrow keys to move one cover at a time. The dots, horizontal swipes and trackpad gestures also work. Hover over a cover or the controls, or focus them with the keyboard, to pause the automatic movement. Click a cover or the featured title, or press Enter to open the featured project page. Choose **All projects** or press Escape to return. The robotic arm stays on the shelf while it’s in progress.
-- **Games** opens six covers in three columns on desktop and two on phones in portrait mode. Click or tap a cover, or focus a tile and use the arrow keys and Enter. Each game has a page with a **Next game** link. Choose **All games** or press Escape to return to the grid.
+- **Games** opens six covers in three columns on desktop and two on phones in portrait mode. Click or tap a cover, or focus a tile and use the arrow keys and Enter. Azile is marked in progress and cannot be opened. Choose **All games** or press Escape to return to the grid.
 - **Experience** opens the TV. Choose an employer or press CH− or CH+ to read a role. Longer entries scroll inside the screen. **All roles** or Escape returns to the directory. **Skills** works from both the TV and the side menu. **Résumé** opens the original PDF in a new tab. The download arrow beside it saves a copy.
 - **Contact** displays the summer 2027 co-op message. Select the address to open a mail app or use the copy control. Close the message or scroll up to return to the TV.
 
@@ -22,8 +22,8 @@ The side menu jumps to any section. System reduced motion settings turn off the 
 
 ## Interactive projects
 
-- [XY Gantry Chess Robot](project.html?project=xy-gantry-chess-robot) lets you play Gold against the computer or switch to two local players. Choose a piece, then a highlighted destination. You can also use the arrow keys and Enter. Escape cancels your selection. The carriage simulates pickup, transport and capture. The paths and timings are illustrative. [chess.js](assets/vendor/chess.LICENSE.txt) handles the rules.
-- [WARG Designs](project.html?project=warg-designs) shows two assemblies converted from SolidWorks to GLB for [Three.js](assets/vendor/three.LICENSE.txt). Drag or use the arrow keys to rotate, use plus and minus to zoom, and choose **Separate** to inspect the parts. **Reset** or Home restores the initial view. The [model files](assets/models/) include a WebP preview for browsers without WebGL. The part names in [js/warg.js](js/warg.js) match the nodes in each GLB and control how they move apart.
+- [XY Gantry Chess Robot](project.html?project=xy-gantry-chess-robot) takes manual input for both sides. Move Gold directly, then enter Silver’s move for the gantry. Choose a piece and a highlighted destination, use the arrow keys and Enter, or type coordinates such as `e2 e4` and press Enter. Escape cancels your selection. The carriage clears a captured piece before moving Silver. Undo reverses one move. The paths and timings are illustrative. [chess.js](assets/vendor/chess.LICENSE.txt) handles the rules.
+- [WARG Designs](project.html?project=warg-designs) shows the drone cover image above two assemblies converted from SolidWorks to GLB for [Three.js](assets/vendor/three.LICENSE.txt). Both use [Meshoptimizer](assets/vendor/meshoptimizer.LICENSE.txt) compression. The two `descriptions` fields in the WARG entry in [content.js](content.js) control the shared drone and landing gear text and the ESC case text. Drag or use the arrow keys to rotate, use plus and minus to zoom, and choose **Separate** to inspect the parts. **Reset** or Home restores the initial view. The [model files](assets/models/) include a WebP preview for browsers without WebGL. The part names in [js/warg.js](js/warg.js) match the nodes in each GLB and control how they move apart.
 - [CHROMA*](project.html?project=games&game=chroma) opens the itch.io HTML5 player. [TLWLB](project.html?project=games&game=tlwlb) opens the YouTube playthrough. Direct links below each player stay available if a browser blocks embedded content. The publishing workflow checks Justin’s itch.io pages for updated IDs and uses the values in `content.js` if that check fails.
 
 ## Editing the site
@@ -32,7 +32,7 @@ Edit [content.js](content.js) to change the introduction, contact links, skills,
 
 The `projects` and `games` arrays determine the order of the covers. Keep each `id` stable so existing links keep working. Covers in [assets/projects](assets/projects/) and [assets/games](assets/games/) are square WebP recreations of the supplied images. You can replace them with original exports under the same filenames.
 
-Use `inProgress: true` to show TV static and tape while keeping a page accessible, as with Azile. Use `locked: true` for a project like the robotic arm that has no public page yet. To release either, remove the flag and add a `cover` path and descriptive `alt` text.
+Use `inProgress: true` to show TV static and tape while keeping a page accessible. Use `locked: true` for projects or games with no public page yet, like the robotic arm and Azile. To release either, remove the flag and add a `cover` path and descriptive `alt` text.
 
 ### Adding details and game previews
 
@@ -70,7 +70,9 @@ Omit `media` for text alone. Captions are optional.
 - [Open its project page](project.html?project=xy-gantry-chess-robot)
 - [Open the game grid](project.html?project=games)
 - [Open Prairie Jumper](project.html?project=games&game=prairie-jumper)
-- [Open Azile](project.html?project=games&game=azile)
+- [Play CHROMA*](project.html?project=games&game=chroma)
+- [Watch the TLWLB walkthrough](project.html?project=games&game=tlwlb)
+- [Inspect the WARG models](project.html?project=warg-designs)
 - [Open the skills screen](index.html#skills)
 - [Open the contact message](index.html#contact)
 

@@ -130,16 +130,24 @@ jobs:
               expect(page.locator(".project-details .number")).to_be_visible()
               expect(page.locator(".next-project, .art, .project-copy > img")).to_have_count(0)
               expect(page.locator(".board button")).to_have_count(64)
-              page.locator(".game-controls select").select_option("local")
+              expect(page.locator(".game-controls select")).to_have_count(0)
               page.locator('[data-square="e2"]').click()
               page.locator('[data-square="e4"].target').click()
               expect(page.locator('[data-square="e4"] .piece.w')).to_have_count(1)
+              expect(page.locator(".readout [role=status]")).to_have_text("Silver to move")
+              page.locator(".move-input input").fill("d7 d5")
+              page.locator(".move-input button").click()
+              expect(page.locator('[data-square="d5"] .piece.b')).to_have_count(1)
+              page.locator(".undo").click()
+              expect(page.locator('[data-square="d7"] .piece.b')).to_have_count(1)
               page.locator(".undo").click()
               expect(page.locator('[data-square="e2"] .piece.w')).to_have_count(1)
               page.locator(".back").click()
               expect(page.locator(".description h3")).to_have_text(projects[0])
 
               page.goto(site + f"project.html?project=warg-designs&v={version}")
+              expect(page.locator(".full-drone img")).to_be_visible()
+              expect(page.locator(".assembly .description-box")).to_have_count(2)
               expect(page.locator(".assembly h2")).to_have_text(["Landing gear", "ESC case"])
               expect(page.locator(".assembly.ready, .assembly.unavailable")).to_have_count(2, timeout=20000)
               for view in page.locator(".assembly").all():
@@ -159,39 +167,51 @@ jobs:
               expect(tiles.locator(".game-caption")).to_have_text(titles)
               expect(tiles.locator("img")).to_have_count(page.evaluate("games.filter(g => g.cover).length"))
               assert tiles.locator("img").evaluate_all("imgs => imgs.every(img => img.naturalWidth > 0)")
-              expect(tiles.locator(".tape")).to_have_count(page.evaluate("games.filter(g => g.inProgress).length"))
+              expect(tiles.locator(".tape")).to_have_count(page.evaluate("games.filter(g => g.locked || g.inProgress).length"))
+              expect(page.locator('a[data-game="azile"]')).to_have_count(0)
               for index, title in enumerate(titles):
-                  tiles.nth(index).click()
+                  tile = tiles.nth(index)
+                  if page.evaluate("i => games[i].locked", index):
+                      expect(tile).to_be_disabled()
+                      continue
+                  tile.click()
                   expect(page.locator("h1")).to_have_text(title)
-                  expect(page.locator(".project-details .next-game")).to_be_visible()
-                  if page.evaluate("i => games[i].inProgress", index):
-                      expect(page.locator(".project-details .progress")).to_have_text("In progress")
+                  expect(page.locator(".next-game")).to_have_count(0)
+                  if page.locator(".game-player").count():
+                      slug = page.evaluate("i => games[i].id", index)
+                      expect(page.locator(".player-links a").first).to_have_attribute(
+                          "href", page.evaluate("i => games[i].itch", index)
+                      )
+                      player = page.locator(".game-player iframe")
+                      expect(player).to_be_visible()
+                      assert player.bounding_box()["width"] > 700
+                      source = player.get_attribute("src")
+                      frame = player.element_handle().content_frame()
+                      try:
+                          frame.wait_for_url(source, wait_until="domcontentloaded", timeout=12000)
+                          if slug == "chroma":
+                              frame.locator("iframe, canvas, button").first.wait_for(state="attached", timeout=8000)
+                              print("::notice::CHROMA player loaded")
+                              start = frame.locator("button.load_iframe_btn, button:has-text('Run game'), button:has-text('Play')").first
+                              if start.is_visible():
+                                  start.click(timeout=3000)
+                              game = frame.locator("iframe").first
+                              if game.count():
+                                  frame = game.element_handle().content_frame()
+                              frame.locator("canvas").first.wait_for(state="visible", timeout=12000)
+                              print("::notice::CHROMA game canvas visible")
+                          else:
+                              frame.locator("video").first.wait_for(state="attached", timeout=10000)
+                              print("::notice::TLWLB video player loaded")
+                              frame.locator(".ytp-large-play-button").first.click(timeout=5000)
+                              frame.wait_for_function("document.querySelector('video')?.currentTime > 0.5", timeout=10000)
+                              print("::notice::TLWLB playback started")
+                      except Exception as error:
+                          print(f"::warning::Could not confirm external playback for {slug} ({type(error).__name__})")
                   page.locator(".back").click()
                   expect(page).to_have_url(site + "project.html?project=games&v=" + version)
-              for slug in ["chroma", "tlwlb"]:
-                  page.goto(site + f"project.html?project=games&game={slug}&v={version}")
-                  expect(page.locator(".player-links a").first).to_have_attribute(
-                      "href", page.evaluate("id => games.find(game => game.id === id).itch", slug)
-                  )
-                  launch = page.locator(".launch")
-                  expect(launch).to_be_visible()
-                  source = launch.get_attribute("data-player")
-                  try:
-                      with page.expect_response(lambda r: r.url == source, timeout=12000) as result:
-                          launch.click()
-                      expect(page.locator(".game-player iframe")).to_have_attribute("src", source)
-                      frame = page.locator(".game-player iframe").element_handle().content_frame()
-                      if not result.value.ok:
-                          print(f"::warning::{slug} player returned HTTP {result.value.status}")
-                          continue
-                      frame.wait_for_url(source, wait_until="domcontentloaded", timeout=12000)
-                      if slug == "chroma":
-                          frame.locator("iframe, canvas, button").first.wait_for(state="attached", timeout=10000)
-                          print("::notice::CHROMA player loaded with game controls")
-                      else:
-                          frame.locator("video").first.wait_for(state="attached", timeout=10000)
-                          print("::notice::TLWLB video player loaded")
-                  except Exception as error:
-                      print(f"::warning::Could not confirm the external player for {slug} ({type(error).__name__})")
+              page.goto(site + "project.html?project=games&game=azile")
+              expect(page).to_have_url(site + "project.html?project=games&v=" + version)
+              expect(page.locator(".game-grid")).to_be_visible()
               browser.close()
           PYTHON

@@ -11,7 +11,7 @@
   font-size: clamp(19px, 1.85vw, 26px);
 }
 .machine {
-  width: min(100%, max(365px, 55svh));
+  width: min(100%, max(378px, 57svh));
   background: #171528;
   box-shadow: 0 6px #080716;
   border: 2px solid #847492;
@@ -200,7 +200,7 @@
   transform: translateY(-12%) scale(1.12);
   filter: drop-shadow(0 1.2cqw 1px #10091dbb);
 }
-.game-controls :is(button, select),
+.game-controls :is(button, input),
 .promotion button {
   background: #29253e;
   font: 400 clamp(16px, 4.9cqw, 22px)/1 var(--text);
@@ -211,9 +211,33 @@
   border-radius: 4px;
   cursor: pointer;
 }
-.game-controls select {
+.move-input {
+  display: flex;
+  gap: 4px;
   margin-right: auto;
   min-width: 0;
+}
+.move-input input {
+  background: #0d101f;
+  color: var(--mint);
+  cursor: text;
+  min-width: 0;
+  width: 8ch;
+}
+.move-input input::placeholder {
+  color: #b9b6cc;
+}
+.game-controls button {
+  white-space: nowrap;
+}
+@container (width < 320px) {
+  .game-controls {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .game-controls :is(input, button) {
+    padding-inline: 5px;
+  }
 }
 .game-controls button:disabled {
   opacity: 0.58;

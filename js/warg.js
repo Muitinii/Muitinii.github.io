@@ -1,3 +1,4 @@
+import { MeshoptDecoder } from '../assets/vendor/meshopt.js';
 import {
   WebGLRenderer,
   PerspectiveCamera,
@@ -31,12 +32,15 @@ const assemblies = {
   },
 };
 
-export async function mount(viewer) {
+export async function mount(viewer, data) {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const { scene: model } = await loader.parseAsync(data, '');
+  if (!viewer.isConnected) return;
   const name = viewer.dataset.assembly;
   const settings = assemblies[name];
   const canvas = viewer.querySelector('canvas');
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
   const scene = new Scene();
   const camera = new PerspectiveCamera(32, 1, 0.002, 5);
   camera.position.set(...settings.camera).setLength(settings.distance);
@@ -49,7 +53,6 @@ export async function mount(viewer) {
   const rim = new DirectionalLight(0x94dfff, 2.4);
   rim.position.set(3, 2, -3);
   scene.add(new HemisphereLight(0xe8e4ff, 0x9086be, 1.55), light, rim);
-  const { scene: model } = await new GLTFLoader().loadAsync(`assets/models/${name}.glb`);
   scene.add(model);
   const parts = Object.entries(settings.offsets).map(([id, delta]) => {
     const part = model.getObjectByName(id);
@@ -57,10 +60,23 @@ export async function mount(viewer) {
   });
 
   const draw = () => renderer.render(scene, camera);
-  controls.addEventListener('change', draw);
+  let dirty = false;
+  controls.addEventListener('change', () => {
+    if (dirty) return;
+    dirty = true;
+    requestAnimationFrame(() => {
+      dirty = false;
+      draw();
+    });
+  });
   const resize = () => {
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return;
+    if (
+      camera.aspect === clientWidth / clientHeight &&
+      canvas.width === Math.floor(clientWidth * renderer.getPixelRatio())
+    )
+      return;
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     camera.updateProjectionMatrix();
