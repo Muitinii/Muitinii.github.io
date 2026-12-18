@@ -986,6 +986,11 @@ img {
 .description h3 {
   font: 400 clamp(32px, 5vh, 54px)/1 var(--pixel);
 }
+.description a:is(:hover, :focus-visible) {
+  color: #ffbb54;
+  text-decoration: underline;
+  text-underline-offset: 0.13em;
+}
 .description p {
   min-height: 3lh;
   margin-top: 8px;

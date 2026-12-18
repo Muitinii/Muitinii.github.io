@@ -3,7 +3,7 @@ const profile = {
   lastName: 'Tam',
   role: '1A Mechatronics Engineering Student @ University of Waterloo',
   intro:
-    'I like to build anything cool that comes to mind, focusing on physical systems that include embedded systems and fabrication.',
+    'I like building things and tinkering with physical systems that include embedded systems and fabrication.',
   email: 'tam.justin23@gmail.com',
   github: 'https://github.com/Muitinii',
   linkedin: 'https://www.linkedin.com/in/justin-tam0',

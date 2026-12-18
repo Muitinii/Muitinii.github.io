@@ -14,14 +14,12 @@ function createWorkshop(onSettled, onViewChange) {
   const heading = $('.tv-bar h2');
   const skills = $('#skills');
   const toggleSkills = $('.skills-toggle');
-  const medals = ['trophy', 'bolt', 'flask'];
   let selected = 0;
 
   channels.innerHTML = experience
     .map(
-      (job, index) => `
+      (job) => `
     <button class="channel">
-      <span class="medal">${icon(medals[index % medals.length])}</span>
       <span class="job"><strong>${job.shortName || job.company}</strong>${job.role}</span>
       <span class="period">${job.dates}</span>
       <i aria-hidden="true"></i>

@@ -51,7 +51,10 @@ function projectLibrary() {
     });
     description.setAttribute('aria-live', manual ? 'polite' : 'off');
     const project = projects[index];
-    description.innerHTML = `<h3>${project.title}</h3><p>${project.summary}</p>`;
+    const title = project.locked
+      ? project.title
+      : `<a href="${projectUrl(project)}">${project.title}</a>`;
+    description.innerHTML = `<h3>${title}</h3><p>${project.summary}</p>`;
   }
   function render() {
     slots.forEach((slot, i) => {
@@ -127,13 +130,19 @@ function projectLibrary() {
     markers[i].addEventListener('click', () => select(i, true));
     if (projects[i].locked) return;
     slot.style.viewTransitionName = 'cartridge-' + projects[i].id;
-    slot.addEventListener('click', () => remember({ project: projects[i].id }));
     slot.addEventListener('focus', () => {
       if (slot.matches(':focus-visible')) select(i, true);
     });
   });
+  library.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (!link || event.defaultPrevented) return;
+    const project = new URL(link.href).searchParams.get('project');
+    if (project) remember({ project });
+  });
   library.addEventListener('pointermove', (event) => {
-    const overCover = event.pointerType === 'mouse' && !!event.target.closest('.slot, .dots');
+    const overCover =
+      event.pointerType === 'mouse' && !!event.target.closest('.slot, .dots, .description a');
     if (hovering === overCover) return;
     hovering = overCover;
     schedule();

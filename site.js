@@ -10,11 +10,7 @@ const icons = {
   user: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-7 16-7 16 0v2"/>',
   sound:
     '<path fill="currentColor" stroke="none" d="M1 9h4l6-5v16l-6-5H1z"/><path class="muted" d="m16 9 6 6m-6 0 6-6"/><path class="audible" d="M15 8q4 4 0 8M18 5q7 7 0 14"/>',
-  trophy:
-    '<path d="M3 4h18v2h2v7h-2v2h-4v2h-3v3h4v2H6v-2h4v-3H7v-2H3v-2H1V6h2zm1 4v4h3V8zm13 0v4h3V8z" fill="#ffbe30" stroke="none" fill-rule="evenodd"/><path d="M8 6h2v6H8z" fill="#fff" stroke="none"/>',
-  bolt: '<path fill="#9065fc" stroke="none" d="M11 1h8v3h-2v3h-2v3h6v2h-2v2h-2v2h-2v2h-2v2h-2v2H8v-5h2v-4H4v-3h2V7h2V4h3z"/>',
-  flask:
-    '<path d="M8 3h8M10 3v7L3 20v1h18v-1l-7-10V3"/><path fill="#0cdbbb" stroke="none" d="M9 14h6l4 6H5z"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />',
   left: '<path d="M21 12H3m7-7-7 7 7 7"/>',
   right: '<path d="M3 12h18m-7-7 7 7-7 7"/>',
   file: '<path d="M14 2.5H6A1.5 1.5 0 0 0 4.5 4v16A1.5 1.5 0 0 0 6 21.5h12a1.5 1.5 0 0 0 1.5-1.5V8Z"/><path d="M14 2.5V8h5.5M8.5 12h7m-7 4h5"/>',
@@ -363,7 +359,7 @@ function home() {
   $('#home .socials').innerHTML = linkedin + contactButton;
   $('#contact .socials').innerHTML = github + linkedin;
   emailControl($('#contact .email'));
-  $('.resume').href = profile.resume;
+  for (const link of all('.resume-links a')) link.href = profile.resume;
 }
 
 function projectPage() {

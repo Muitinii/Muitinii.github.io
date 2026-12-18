@@ -13,8 +13,8 @@ Open [the portfolio](http://127.0.0.1:3000/) and press Enter.
 ## Navigation
 
 - **About Me** shows Justin’s introduction. The envelope opens the contact message directly. The LinkedIn icon opens his profile in a new tab.
-- **Projects** cycles through six covers. Hover or focus a cover to pause. Use the dots, a horizontal swipe or a horizontal trackpad gesture to choose one. Click a cover or press Enter on the featured project to open its page. Choose **All projects** or press Escape to return. The robotic arm stays on the shelf while it’s in progress.
-- **Experience** opens the TV. Choose an employer or press CH− or CH+ to read a role. Longer entries scroll inside the screen. **All roles** or Escape returns to the directory. **Skills** works from both the TV and the side menu. **Résumé** opens the original PDF in a new tab.
+- **Projects** cycles through six covers. Hover or focus a cover to pause. Use the dots, a horizontal swipe or a horizontal trackpad gesture to choose one. Click a cover or the featured title, or press Enter to open the featured project page. Choose **All projects** or press Escape to return. The robotic arm stays on the shelf while it’s in progress.
+- **Experience** opens the TV. Choose an employer or press CH− or CH+ to read a role. Longer entries scroll inside the screen. **All roles** or Escape returns to the directory. **Skills** works from both the TV and the side menu. **Résumé** opens the original PDF in a new tab. The download arrow beside it saves a copy.
 - **Contact** displays the summer 2027 co-op message. Select the address to open a mail app or use the copy control. Close the message or scroll up to return to the TV.
 
 The side menu jumps to any section. Sound can be muted on the entry screen or in the header. System reduced motion settings turn off the transitions and automatic carousel movement.

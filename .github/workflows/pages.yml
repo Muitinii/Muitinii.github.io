@@ -38,3 +38,24 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v4
+      - name: Verify the published pages and résumé
+        env:
+          SITE: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          verify() {
+            local file="$1" path="$2"
+            for attempt in 1 2 3 4 5; do
+              if curl -fsSL --max-time 15 "${SITE%/}/$path" | cmp -s - "public/$file"; then
+                echo "Verified $file"
+                return 0
+              fi
+              sleep 5
+            done
+            echo "The published copy of $file does not match the deployment."
+            return 1
+          }
+          verify index.html "?v=$GITHUB_SHA"
+          verify project.html "project.html?project=games&v=$GITHUB_SHA"
+          for file in content.js library.js site.js workshop.js workshop.css style.css assets/Justin-Tam-Resume.pdf; do
+            verify "$file" "$file?v=$GITHUB_SHA"
+          done

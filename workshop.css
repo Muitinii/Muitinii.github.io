@@ -427,7 +427,27 @@
     400 clamp(17px, 3.8cqw, 38px)/1 'VT323',
     monospace;
 }
-.resume:hover {
+.resume-links {
+  display: flex;
+  flex: none;
+  color: #ffdf85;
+}
+.resume-links .resume {
+  border-radius: 0.15em 0 0 0.15em;
+}
+.resume-links .resume-download {
+  display: grid;
+  place-items: center;
+  width: max(32px, 5.3cqw);
+  border: 2px solid;
+  border-left: 0;
+  border-radius: 0 0.15em 0.15em 0;
+}
+.resume-download .icon {
+  width: clamp(16px, 2.7cqw, 24px);
+  height: auto;
+}
+.resume-links a:hover {
   background: #ffdf85;
   color: #0b2636;
   border-color: #ffdf85;
@@ -445,7 +465,7 @@
 }
 .channel {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 1.4cqw;
   align-items: center;
   padding: 0.7cqh 1cqw;
@@ -455,11 +475,6 @@
   transition:
     background 0.18s,
     color 0.18s;
-}
-.medal .icon {
-  width: 4.4cqw;
-  height: 4.4cqw;
-  filter: drop-shadow(0 0 5px #6cffcd36);
 }
 .job strong {
   display: block;
@@ -695,19 +710,12 @@
     font-size: clamp(18px, 5.5cqw, 24px);
   }
   .channel {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.6cqh 2.7cqw;
     align-content: center;
   }
-  .medal {
-    grid-row: span 2;
-  }
-  .medal .icon {
-    width: 6cqw;
-    height: 6cqw;
-  }
   .channel .period {
-    grid-area: 2/2;
+    grid-area: 2 / 1;
     font-size: min(5.1cqw, 5.3cqh);
   }
   .channel i {
@@ -905,20 +913,9 @@
 #skills:not([hidden]) {
   display: grid;
   align-content: safe center;
-  grid-template-columns: 26% minmax(0, 1fr);
-  gap: 1.7cqh 4cqw;
-  padding-left: 0.8cqw;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5cqh;
   animation: appear 0.22s var(--ease);
-}
-#skills::before {
-  content: '';
-  grid-row: 1/3;
-  align-self: center;
-  width: 100%;
-  aspect-ratio: 1;
-  background: url(assets/skills.webp) center / cover;
-  border-radius: 8%;
-  box-shadow: 0 0 0 2px #74d3bf;
 }
 #skills ul {
   display: flex;
@@ -938,12 +935,15 @@
     gap: 1.6cqw;
   }
   .tv-bar h2 {
-    font-size: 8.2cqw;
+    font-size: 7.6cqw;
   }
   .tv-bar .resume,
   .skills-toggle {
-    font-size: 5.5cqw;
-    padding-inline: 0.32em;
+    font-size: 5.4cqw;
+    padding-inline: 0.28em;
+  }
+  .tv-bar h2::after {
+    display: none;
   }
   .resume [data-icon] {
     display: none;
@@ -965,19 +965,10 @@
   .record-body ul {
     font-size: clamp(17px, 5.3cqw, 24px);
   }
-  #skills:not([hidden]) {
-    grid-template-columns: 22% 1fr;
-    gap: 2cqh 4cqw;
-    align-items: center;
-  }
-  #skills::before {
-    grid-row: 1;
-  }
   #skills h3 {
     font-size: 10cqw;
   }
   #skills ul {
-    grid-column: 1 / -1;
     gap: 1.2cqh 2cqw;
   }
   #skills li {
@@ -1008,13 +999,9 @@
   #skills h3 {
     font-size: 8.6cqh;
   }
-  #skills:not([hidden]) {
-    grid-template-columns: 20% minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 650px) and (orientation: portrait) and (max-height: 650px) {
-  #skills::before,
   #skills h3 {
     display: none;
   }
@@ -1034,5 +1021,11 @@
   }
   #skills li {
     font-size: 6.3cqh;
+  }
+}
+
+@media (max-width: 350px) {
+  .tv-bar h2 {
+    font-size: 7cqw;
   }
 }
