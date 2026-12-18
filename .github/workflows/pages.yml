@@ -29,6 +29,11 @@ jobs:
           mkdir public
           cp *.html *.css *.js public/
           cp -R assets public/
+          version="${GITHUB_SHA:0:10}"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          sed -Ei "s/((src|href)=\"[a-zA-Z0-9_-]+\.(js|css))\"/\1?v=$version\"/g" public/*.html
+          grep -Fq "site.js?v=$version" public/index.html
+          grep -Fq "site.js?v=$version" public/project.html
           test -s public/index.html
           test -s public/project.html
           test -s public/assets/Justin-Tam-Resume.pdf
@@ -44,7 +49,7 @@ jobs:
         run: |
           verify() {
             local file="$1" path="$2"
-            for attempt in 1 2 3 4 5; do
+            for attempt in {1..12}; do
               if curl -fsSL --max-time 15 "${SITE%/}/$path" | cmp -s - "public/$file"; then
                 echo "Verified $file"
                 return 0
@@ -54,10 +59,45 @@ jobs:
             echo "The published copy of $file does not match the deployment."
             return 1
           }
-          verify index.html "?v=$GITHUB_SHA"
-          verify project.html "project.html?project=games&v=$GITHUB_SHA"
-          verify project.html "project.html?project=games&game=the-time-drifter&v=$GITHUB_SHA"
-          for file in content.js library.js site.js workshop.js workshop.css style.css \
+          verify index.html ""
+          verify index.html "?v=$VERSION"
+          verify project.html "project.html?project=games"
+          verify project.html "project.html?project=games&v=$VERSION"
+          verify project.html "project.html?project=games&game=the-time-drifter&v=$VERSION"
+          for file in *.js *.css \
             assets/Justin-Tam-Resume.pdf assets/snow.webp assets/games/*.webp; do
-            verify "$file" "$file?v=$GITHUB_SHA"
+            verify "$file" "$file?v=$VERSION"
           done
+      - name: Check the public homepage and game grid in Chrome
+        env:
+          SITE: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check/bin/pip" install --quiet playwright==1.56.0
+          "$RUNNER_TEMP/check/bin/python" - <<'PYTHON'
+          import os
+          from playwright.sync_api import sync_playwright, expect
+
+          site = os.environ["SITE"].rstrip("/") + "/"
+          version = os.environ["VERSION"]
+          with sync_playwright() as playwright:
+              browser = playwright.chromium.launch(channel="chrome")
+              page = browser.new_page(reduced_motion="reduce")
+              page.goto(site)
+              page.locator(".enter").click()
+              expect(page.locator(f'script[src="content.js?v={version}"]')).to_have_count(1)
+              expect(page.locator("#bio")).to_have_text(page.evaluate("profile.intro"))
+              expect(page.locator(".locked .tape")).to_have_text("In progress")
+              expect(page.locator(".locked img, .locked .plank")).to_have_count(0)
+
+              page.goto(site + "project.html?project=games")
+              tiles = page.locator(".game-tile")
+              expect(tiles).to_have_count(4)
+              expect(tiles).to_have_text(page.evaluate("games.map(game => game.title)"))
+              assert tiles.locator("img").evaluate_all("imgs => imgs.every(img => img.naturalWidth > 0)")
+              tiles.first.click()
+              expect(page.locator("h1")).to_have_text(page.evaluate("games[0].title"))
+              page.locator(".back").click()
+              expect(page).to_have_url(site + "project.html?project=games&v=" + version)
+              browser.close()
+          PYTHON

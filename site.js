@@ -26,6 +26,9 @@ const icons = {
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => document.querySelectorAll(selector);
 const fullName = `${profile.firstName} ${profile.lastName}`.trim();
+const scriptUrl = document.currentScript?.src;
+const release = scriptUrl && new URL(scriptUrl).searchParams.get('v');
+const homeUrl = release ? `index.html?v=${encodeURIComponent(release)}` : 'index.html';
 const icon = (
   name
 ) => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor"
@@ -238,7 +241,7 @@ function options() {
 }
 
 function navigation() {
-  const base = $('#home') ? '' : 'index.html';
+  const base = $('#home') ? '' : homeUrl;
   const links = [
     ['home', 'user', 'About Me'],
     ['projects', 'games', 'Projects'],
@@ -338,8 +341,10 @@ function emailControl(element) {
 }
 
 function projectUrl(project, game) {
-  const url = `project.html?project=${encodeURIComponent(project.id)}`;
-  return game ? `${url}&game=${encodeURIComponent(game.id)}` : url;
+  const params = new URLSearchParams({ project: project.id });
+  if (game) params.set('game', game.id);
+  if (release) params.set('v', release);
+  return `project.html?${params}`;
 }
 
 function cover(project, showAlt = false) {
@@ -412,14 +417,14 @@ function projectPage() {
   const params = new URLSearchParams(location.search);
   const project = projects.find((item) => item.id === params.get('project'));
   if (project?.locked) {
-    location.replace('index.html#slot-' + project.id);
+    location.replace(`${homeUrl}#slot-${project.id}`);
     return;
   }
   const game = project?.games?.find((item) => item.id === params.get('game'));
   const insideGames = Boolean(project?.games) && params.has('game');
   const parentUrl = insideGames
     ? projectUrl(project)
-    : `index.html#${project ? 'slot-' + project.id : 'projects'}`;
+    : `${homeUrl}#${project ? 'slot-' + project.id : 'projects'}`;
   const back = `<a class="back" href="${parentUrl}">${icon('left')} ${insideGames ? 'All games' : 'All projects'}</a>`;
   const page = $('#project');
   const item = insideGames ? game : project;
