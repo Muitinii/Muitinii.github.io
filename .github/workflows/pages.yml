@@ -38,6 +38,8 @@ jobs:
           test -s public/index.html
           test -s public/project.html
           test -s public/assets/Justin-Tam-Resume.pdf
+      - name: Refresh official itch.io game and trailer embeds
+        run: python3 scripts/game_embeds.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

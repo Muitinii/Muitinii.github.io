@@ -339,3 +339,73 @@ figcaption {
     font-size: 18px;
   }
 }
+
+.game-player {
+  overflow: hidden;
+  border: 2px solid #776887;
+  border-radius: 10px;
+  background: #121022;
+  box-shadow: 0 5px #070612;
+}
+.game-player iframe,
+.launch {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  background: #000;
+}
+.launch img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 77%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.launch span {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0.3em 0.7em;
+  border-radius: 4px;
+  background: #ffb349;
+  color: #160e20;
+  font: 400 clamp(19px, 2vw, 28px)/1 var(--pixel);
+  white-space: nowrap;
+  box-shadow: 0 4px #a54b32;
+}
+.launch:focus-visible {
+  outline-offset: -4px;
+}
+.launch:is(:focus-visible, :hover) span {
+  background: var(--cream);
+}
+.player-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  padding-inline: 0.75em;
+}
+.player-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  font-size: clamp(18px, 1.9vw, 24px);
+  color: #7decdb;
+}
+.player-links a:hover {
+  color: var(--cream);
+}
+.player-links .icon {
+  width: 0.75em;
+  height: 0.75em;
+  transform: rotate(-45deg);
+}

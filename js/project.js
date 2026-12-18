@@ -46,13 +46,46 @@ function projectSection({ title, paragraphs = [], media = [] }) {
   </section>`;
 }
 
+function gamePlayer(game) {
+  const video = game.youtube;
+  const source = video
+    ? `https://www.youtube-nocookie.com/embed/${video}?autoplay=1&rel=0`
+    : game.itchUpload && `https://itch.io/embed-upload/${game.itchUpload}?color=100f23`;
+  const action = video ? 'Watch trailer' : 'Play CHROMA*';
+  const launch = source
+    ? `<button type="button" class="launch" data-player="${source}">
+         <img src="${game.cover}" alt="">
+         <span>${icon('right')} ${action}</span>
+       </button>`
+    : '';
+  return `<div class="game-player">
+    ${launch}
+    <div class="player-links">
+      <a href="${game.itch}" target="_blank" rel="noopener">Open on itch.io ${icon('right')}</a>
+      ${video ? `<a href="https://www.youtube.com/watch?v=${video}" target="_blank" rel="noopener">YouTube ${icon('right')}</a>` : ''}
+    </div>
+  </div>`;
+}
+
+function launchPlayer(button, title) {
+  const frame = document.createElement('iframe');
+  frame.title = title;
+  frame.allow = 'autoplay; fullscreen; gamepad; picture-in-picture';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.src = button.dataset.player;
+  button.replaceWith(frame);
+  frame.focus();
+}
+
 function projectDetails(item, isGame) {
   const grid = item.games ? gameLibrary(item) : '';
+  const player = item.itch ? gamePlayer(item) : '';
   const sections = item.sections?.map(projectSection).join('') || '';
   const media = item.media?.length
     ? `<div class="project-media">${item.media.map(projectMedia).join('')}</div>`
     : '';
-  if (grid || sections || media) return grid + sections + media;
+  if (grid || player || sections || media) return grid + player + sections + media;
   return projectSection({
     title: isGame ? 'Game details' : 'Project details',
     paragraphs: ['Add description'],
@@ -119,6 +152,8 @@ function projectPage() {
   }
 
   page.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-player]');
+    if (button) return launchPlayer(button, page.querySelector('h1').textContent);
     const link = event.target.closest('a');
     if (
       !link ||

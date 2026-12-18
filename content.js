@@ -60,6 +60,8 @@ const experience = [
 const games = [
   {
     id: 'chroma',
+    itch: 'https://muitini.itch.io/chroma',
+    itchUpload: '',
     title: 'CHROMA*',
     cover: 'assets/games/chroma.webp',
     alt: 'Rainbow pixel lettering on a black background',
@@ -68,6 +70,8 @@ const games = [
   },
   {
     id: 'tlwlb',
+    itch: 'https://muitini.itch.io/the-light-we-leave-behind',
+    youtube: '',
     title: 'TLWLB',
     cover: 'assets/games/tlwlb.webp',
     alt: 'A red tree emerging from TV static',
