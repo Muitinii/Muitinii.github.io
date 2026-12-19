@@ -33,6 +33,12 @@ function projectLibrary() {
   }
   const slots = [...strip.children];
   const markers = [...dots.children];
+  const visibility = new IntersectionObserver((entries) => {
+    for (const entry of entries) entry.target.classList.toggle('offstage', !entry.isIntersecting);
+  });
+  for (const slot of slots) {
+    if (slot.classList.contains('locked')) visibility.observe(slot);
+  }
 
   const wrap = (n) => n - count * Math.round(n / count);
   const msPerCover = 9000;

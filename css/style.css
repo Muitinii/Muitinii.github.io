@@ -138,6 +138,13 @@ img {
   opacity: 0.6;
   animation: glimmer 4s steps(4) infinite alternate;
 }
+.gliding .stars,
+.landscape:has(
+    ~ .site-header:is(.drawer-open, [data-section='experience'], [data-section='contact'])
+  )
+  .stars {
+  animation-play-state: paused;
+}
 .stars::before {
   content: '';
   position: absolute;
@@ -722,6 +729,8 @@ img {
   left: calc(50% - var(--tile) / 2);
   width: var(--tile);
   border-radius: 7%;
+}
+.site-header[data-section='projects']:not(.drawer-open) ~ .portfolio .slot {
   will-change: transform;
 }
 .cover {
@@ -769,8 +778,16 @@ img {
 }
 .site-header:not(.drawer-open) ~ #project .static-cover::before,
 .site-header:not(.drawer-open) ~ #project .static-cover::after,
-.site-header[data-section='projects']:not(.drawer-open) ~ .portfolio .static-cover::before,
-.site-header[data-section='projects']:not(.drawer-open) ~ .portfolio .static-cover::after {
+html:not(.gliding)
+  .site-header[data-section='projects']:not(.drawer-open)
+  ~ .portfolio
+  .locked:not(.offstage)
+  .static-cover::before,
+html:not(.gliding)
+  .site-header[data-section='projects']:not(.drawer-open)
+  ~ .portfolio
+  .locked:not(.offstage)
+  .static-cover::after {
   animation-play-state: running;
 }
 @keyframes static-grain {

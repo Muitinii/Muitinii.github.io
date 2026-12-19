@@ -32,6 +32,7 @@ jobs:
           version="${GITHUB_SHA:0:10}"
           echo "VERSION=$version" >> "$GITHUB_ENV"
           sed -Ei "s#((src|href)=\"[a-zA-Z0-9_/-]+\.(js|css))\"#\1?v=$version\"#g" public/*.html
+          sed -Ei "s#(from '\./(circuits|sound)\.js)'#\1?v=$version'#g" public/js/{controller,speaker,instruments}.js
           grep -Fq "site.js?v=$version" public/index.html
           grep -Fq "js/project.js?v=$version" public/project.html
           grep -Fq "css/project.css?v=$version" public/project.html
@@ -65,6 +66,8 @@ jobs:
           }
           verify index.html ""
           verify index.html "?v=$VERSION"
+          verify project.html "project.html?project=music-playing-controller&v=$VERSION"
+          verify project.html "project.html?project=speaker-challenge&v=$VERSION"
           verify project.html "project.html?project=games"
           verify project.html "project.html?project=games&v=$VERSION"
           verify project.html "project.html?project=games&game=prairie-jumper&v=$VERSION"
@@ -166,6 +169,34 @@ jobs:
                   else:
                       expect(view.locator(".model-poster")).to_be_visible()
                       print("::warning::Chrome used a static model preview")
+
+              page.goto(site + f"project.html?project=music-playing-controller&v={version}")
+              note = page.locator(".lcd output")
+              expect(note).to_have_text("C4")
+              page.locator(".octave .step.up").click()
+              page.locator(".note .step.up").click()
+              expect(note).to_have_text("D5")
+              expect(page.locator(".frequency")).to_have_text("587 Hz")
+              page.locator(".note .stick").focus()
+              page.keyboard.down("Space")
+              expect(page.locator(".playing")).to_have_count(1)
+              page.keyboard.press("ArrowLeft")
+              expect(note).to_have_text("D4")
+              page.keyboard.up("Space")
+              expect(page.locator(".playing")).to_have_count(0)
+              page.locator(".flip").click()
+              expect(page.locator(".case-front")).to_be_hidden()
+              page.locator(".flip").click()
+              expect(page.locator(".case-front")).to_be_visible()
+              expect(page.locator(".audio-error")).to_be_hidden()
+
+              page.goto(site + f"project.html?project=speaker-challenge&v={version}")
+              trigger = page.locator(".uno-toggle")
+              trigger.click()
+              expect(trigger).to_have_accessible_name("Stop speaker test")
+              expect(page.locator(".sounding .sound-waves")).to_have_count(1)
+              expect(trigger).to_have_accessible_name("Play speaker test")
+              expect(page.locator(".audio-error")).to_be_hidden()
 
               responses = {}
               def record_player(response):

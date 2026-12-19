@@ -24,6 +24,8 @@ The side menu jumps to any section. System reduced motion settings turn off the 
 
 - [XY Gantry Chess Robot](project.html?project=xy-gantry-chess-robot) takes manual input for both sides. Move White directly, then enter Black’s move for the gantry. Choose a piece and a highlighted destination, use the arrow keys and Enter, or type coordinates such as `e2 e4` and press Enter. Escape cancels your selection. The carriage clears a captured piece before moving Black. The paths and timings are illustrative. [chess.js](assets/vendor/chess.LICENSE.txt) handles the rules.
 - [WARG Designs](project.html?project=warg-designs) shows the drone cover image above two assemblies converted from SolidWorks to GLB for [Three.js](assets/vendor/three.LICENSE.txt). Both use [Meshoptimizer](assets/vendor/meshoptimizer.LICENSE.txt) compression. The two `descriptions` fields in the WARG entry in [content.js](content.js) control the shared drone and landing gear text and the ESC case text. Drag or use the arrow keys to rotate, use plus and minus to zoom, and choose **Separate** to inspect the parts. **Reset** or Home restores the initial view. The [model files](assets/models/) include a WebP preview for browsers without WebGL. The part names in [js/warg.js](js/warg.js) match the nodes in each GLB and control how they move apart.
+- [Speaker Challenge](project.html?project=speaker-challenge) plays a short sequence of synthesised tones. Press the red button on the Uno or use Space to start and stop. The animation illustrates the tones. It does not measure the prototype’s volume.
+- [Music Playing Controller](project.html?project=music-playing-controller) uses the left joystick for the octave and the right for the note. Slide up or down or tap the triangles. Press the right stick to play, or hold it while changing the pitch. On a keyboard, use Left and Right for the octave, Up and Down for the note and Space to play. Drag the box horizontally or choose **See wiring** to turn it over. The wiring is an illustration.
 - [CHROMA*](project.html?project=games&game=chroma) opens the itch.io HTML5 player. [TLWLB](project.html?project=games&game=tlwlb) opens the YouTube playthrough. Direct links below each player stay available if a browser blocks embedded content. Normal deploys use the player IDs in `content.js`. Running the publishing workflow manually checks Justin’s itch.io pages for updated IDs and keeps the saved values if that check fails.
 
 ## Editing the site
@@ -36,7 +38,9 @@ Use `inProgress: true` to show TV static and tape while keeping a page accessibl
 
 ### Adding details and game previews
 
-Search [content.js](content.js) for `Add description` to find the unfinished text. Each `summary` gives the short introduction. The chess robot has five entries under **Mechanical assembly**. Each entry has a title, alt text and a caption. Use the `image` field for the photo path. **Software implementation** has a separate editable paragraph. Add entries to any project or game’s `sections` array for longer text and media.
+The draft descriptions live in [content.js](content.js). Find the project or game by title. Edit `summary` for the short introduction, the `paragraphs` in each section for the longer story, and `descriptions` for the WARG models. The game descriptions are starting points based on the titles and cover art. Check the game concepts and prototype details when you revise them.
+
+Keep the `instrument` fields on the controller and speaker entries to load their interactive demos. The chess robot has five entries under **Mechanical assembly**. Each entry has a title, alt text and a caption. Use the `image` field for the photo path. **Software implementation** has a separate editable paragraph. Add entries to any project or game’s `sections` array for longer text and media.
 
 To put photos or clips beside the introduction, add a `media` array next to `summary` on an individual project or game. The right column shows the project number, sections and media. Pages without demos, sections or media show an “Add description” placeholder. On phones the details stack below the summary. The Games menu uses that column for the six game tiles.
 
@@ -84,6 +88,7 @@ Replace [Justin-Tam-Resume.pdf](assets/Justin-Tam-Resume.pdf) to update the rés
 - [js/site.js](js/site.js) sets up shared navigation and links.
 - [js/portfolio.js](js/portfolio.js) handles the intro, contact controls and section changes.
 - [js/carousel.js](js/carousel.js) moves the project covers. [js/project.js](js/project.js) renders individual projects and games.
+- [js/instruments.js](js/instruments.js) manages the two sound demos. [js/sound.js](js/sound.js) creates Web Audio tones after a user action. [js/controller.js](js/controller.js), [js/speaker.js](js/speaker.js) and [js/circuits.js](js/circuits.js) draw the prototypes and handle the controls.
 - [js/workshop.js](js/workshop.js) controls the TV, gantry, skills screen and contact window.
 - [css](css/) contains the shared layout and styles for each screen.
 - [assets/scenes](assets/scenes/) contains the pixel backgrounds. [assets/lakeside.svg](assets/lakeside.svg) draws the robot and dock.

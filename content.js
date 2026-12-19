@@ -65,7 +65,8 @@ const games = [
     title: 'CHROMA*',
     cover: 'assets/games/chroma.webp',
     alt: 'Rainbow pixel lettering on a black background',
-    summary: 'Add description',
+    summary:
+      'I wanted CHROMA* to feel like switching on an old arcade cabinet. The title starts with chunky pixels and a sweep of colour against a black screen. You can play it here or open it on itch.io.',
     sections: [],
   },
   {
@@ -75,7 +76,8 @@ const games = [
     title: 'TLWLB',
     cover: 'assets/games/tlwlb.webp',
     alt: 'A red tree emerging from TV static',
-    summary: 'Add description',
+    summary:
+      'The Light We Leave Behind plays with how little light you need to recognise a place. A red tree comes through the static, and a few thin lines give the darkness a sense of depth. The walkthrough above shows the game in motion.',
     sections: [],
   },
   {
@@ -83,30 +85,51 @@ const games = [
     title: 'The Time Drifter',
     cover: 'assets/games/the-time-drifter.webp',
     alt: 'A pixel art runner with a purple scarf',
-    summary: 'Add description',
-    sections: [],
+    summary: 'A pixel art adventure about a traveller caught between different moments in time.',
+    sections: [
+      {
+        title: 'The traveller',
+        paragraphs: [
+          'My favourite detail is the long purple scarf. It gives the character a clear silhouette and makes the direction of travel easy to read, even at a tiny scale.',
+        ],
+      },
+    ],
   },
   {
     id: 'biome-run',
     title: 'Biome Run',
     cover: 'assets/games/biome-run.webp',
     alt: 'Biome Run lettering over a pink and gray course',
-    summary: 'Add description',
-    sections: [],
+    summary: 'A running game about finding a rhythm as the scenery and terrain change around you.',
+    sections: [
+      {
+        title: 'Reading the course',
+        paragraphs: [
+          'I wanted each area to feel different at a glance. Big shifts in colour help separate the path ahead from the scenery as you run.',
+        ],
+      },
+    ],
   },
   {
     id: 'prairie-jumper',
     title: 'Prairie Jumper',
     cover: 'assets/games/prairie-jumper.webp',
     alt: 'An orange pixel fox on a grassy platform',
-    summary: 'Add description',
-    sections: [],
+    summary: 'A little platformer about a fox hopping across the prairie.',
+    sections: [
+      {
+        title: 'Making the jump',
+        paragraphs: [
+          'The fox takes up just a few pixels. I used the bright orange coat and white tail tip to make it easy to follow against the green platforms, especially in midair.',
+        ],
+      },
+    ],
   },
   {
     id: 'azile',
     title: 'Azile',
     locked: true,
-    summary: 'Add description',
+    summary: 'A game I’m still working on. I’ll share more once there’s a build to play.',
     sections: [],
   },
 ];
@@ -155,7 +178,10 @@ const projects = [
       },
       {
         title: 'Software implementation',
-        paragraphs: ['Add description'],
+        paragraphs: [
+          'Both players choose their own moves. White moves by hand. For Black, I give the gantry a starting square and a destination, like d7 and d5.',
+          'My C++ code maps each file and rank to a position on the two axes. For a capture, the gripper has to clear the destination first. It takes the captured piece off the board, returns for the black piece and sets it down on the empty square.',
+        ],
         media: [],
       },
     ],
@@ -175,9 +201,9 @@ const projects = [
     title: 'WARG Designs',
     descriptions: {
       landingGear:
-        'I designed the landing gear in SolidWorks. The clamp connects the vertical tube to the drone frame, and a T-joint holds the horizontal skid.',
+        'I designed the landing gear in SolidWorks. Separate the assembly to see how the two halves of the clamp hold the vertical tube against the drone frame. At the bottom, a T-joint connects the tube to the skid.',
       escCase:
-        'I designed this two-piece case around the electronic speed controller (ESC). The openings in the cover leave space for the components on the board.',
+        'I designed a two-piece enclosure around the electronic speed controller (ESC). The base supports the board, and the cutouts in the lid give the taller components room. Turn the model over to see where the two halves meet.',
     },
     sections: [],
     cover: 'assets/projects/warg.webp',
@@ -187,18 +213,37 @@ const projects = [
   {
     id: 'speaker-challenge',
     title: 'Speaker Challenge',
-    sections: [],
+    instrument: 'speaker',
+    sections: [
+      {
+        title: 'One day and a little cardboard',
+        paragraphs: [
+          'The cardboard had to do two jobs. I needed a base to hold the speaker and enough material left over to make the opening wider at the top. The folds let me flare out the sides without adding another layer.',
+          'I cut the eyebrows and grin out of the scraps. The red button on the Arduino Uno plays a few test tones here. The waves show the timing of the sound, and the volume depends on your device.',
+        ],
+      },
+    ],
     cover: 'assets/projects/speaker.webp',
     alt: 'A handmade cardboard speaker with a grinning face and long eyebrows',
-    summary: 'Challenged to create the loudest speaker using Arduino components and cardboard.',
+    summary: 'I had one day and a limited supply of cardboard to make the loudest speaker I could.',
   },
   {
     id: 'music-playing-controller',
     title: 'Music Playing Controller',
-    sections: [],
+    instrument: 'music',
+    sections: [
+      {
+        title: 'Playing with two thumbs',
+        paragraphs: [
+          'I wanted to play a melody with the same grip I’d use for a game controller. I mounted two joysticks in cardboard, with a display between them so I could check the note before playing it.',
+          'The Arduino reads both sticks. My left thumb picks the octave. My right thumb selects a note and presses down to play it. Try holding a C and going up one octave. You’ll hear the pitch rise and see the frequency double on the display.',
+        ],
+      },
+    ],
     cover: 'assets/projects/music.webp',
     alt: 'A dual-joystick controller with a small display and exposed breadboard wiring',
-    summary: 'An earlier project using Arduino and joysticks to create music.',
+    summary:
+      'In high school, we had to build the most creative instrument we could. I made a joystick synthesizer.',
   },
   {
     id: '6-dof-robotic-arm',

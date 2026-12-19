@@ -144,13 +144,19 @@ function loadModels(page) {
   }
 }
 
+function projectDemo(item) {
+  if (item.instrument)
+    return `<section class="sound-demo" data-instrument="${item.instrument}" aria-label="Interactive sound demo">
+    <div class="sound-stage pending" role="status">Loading...</div>
+  </section>`;
+  if (item.id === 'xy-gantry-chess-robot')
+    return '<section class="chess-demo">Loading simulator...</section>';
+  if (item.id === 'warg-designs') return wargModels(item);
+  return '';
+}
+
 function projectDetails(item, isGame) {
-  const demo =
-    item.id === 'xy-gantry-chess-robot'
-      ? '<section class="chess-demo">Loading simulator...</section>'
-      : item.id === 'warg-designs'
-        ? wargModels(item)
-        : '';
+  const demo = projectDemo(item);
   const grid = item.games ? gameLibrary(item) : '';
   const player = item.itch ? gamePlayer(item) : '';
   const sections = item.sections?.map(projectSection).join('') || '';
@@ -164,7 +170,11 @@ function projectDetails(item, isGame) {
   });
 }
 
+let unmount;
+
 function renderProject(page) {
+  unmount?.();
+  unmount = null;
   const params = new URLSearchParams(location.search);
   const project = projects.find((item) => item.id === params.get('project'));
   if (project?.locked) {
@@ -204,6 +214,21 @@ function renderProject(page) {
         ${projectDetails(item, insideGames)}
       </div>
     </article>`;
+  if (item.instrument) {
+    const panel = page.querySelector('.sound-demo');
+    const version = release || 'local';
+    const demo =
+      item.instrument === 'music'
+        ? import(`./controller.js?v=${version}`)
+        : import(`./speaker.js?v=${version}`);
+    Promise.all([import(`./instruments.js?v=${version}`), demo])
+      .then(([{ mountInstrument }, { default: build }]) => {
+        if (panel.isConnected) unmount = mountInstrument(panel, build);
+      })
+      .catch(() => {
+        panel.textContent = 'The demo could not load. Refresh to try again.';
+      });
+  }
   if (item.games) enableGameGrid();
   if (item.id === 'warg-designs') loadModels(page);
   if (item.itch) page.querySelector('.expand')?.addEventListener('click', expandGame);
