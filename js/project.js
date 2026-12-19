@@ -145,12 +145,32 @@ function loadModels(page) {
 }
 
 function projectDemo(item) {
-  if (item.instrument)
-    return `<section class="sound-demo" data-instrument="${item.instrument}" aria-label="Interactive sound demo">
-    <div class="sound-stage pending" role="status">Loading...</div>
-  </section>`;
+  if (item.instrument) {
+    const music = item.instrument === 'music';
+    return `<section class="simulator sound-demo" aria-labelledby="instrument-title">
+      <h2 id="instrument-title">${music ? 'Synthesizer' : 'Speaker test'}</h2>
+      <p>${
+        music
+          ? 'Set the octave on the left. Slide the right stick to pick a note. Press or hold it to play.'
+          : 'Press the red button to play or stop the test tones.'
+      }</p>
+      <div class="machine sound-console">
+        <div class="readout" role="status">Loading...</div>
+        <div class="sound-stage"></div>
+      </div>
+      ${
+        music
+          ? `<div class="shortcuts">
+        <span><kbd>← →</kbd> Octave</span>
+        <span><kbd>↑ ↓</kbd> Note</span>
+        <span><kbd>Space</kbd> Play</span>
+      </div>`
+          : ''
+      }
+    </section>`;
+  }
   if (item.id === 'xy-gantry-chess-robot')
-    return '<section class="chess-demo">Loading simulator...</section>';
+    return '<section class="simulator chess-demo">Loading simulator...</section>';
   if (item.id === 'warg-designs') return wargModels(item);
   return '';
 }
@@ -215,7 +235,7 @@ function renderProject(page) {
       </div>
     </article>`;
   if (item.instrument) {
-    const panel = page.querySelector('.sound-demo');
+    const panel = page.querySelector('.sound-console');
     const version = release || 'local';
     const demo =
       item.instrument === 'music'

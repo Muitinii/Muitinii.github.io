@@ -11,7 +11,6 @@ function stick(type) {
     <button class="step up" aria-label="${octave ? 'Higher octave' : 'Higher note'}" data-step="1"></button>
     <button type="button" class="stick" aria-label="${octave ? 'Change octave' : 'Play note'}"
       aria-keyshortcuts="${octave ? 'ArrowLeft ArrowRight' : 'ArrowDown ArrowUp Space'}">
-      <span class="shaft"></span>
       <span class="cap"></span>
     </button>
     <button class="step down" aria-label="${octave ? 'Lower octave' : 'Lower note'}" data-step="-1"></button>
@@ -19,40 +18,28 @@ function stick(type) {
 }
 
 function controllerParts() {
-  return `<div class="sound-stage controller-stage">
-    <div class="turntable">
-      <div class="box">
-        <div class="case-face case-top"></div>
-        <div class="case-face case-bottom"></div>
-        <div class="case-face case-left"><div class="connector"></div></div>
-        <div class="case-face case-right"><div class="vents"></div></div>
-        <div class="case-face case-back">${backPanel()}</div>
-        <div class="case-face case-front">
-          <div class="readscreen">
-            <div class="lcd">
-              <output aria-live="polite" aria-label="Selected note"></output>
-              <div class="frequency"></div>
-              <svg viewBox="0 0 144 28" aria-hidden="true">
-                <path class="trace" d="M0 14H144"/>
-              </svg>
-            </div>
-          </div>
-          <div class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-          <img class="stamp" src="assets/tam.svg" alt="" draggable="false">
-          ${stick('octave')}
-          ${stick('note')}
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="sound-help">
-    <p class="turn-hint">Drag to turn the box.</p>
+  return `<div class="readout">
+    <span>Drag to rotate</span>
     <button type="button" class="flip">See wiring</button>
   </div>
-  <div class="playing-guide">
-    <p><b>Octave</b> <span>Move the left stick</span> <kbd>← →</kbd></p>
-    <p><b>Note</b> <span>Right stick up or down</span> <kbd>↑ ↓</kbd></p>
-    <p><b>Play</b> <span>Press or hold the right stick</span> <kbd>Space</kbd></p>
+  <div class="sound-stage controller-stage">
+    <div class="box">
+      <div class="case-face case-left"></div>
+      <div class="case-face case-right"></div>
+      <div class="case-face case-back" inert>${backPanel()}</div>
+      <div class="case-face case-front">
+        <div class="lcd">
+          <output aria-live="polite" aria-label="Selected note"></output>
+          <div class="frequency"></div>
+          <svg viewBox="0 0 144 28" aria-hidden="true">
+            <path class="trace" d="M0 14H144"/>
+          </svg>
+        </div>
+        <div class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        ${stick('octave')}
+        ${stick('note')}
+      </div>
+    </div>
   </div>
   <span class="audio-error" role="status" hidden>Audio is unavailable in this browser.</span>`;
 }
@@ -61,17 +48,19 @@ function turnBox(panel, stop) {
   const stage = panel.querySelector('.controller-stage');
   const box = stage.querySelector('.box');
   const face = stage.querySelector('.case-front');
+  const wiring = stage.querySelector('.case-back');
   const flip = panel.querySelector('.flip');
-  let angle = -10;
+  let angle = 0;
   let drag = null;
   let animation;
 
   function rotate(yaw) {
     angle = yaw;
     const back = Math.cos((angle * Math.PI) / 180) < 0;
-    box.style.transform = `rotateX(-13deg) rotateY(${angle}deg)`;
+    box.style.transform = `rotateY(${angle}deg)`;
     if (face.inert === back) return;
     face.inert = back;
+    wiring.inert = !back;
     flip.textContent = back ? 'See controls' : 'See wiring';
     if (back) stop();
   }
@@ -105,12 +94,12 @@ function turnBox(panel, stop) {
     if (event.pointerId !== drag?.id) return;
     drag = null;
     stage.classList.remove('turning');
-    const rest = Math.round((angle + 10) / 180) * 180 - 10;
+    const rest = Math.round(angle / 180) * 180;
     if (Math.abs(angle - rest) < 24 || Math.abs(angle - rest) > 55) turn(rest);
   });
   flip.addEventListener('click', () => {
     const rest = Math.round(angle / 180) * 180;
-    turn(rest + (face.inert ? -180 : 180) - 10);
+    turn(rest + (face.inert ? -180 : 180));
   });
   rotate(angle);
 }

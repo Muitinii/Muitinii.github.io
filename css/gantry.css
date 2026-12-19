@@ -1,12 +1,12 @@
-.chess-demo {
+.simulator {
   margin: 0 auto 2em;
   text-shadow: none;
 }
-.chess-demo h2 {
+.simulator h2 {
   color: #ffb349;
   font-size: clamp(32px, 3.4vw, 46px);
 }
-.chess-demo p {
+.simulator p {
   margin: 6px 0 14px;
   font-size: clamp(19px, 1.85vw, 26px);
   text-wrap: balance;
@@ -235,16 +235,16 @@
   padding: 0.2em;
 }
 @media (min-width: 701px) {
-  #project:has(.chess-demo) {
+  #project:has(.simulator) {
     padding-top: 1vh;
   }
-  #project:has(.chess-demo) .project-meta {
+  #project:has(.simulator) .project-meta {
     margin-bottom: 10px;
   }
-  .chess-demo h2 {
+  .simulator h2 {
     font-size: clamp(32px, 4.8vh, 46px);
   }
-  .chess-demo p {
+  .simulator p {
     font-size: clamp(19px, 2.85vh, 26px);
   }
 }
