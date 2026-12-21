@@ -454,8 +454,75 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   text-underline-offset: 0.16em;
   text-decoration-thickness: 1px;
 }
+.game-shots {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 1.5vw, 24px);
+  margin-top: clamp(20px, 3vh, 36px);
+}
+.game-shots > button {
+  display: block;
+  width: 100%;
+  border: 2px solid #776887;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #080716;
+  box-shadow: 0 4px #070612;
+  cursor: zoom-in;
+}
+.game-shots > button:is(:hover, :focus-visible) {
+  border-color: var(--mint);
+}
+.game-shots > button img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+html:has(.shot-viewer[open]) {
+  overflow: hidden;
+}
+.shot-viewer {
+  width: min(94vw, 1440px, (92dvh - 60px) * 16 / 9);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 2px solid #776887;
+  border-radius: 10px;
+  background: #100e23;
+  color: var(--cream);
+}
+.shot-viewer::backdrop {
+  background: #070513ed;
+}
+.shot-viewer > img {
+  width: 100%;
+  max-height: calc(92dvh - 60px);
+  object-fit: contain;
+  background: #050405;
+}
+.shot-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 56px;
+  position: relative;
+  font-size: 24px;
+}
+.shot-tools button {
+  padding: 12px;
+  color: var(--mint);
+}
+.shot-tools button:is(:hover, :focus-visible) {
+  color: var(--cream);
+}
+.shot-tools button:last-child {
+  position: absolute;
+  right: 5px;
+}
 @media (min-width: 941px) and (min-height: 650px) {
-  .cartridge:has(.game-player) .project-copy {
+  .cartridge:has(.game-player) .project-copy:not(:has(.game-shots)) {
     position: sticky;
     top: 28px;
   }

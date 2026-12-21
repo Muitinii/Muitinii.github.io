@@ -97,6 +97,61 @@ function gamePlayer(game) {
   </div>`;
 }
 
+function screenshotGallery(game) {
+  const buttons = game.screenshots.map((path, index) => {
+    const src = release ? `${path}?v=${release}` : path;
+    const label = `${game.title} screenshot ${index + 1}`;
+    return `<button type="button" aria-label="Enlarge ${label}" aria-haspopup="dialog">
+      <img loading="lazy" decoding="async" src="${src}" alt="${label}">
+    </button>`;
+  });
+  return `<section class="game-shots" aria-label="Screenshots">
+    ${buttons.join('')}
+    <dialog class="shot-viewer" aria-label="${game.title} screenshots">
+      <img alt="">
+      <div class="shot-tools">
+        <button type="button" aria-label="Previous screenshot" data-step="-1">${icon('left')}</button>
+        <span aria-live="polite"></span>
+        <button type="button" aria-label="Next screenshot" data-step="1">${icon('right')}</button>
+        <button type="button" aria-label="Close screenshot" autofocus>${icon('close')}</button>
+      </div>
+    </dialog>
+  </section>`;
+}
+
+function enableScreenshots(gallery) {
+  const viewer = gallery.querySelector('dialog');
+  const images = [...gallery.querySelectorAll('button > img')];
+  const full = viewer.querySelector('img');
+  const caption = viewer.querySelector('span');
+  let current = 0;
+  function show(index) {
+    current = (index + images.length) % images.length;
+    const image = images[current];
+    full.src = image.src;
+    full.alt = image.alt;
+    caption.textContent = `${current + 1} / ${images.length}`;
+  }
+  images.forEach((image, index) => {
+    image.parentElement.addEventListener('click', () => {
+      show(index);
+      viewer.showModal();
+    });
+  });
+  for (const button of viewer.querySelectorAll('[data-step]')) {
+    button.hidden = images.length < 2;
+    button.addEventListener('click', () => show(current + Number(button.dataset.step)));
+  }
+  viewer.querySelector('[autofocus]').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', (event) => {
+    if (event.target === viewer) viewer.close();
+  });
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+}
+
 function expandGame() {
   const frame = $('.game-player iframe');
   frame
@@ -232,6 +287,7 @@ function renderProject(page) {
         ${back}
         <h1 tabindex="-1">${item.title}</h1>
         ${intro ? `<p>${intro}</p>` : ''}
+        ${item.screenshots?.length ? screenshotGallery(item) : ''}
       </div>
       <div class="project-details">
         ${item.inProgress ? '<span class="progress">In progress</span>' : ''}
@@ -254,6 +310,7 @@ function renderProject(page) {
       });
   }
   if (item.games) enableGameGrid();
+  if (item.screenshots?.length) enableScreenshots(page.querySelector('.game-shots'));
   if (item.id === 'warg-designs') loadModels(page);
   if (item.itch) page.querySelector('.expand')?.addEventListener('click', expandGame);
   if (item.id === 'xy-gantry-chess-robot') {
@@ -304,7 +361,8 @@ function projectPage() {
       event.key !== 'Escape' ||
       event.repeat ||
       event.defaultPrevented ||
-      document.fullscreenElement
+      document.fullscreenElement ||
+      page.querySelector('dialog[open]')
     )
       return;
     $('.back').click();

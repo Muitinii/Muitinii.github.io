@@ -4,6 +4,7 @@ import os
 import re
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 
@@ -46,6 +47,69 @@ class GameDescription(HTMLParser):
             self.lines.append((self.heading, text))
         self.line.clear()
         self.heading = False
+
+
+class ScreenshotList(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.depth = 0
+        self.link = ""
+        self.lightbox = False
+        self.urls = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = (attrs.get("class") or "").split()
+        if tag == "div" and (self.depth or "screenshot_list" in classes):
+            self.depth += 1
+        if tag == "a":
+            self.link = attrs.get("href") or ""
+            self.lightbox = "data-image_lightbox" in attrs or "data-screenshot_id" in attrs
+        if tag != "img":
+            return
+        if not (self.depth or self.lightbox or "screenshot" in classes or "data-screenshot_id" in attrs):
+            return
+        for source in (self.link, attrs.get("data-src"), attrs.get("src")):
+            if not source:
+                continue
+            url = urlsplit(source)
+            if url.scheme == "https" and url.netloc == "img.itch.zone" and not url.query:
+                if source not in self.urls:
+                    self.urls.append(source)
+                break
+
+    def handle_endtag(self, tag):
+        if tag == "div" and self.depth:
+            self.depth -= 1
+        if tag == "a":
+            self.link = ""
+            self.lightbox = False
+
+
+def import_screenshots(game_id, page):
+    gallery = ScreenshotList()
+    gallery.feed(page)
+    paths = []
+    formats = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif"}
+    for index, url in enumerate(gallery.urls, start=1):
+        request = Request(url, headers={"User-Agent": "JustinTamPortfolio/1.0"})
+        try:
+            with urlopen(request, timeout=15) as response:
+                extension = formats.get(response.headers.get_content_type())
+                data = response.read(24 * 1024 * 1024 + 1)
+            if not extension or not data or len(data) > 24 * 1024 * 1024:
+                raise ValueError("Unsupported or oversized image")
+        except (OSError, ValueError) as error:
+            print(f"::warning::Could not import {game_id} screenshot {index} ({error}).")
+            continue
+        path = Path("assets/games") / game_id / f"screen-{index}.{extension}"
+        target = Path("public") / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        paths.append(path.as_posix())
+        print(f"Saved {path} from {url}")
+    print(f"::notice::Imported {len(paths)} of {len(gallery.urls)} {game_id} screenshots.")
+    return paths
 
 
 def read_guide(page):
@@ -110,7 +174,11 @@ def main():
     content = file.read_text()
     players = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
     for game_id, slug in [("chroma", "chroma"), ("tlwlb", "the-light-we-leave-behind")]:
-        content = refresh(content, game_id, fetch(slug), players)
+        page = fetch(slug)
+        content = refresh(content, game_id, page, players)
+        screenshots = import_screenshots(game_id, page)
+        if screenshots:
+            content += f"\ngames.find(game => game.id === '{game_id}').screenshots = {json.dumps(screenshots)};\n"
     file.write_text(content)
 
 

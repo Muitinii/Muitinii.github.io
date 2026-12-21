@@ -39,7 +39,7 @@ jobs:
           test -s public/index.html
           test -s public/project.html
           test -s public/assets/Justin-Tam-Resume.pdf
-      - name: Import game descriptions and instructions from itch.io
+      - name: Import game descriptions and screenshots from itch.io
         run: python3 scripts/game_embeds.py
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -240,8 +240,27 @@ jobs:
                       expect(link).to_have_text(itch)
                       expect(link).to_have_attribute("href", itch)
                       expect(link).to_have_attribute("target", "_blank")
+                      shots = page.locator(".project-copy > p + .game-shots > button > img")
+                      count = page.evaluate("i => games[i].screenshots?.length || 0", index)
+                      expect(shots).to_have_count(count)
+                      if count:
+                          for shot in shots.all():
+                              shot.scroll_into_view_if_needed()
+                              shot.evaluate("img => img.decode()")
+                          shots.first.click()
+                          viewer = page.locator(".shot-viewer[open]")
+                          expect(viewer).to_be_visible()
+                          if count > 1:
+                              page.keyboard.press("ArrowRight")
+                              expect(viewer.locator("img")).to_have_attribute("src", shots.nth(1).evaluate("img => img.src"))
+                          page.keyboard.press("Escape")
+                          expect(viewer).to_have_count(0)
+                          expect(page.locator("h1")).to_have_text(title)
+                          print(f"::notice::Verified {count} screenshots on {title}.")
+                      else:
+                          print(f"::warning::No screenshots available for {title}.")
                   else:
-                      expect(page.locator(".game-link")).to_have_count(0)
+                      expect(page.locator(".game-link, .game-shots")).to_have_count(0)
                   if page.locator(".game-player").count():
                       slug = page.evaluate("i => games[i].id", index)
                       expect(page.locator(".player-links a").first).to_have_attribute(
@@ -298,5 +317,16 @@ jobs:
               page.goto(site + "project.html?project=games&game=azile")
               expect(page).to_have_url(site + "project.html?project=games&v=" + version)
               expect(page.locator(".game-grid")).to_be_visible()
+              page.set_viewport_size({"width": 390, "height": 844})
+              for game in ("chroma", "tlwlb"):
+                  page.locator(f'a[data-game="{game}"]').click()
+                  shots = page.locator(".game-shots > button")
+                  if shots.count():
+                      assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                      shots.first.click()
+                      expect(page.locator(".shot-viewer[open]")).to_be_in_viewport(ratio=1)
+                      page.get_by_role("button", name="Close screenshot").click()
+                      expect(shots.first).to_be_focused()
+                  page.locator(".back").click()
               browser.close()
           PYTHON
