@@ -54,10 +54,16 @@ function projectMedia({ title, image, video, alt, caption }) {
   </figure>`;
 }
 
-function projectSection({ title, paragraphs = [], media = [] }) {
+function plainText(value) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function projectSection({ title, paragraphs = [], steps = [], media = [] }) {
+  const instructions = steps.map((step) => `<li>${plainText(step)}</li>`).join('');
   return `<section class="project-section">
-    <h2>${title}</h2>
-    ${paragraphs.map((text) => `<p>${text}</p>`).join('')}
+    <h2>${plainText(title)}</h2>
+    ${paragraphs.map((text) => `<p>${plainText(text)}</p>`).join('')}
+    ${instructions ? `<ol>${instructions}</ol>` : ''}
     ${media.map(projectMedia).join('')}
   </section>`;
 }
@@ -86,7 +92,9 @@ function gamePlayer(game) {
       ${video ? `<a href="https://www.youtube.com/watch?v=${video}" target="_blank" rel="noopener">YouTube ${icon('right')}</a>` : fullScreen}
     </div>
   </div>
-  ${description(game.summary)}`;
+  <div class="description-box game-story">
+    ${game.story.map((text) => `<p>${text}</p>`).join('')}
+  </div>`;
 }
 
 function expandGame() {
@@ -178,7 +186,13 @@ function projectDetails(item, isGame) {
   const media = item.media?.length
     ? `<div class="project-media">${item.media.map(projectMedia).join('')}</div>`
     : '';
-  if (demo || grid || player || sections || media) return demo + grid + player + sections + media;
+  const gameLink = item.itch
+    ? `<a class="game-link" href="${item.itch}" target="_blank" rel="noopener">
+        <span>${item.itch}</span> ${icon('right')}
+      </a>`
+    : '';
+  if (demo || grid || player || sections || media)
+    return demo + grid + player + sections + media + gameLink;
   return projectSection({
     title: isGame ? 'Game details' : 'Project details',
     paragraphs: ['Add description'],
@@ -211,21 +225,15 @@ function renderProject(page) {
     return;
   }
   const intro = item.intro || item.summary;
-  const collection = insideGames ? project.games : projects.filter((entry) => !entry.locked);
-  const index = collection.indexOf(item);
-  const number = (n) => String(n).padStart(2, '0');
   document.title = `${item.title} — ${fullName}`;
   page.innerHTML = `
-    <article class="cartridge${item.games ? ' game-library' : ''}">
+    <article class="cartridge${project.games ? ' game-page' : ''}${item.games ? ' game-library' : ''}">
       <div class="project-copy">
         ${back}
         <h1 tabindex="-1">${item.title}</h1>
-        ${intro && !item.itch ? `<p>${intro}</p>` : ''}
+        ${intro ? `<p>${intro}</p>` : ''}
       </div>
       <div class="project-details">
-        <div class="project-meta">
-          <span class="number">${insideGames ? 'Game' : 'Project'} ${number(index + 1)} / ${number(collection.length)}</span>
-        </div>
         ${item.inProgress ? '<span class="progress">In progress</span>' : ''}
         ${projectDetails(item, insideGames)}
       </div>

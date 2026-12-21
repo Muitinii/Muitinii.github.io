@@ -238,9 +238,6 @@
   #project:has(.simulator) {
     padding-top: 1vh;
   }
-  #project:has(.simulator) .project-meta {
-    margin-bottom: 10px;
-  }
   .simulator h2 {
     font-size: clamp(32px, 4.8vh, 46px);
   }

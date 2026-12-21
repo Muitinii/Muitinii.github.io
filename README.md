@@ -26,7 +26,7 @@ The side menu jumps to any section. System reduced motion settings turn off the 
 - [WARG Designs](project.html?project=warg-designs) shows two assemblies converted from SolidWorks to GLB for [Three.js](assets/vendor/three.LICENSE.txt). Both use [Meshoptimizer](assets/vendor/meshoptimizer.LICENSE.txt) compression. Edit `intro` for the caption beneath the title and `descriptions` for each assembly in [content.js](content.js). The drone cover and `summary` appear in the project carousel. Drag or use the arrow keys to rotate, use plus and minus to zoom, and choose **Separate** or **Assemble** to move the parts. Press Home with the viewer focused to restore the initial view. The [model files](assets/models/) include a WebP preview for browsers without WebGL. The part names in [js/warg.js](js/warg.js) match the nodes in each GLB and control how they move apart.
 - [Speaker Challenge](project.html?project=speaker-challenge) plays a short sequence of synthesised tones. Press the red button on the Uno or use Space to start and stop. The animation illustrates the tones. It does not measure the prototype’s volume.
 - [Music Playing Controller](project.html?project=music-playing-controller) uses the left joystick for the octave and the right for the note. Slide up or down or tap the triangles. Press the right stick to play, or hold it while changing the pitch. On a keyboard, use Left and Right for the octave, Up and Down for the note and Space to play. Drag the box horizontally or choose **See wiring** to turn it over. The wiring is an illustration.
-- [CHROMA*](project.html?project=games&game=chroma) opens the itch.io HTML5 player. [TLWLB](project.html?project=games&game=tlwlb) opens the YouTube playthrough. Direct links below each player stay available if a browser blocks embedded content. Normal deploys use the player IDs in `content.js`. Running the publishing workflow manually checks Justin’s itch.io pages for updated IDs and keeps the saved values if that check fails.
+- [CHROMA*](project.html?project=games&game=chroma) opens the itch.io HTML5 player. [TLWLB](project.html?project=games&game=tlwlb) opens the YouTube playthrough. Direct links below each player stay available if a browser blocks embedded content. The Pages build imports the public game descriptions and instructions from itch.io as plain text. It keeps the saved sections if itch.io is unavailable. Running the publishing workflow manually also checks for updated player IDs.
 
 ## Editing the site
 
@@ -38,11 +38,13 @@ Use `inProgress: true` to show TV static and tape while keeping a page accessibl
 
 ### Adding details and game previews
 
-The draft descriptions live in [content.js](content.js). Find the project or game by title. Edit `summary` for the short introduction, the `paragraphs` in each section for the longer story, and `descriptions` for the WARG models. The game descriptions are starting points based on the titles and cover art. Check the game concepts and prototype details when you revise them.
+Find the project or game by title in [content.js](content.js). Each project’s `summary` appears on the carousel. Use `intro` for a longer introduction on its own page, as in Games and WARG Designs. Individual games use `summary` beneath the title.
+
+CHROMA* and TLWLB each have a `story` array for the paragraphs below the player. In `sections`, use `paragraphs` for the local game description and `steps` for numbered instructions. These also serve as a fallback for the itch.io import. The `itch` URL appears beneath the game details and in the player controls. Both links open the game’s itch.io page in a new tab.
 
 Keep the `instrument` fields on the controller and speaker entries to load their interactive demos. The chess robot has five entries under **Mechanical assembly**. Each entry has a title, alt text and a caption. Use the `image` field for the photo path. **Software implementation** has a separate editable paragraph. Add entries to any project or game’s `sections` array for longer text and media.
 
-To put photos or clips beside the introduction, add a `media` array next to `summary` on an individual project or game. The right column shows the project number, sections and media. Pages without demos, sections or media show an “Add description” placeholder. On phones the details stack below the summary. The Games menu uses that column for the six game tiles.
+To put photos or clips beside the introduction, add a `media` array next to `summary` on an individual project or game. The right column shows the demo, sections and media. Pages without demos, sections or media show an “Add description” placeholder. On phones the details stack below the summary. The Games menu uses that column for the six game tiles.
 
 ```js
 media: [

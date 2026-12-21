@@ -66,8 +66,27 @@ const games = [
     cover: 'assets/games/chroma.webp',
     alt: 'Rainbow pixel lettering on a black background',
     summary:
-      'I wanted CHROMA* to feel like switching on an old arcade cabinet. The title starts with chunky pixels and a sweep of colour against a black screen. You can play it here or open it on itch.io.',
-    sections: [],
+      "This is one of the games I am most proud of. It was made in 3 days for the University of Toronto's annual game jam where we won first place! Here is a playable view of the game as well as some details on how to play and how it was made.",
+    story: [
+      'This game was heavily inspired by Balatro, an award-winning roguelike that many people enjoy. We decided to go for a retro arcade feel, and since the theme of the game jam was color, we decided to make a game where you try to match random colors as closely as possible to earn the highest score.',
+      'Going for maximal dopamine hits, bright colors and ability effects were added. Of course, it is impossible for two people to create it all from scratch, so codex was used in assistance. The entire project was developed in Godot since it is the easiest for 2D implementation, and music was made by us. Have a go at it above!',
+    ],
+    sections: [
+      {
+        title: 'About the game',
+        paragraphs: [
+          'CHROMA* is a color-matching arcade game. Each round gives you a random target color. The closer your match, the higher your score.',
+        ],
+      },
+      {
+        title: 'How to play',
+        steps: [
+          'Look at the target color and try to recreate it.',
+          'Submit your match to see how close you got.',
+          'Try to beat your score as the target color changes.',
+        ],
+      },
+    ],
   },
   {
     id: 'tlwlb',
@@ -77,15 +96,37 @@ const games = [
     cover: 'assets/games/tlwlb.webp',
     alt: 'A red tree emerging from TV static',
     summary:
-      'The Light We Leave Behind plays with how little light you need to recognise a place. A red tree comes through the static, and a few thin lines give the darkness a sense of depth. The walkthrough above shows the game in motion.',
-    sections: [],
+      'TLWLB stands for "The Light We Leave Behind." This project was made for Queens University\'s game jam with one of my friends, where the theme was "Chain Reactions".  Here is a video preview of the gameplay as well as more details about the game.',
+    story: [
+      'Originally starting as a horror game idea of moving through a forest through lidar sensing, we slowly realised that the game was not scary at all. We then pivoted to a puzzle game where the player has to connect to three different points on the map through a chain reactions of pulses.',
+      "The player places down trees to transport pulses from an origin tree into the darkness, where natural trees can be detected and light a path through the darkness. The player's goal is to eventually find and connect three ancient trees to the origin in the quickest time possible.",
+      "Our goal in this game was to make the player feel lost and scared to wander in the dark, as obstacles and the dark will end the player's run. Although the game is messy and takes patience to understand, I feel like it was still a success in achieving our design.",
+      'The programming is also assisted by codex and the game was created in Godot, an engine we are familiar with. Assets were open source and all music and sounds were made by us.',
+    ],
+    sections: [
+      {
+        title: 'About the game',
+        paragraphs: [
+          'The Light We Leave Behind is a puzzle game set in a dark forest. Pulses of light pass from tree to tree, revealing the path to three ancient trees.',
+        ],
+      },
+      {
+        title: 'How to play',
+        steps: [
+          'Start at the origin tree and follow its pulse.',
+          'Place trees to carry the pulse farther into the forest and reveal nearby trees.',
+          'Avoid obstacles and stay in the light. Connect all three ancient trees to the origin as quickly as you can.',
+        ],
+      },
+    ],
   },
   {
     id: 'the-time-drifter',
     title: 'The Time Drifter',
     cover: 'assets/games/the-time-drifter.webp',
     alt: 'A pixel art runner with a purple scarf',
-    summary: 'A pixel art adventure about a traveller caught between different moments in time.',
+    summary:
+      'The Time Drifter is one of the first entries me and my friend made for a game jam. This game was made for University of Waterloo\'s fall game jam, where the theme was "Drift/Drifting". We thought about a character drifting through time while slaying enemies, so this was the result. Since we started late, this game was made within a day (As we both had tests to prepare for). Here is a preview of the game as well as more details.',
     sections: [
       {
         title: 'The traveller',
@@ -133,6 +174,15 @@ const games = [
     sections: [],
   },
 ];
+
+function applyGuide(id, sections) {
+  const game = games.find((item) => item.id === id);
+  const [overview, instructions] = game.sections;
+  if (sections[0].title === instructions.title) sections.unshift(overview);
+  if (!sections.some((section) => section.title === instructions.title))
+    sections.push(instructions);
+  game.sections = sections;
+}
 
 const projects = [
   {
@@ -195,6 +245,8 @@ const projects = [
     cover: 'assets/projects/games.webp',
     alt: 'A red tree against a dark field of static',
     summary: 'I make games occasionally. Check them out here!',
+    intro:
+      'Over the years, game development has always been a hobby of mine. Some of my earlier games include Biome Run, Prairie Jumper, and The Time Drifter, all being experimental little projects of mine. After going to Waterloo, me and my friend decided to make two games together, being CHROMA* and TLWLB, both available on itch.io. Click each on the right for more details!',
   },
   {
     id: 'warg-designs',

@@ -53,23 +53,12 @@ body::before {
     0 3px #0c091e,
     0 0 5px #0c091e;
 }
-.project-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 14px;
-  min-height: 44px;
-}
-.back,
-.project-meta {
-  margin-bottom: clamp(32px, 6.5vh, 88px);
-}
 .back {
   display: inline-flex;
   gap: 8px;
   align-items: center;
   min-height: 44px;
+  margin-bottom: clamp(32px, 6.5vh, 88px);
   font-size: clamp(22px, 3vh, 29px);
 }
 .back .icon {
@@ -80,12 +69,6 @@ body::before {
 }
 .back:hover .icon {
   translate: -4px;
-}
-.number {
-  font-size: clamp(21px, 2vw, 30px);
-  color: #7decdb;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
 }
 h1 {
   margin: 0.15em 0 0.32em;
@@ -158,13 +141,34 @@ figcaption {
 }
 .game-library {
   align-items: center;
-  grid-template-columns: 1fr min(65%, max(390px, calc(116dvh - 210px)));
+  grid-template-columns: minmax(0, 1fr) min(56%, max(390px, 98dvh));
+  gap: clamp(30px, 4vw, 58px);
 }
-.game-library .project-meta {
-  margin-bottom: clamp(10px, 1.8dvh, 20px);
+.game-page .back {
+  margin-bottom: clamp(8px, 1.5vh, 20px);
 }
-.game-library .number {
-  padding-left: 5px;
+.game-page h1 {
+  margin-block: 0.08em 0.2em;
+}
+.game-page .project-copy {
+  align-self: start;
+}
+.game-page .project-copy > p {
+  font-size: clamp(21px, min(2.05vw, 3.15vh), 28px);
+  line-height: 1.16;
+}
+@media (min-width: 701px) and (orientation: landscape) {
+  #project:has(.game-library) {
+    align-items: start;
+  }
+  .game-library {
+    margin-block: clamp(0px, 25dvh - 190px, 5dvh);
+  }
+}
+@media (max-height: 680px), (max-width: 940px) {
+  body:has(.game-page)::before {
+    --shade: linear-gradient(#100c2414 25%, #100c24b5 70%, #100c2490 85%, #100c2433);
+  }
 }
 .game-grid {
   --columns: 3;
@@ -240,12 +244,6 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   .back {
     margin-bottom: 3dvh;
   }
-  .project-meta {
-    margin-bottom: 8px;
-  }
-  .game-library .number {
-    padding-left: 0;
-  }
   h1 {
     font-size: clamp(46px, 15vw, 74px);
   }
@@ -253,17 +251,13 @@ a.game-tile:is(:hover, :focus-visible) .icon {
     padding-block: 0 max(16px, 2dvh);
   }
   .game-library {
-    gap: 1dvh;
-  }
-  .game-library .project-meta {
-    min-height: 28px;
-    margin-bottom: 12px;
+    gap: 2.5dvh;
   }
   .game-library .back {
     margin-bottom: 1dvh;
   }
   .game-library .project-details {
-    width: min(100%, max(206px, calc(51dvh - 130px)));
+    width: min(100%, max(268px, calc(51dvh - 100px)));
     justify-self: center;
   }
   .game-grid {
@@ -276,7 +270,6 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   }
   .game-library .project-copy > p {
     font-size: clamp(19px, 5.3vw, 24px);
-    text-wrap: balance;
     margin: 0;
   }
   .game-caption {
@@ -291,13 +284,6 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   .game-library .back {
     min-height: 36px;
     margin-bottom: 0;
-  }
-  .game-library .project-meta {
-    min-height: 20px;
-    margin-bottom: 6px;
-  }
-  .game-library .number {
-    font-size: 18px;
   }
   .game-library .game-caption {
     padding: 0.25em 0.3em;
@@ -328,12 +314,7 @@ a.game-tile:is(:hover, :focus-visible) .icon {
     font-size: clamp(14px, 12.3cqw, 24px);
     padding: 0.3em;
   }
-  .game-library .project-meta {
-    min-height: 26px;
-    margin-bottom: 6px;
-  }
-  .back,
-  .project-meta {
+  .back {
     margin-bottom: 2vh;
   }
   .project-section {
@@ -348,8 +329,8 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   h1 {
     font-size: min(6.8vw, 12dvh);
   }
-  .number,
-  .project-copy > p {
+  .project-copy > p,
+  .game-page .project-copy > p {
     font-size: 18px;
   }
 }
@@ -371,10 +352,7 @@ a.game-tile:is(:hover, :focus-visible) .icon {
 .cartridge:has(.assemblies, .game-player) h1 {
   font-size: clamp(52px, 6.3vw, 96px);
 }
-.cartridge:has(.game-player) .project-meta {
-  margin-bottom: 16px;
-}
-.cartridge:has(.assemblies, .game-player) .back {
+.cartridge:has(.assemblies) .back {
   margin-bottom: clamp(12px, 3.5vh, 42px);
 }
 .game-player {
@@ -424,12 +402,64 @@ a.game-tile:is(:hover, :focus-visible) .icon {
 .player-links :is(a, button):hover {
   color: var(--cream);
 }
-.player-links .icon {
+.player-links .icon,
+.game-link .icon {
+  flex-shrink: 0;
   width: 0.75em;
   height: 0.75em;
   transform: rotate(-45deg);
 }
 
+.game-story {
+  margin-bottom: 1em;
+}
+.game-story p + p {
+  margin-top: 0.75em;
+}
+.game-story ~ .project-section {
+  background: #141128e8;
+  padding-inline: clamp(14px, 2vw, 28px);
+}
+.project-section ol {
+  padding-left: 1.5em;
+  margin: 0.6em 0 0;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.15;
+}
+.project-section li + li {
+  margin-top: 0.4em;
+}
+.project-section li::marker {
+  color: var(--mint);
+}
+.game-link {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.75em clamp(14px, 2vw, 28px);
+  border-top: 1px solid #ffebbc50;
+  border-radius: 0 0 8px 8px;
+  background: #100e23;
+  color: var(--mint);
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.game-link:is(:hover, :focus-visible) {
+  color: var(--cream);
+}
+.game-link span {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: 1px;
+}
+@media (min-width: 941px) and (min-height: 650px) {
+  .cartridge:has(.game-player) .project-copy {
+    position: sticky;
+    top: 28px;
+  }
+}
 @media (min-width: 701px) {
   .cartridge:has(.assemblies, .chess-demo) .project-copy {
     position: sticky;
@@ -451,9 +481,6 @@ a.game-tile:is(:hover, :focus-visible) .icon {
 }
 .cartridge:has(.assemblies) h1 {
   font-size: min(5.7vw, 90px, 11.5vh);
-}
-.cartridge:has(.assemblies) .project-meta {
-  margin-bottom: 6px;
 }
 .cartridge:has(.assemblies) .project-copy > p {
   font: 400 clamp(28px, 2.48vw, 40px)/1.06 var(--pixel);
@@ -554,13 +581,12 @@ a.game-tile:is(:hover, :focus-visible) .icon {
     font-size: clamp(48px, 12vw, 80px);
     margin: 0 0 12px;
   }
-  .cartridge:has(.assemblies, .game-player) .back,
-  .cartridge:has(.assemblies, .game-player) .project-meta {
+  .cartridge:has(.assemblies, .game-player) .back {
     min-height: 30px;
     margin: 0 0 6px;
   }
-  .cartridge:has(.game-player) {
-    gap: 0;
+  .cartridge:has(.game-player) .project-copy > p {
+    font-size: clamp(20px, 5.4vw, 26px);
   }
   .model-tools {
     gap: 5px;
@@ -589,9 +615,6 @@ a.game-tile:is(:hover, :focus-visible) .icon {
 @media (max-height: 520px) and (orientation: landscape) {
   .cartridge:has(.assemblies, .game-player) h1 {
     font-size: min(6vw, 12dvh);
-  }
-  .cartridge:has(.assemblies, .game-player) .project-meta {
-    margin-bottom: 6px;
   }
   .cartridge:has(.assemblies) .project-copy > p {
     font-size: clamp(22px, 2.9vw, 26px);

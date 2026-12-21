@@ -39,8 +39,7 @@ jobs:
           test -s public/index.html
           test -s public/project.html
           test -s public/assets/Justin-Tam-Resume.pdf
-      - name: Refresh official itch.io game and video embeds
-        if: github.event_name == 'workflow_dispatch'
+      - name: Import game descriptions and instructions from itch.io
         run: python3 scripts/game_embeds.py
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -131,7 +130,7 @@ jobs:
               expect(page.locator("h1")).to_have_text(projects[0])
               expect(page.locator(".project-copy p")).to_have_text(summaries[0])
               expect(page.locator(".project-copy > :not(.back, h1, p)")).to_have_count(0)
-              expect(page.locator(".project-details .number")).to_be_visible()
+              expect(page.locator(".project-meta, .project-details .number")).to_have_count(0)
               expect(page.locator(".next-project, .art, .project-copy > img")).to_have_count(0)
               expect(page.locator(".board button")).to_have_count(64)
               assembly = page.locator(".project-section").filter(has_text="Mechanical assembly")
@@ -212,6 +211,9 @@ jobs:
 
               page.on("response", record_player)
               page.goto(site + "project.html?project=games")
+              expect(page.locator(".project-copy > p")).to_have_text(
+                  page.evaluate("projects.find(project => project.id === 'games').intro")
+              )
               tiles = page.locator(".game-tile")
               titles = page.evaluate("games.map(game => game.title)")
               expect(tiles).to_have_count(len(titles))
@@ -227,11 +229,29 @@ jobs:
                       continue
                   tile.click()
                   expect(page.locator("h1")).to_have_text(title)
-                  expect(page.locator(".next-game")).to_have_count(0)
+                  expect(page.locator(".next-game, .project-meta, .project-details .number")).to_have_count(0)
+                  expect(page.locator(".project-copy > p")).to_have_text(
+                      page.evaluate("i => games[i].summary", index)
+                  )
+                  itch = page.evaluate("i => games[i].itch || null", index)
+                  expect(page.locator(".project-details a[download]")).to_have_count(0)
+                  if itch:
+                      link = page.locator(".game-link:last-child")
+                      expect(link).to_have_text(itch)
+                      expect(link).to_have_attribute("href", itch)
+                      expect(link).to_have_attribute("target", "_blank")
+                  else:
+                      expect(page.locator(".game-link")).to_have_count(0)
                   if page.locator(".game-player").count():
                       slug = page.evaluate("i => games[i].id", index)
                       expect(page.locator(".player-links a").first).to_have_attribute(
                           "href", page.evaluate("i => games[i].itch", index)
+                      )
+                      expect(page.locator(".game-story p")).to_have_text(
+                          page.evaluate("i => games[i].story", index)
+                      )
+                      expect(page.locator(".project-section h2")).to_have_text(
+                          page.evaluate("i => games[i].sections.map(section => section.title)", index)
                       )
                       player = page.locator(".game-player iframe")
                       expect(player).to_be_visible()
