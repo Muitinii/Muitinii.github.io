@@ -3,15 +3,34 @@ body {
   color: var(--cream);
 }
 body::before {
+  --scene: url(../assets/scenes/pier.png);
+  --shade: linear-gradient(90deg, transparent 24%, #100c2470 36%, #100c2499 68%, #100c2466);
   content: '';
   position: fixed;
   inset: 0;
   background:
-    linear-gradient(90deg, #100d25db, #100d2580 52%, #100d2569 85%),
-    linear-gradient(#08071942 20%, #0c0b217a 85%),
-    var(--night) center 20% / cover;
+    var(--shade),
+    var(--scene) 22% bottom / cover;
   image-rendering: pixelated;
   z-index: -1;
+}
+@media (max-aspect-ratio: 7/5) {
+  body::before {
+    --scene: url(../assets/scenes/pier-mid.png);
+    --shade: linear-gradient(90deg, #100c2414 20%, #100c2499 80%);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  body::before {
+    --scene: url(../assets/scenes/pier-tall.png);
+    --shade: linear-gradient(#100c2414, #100c245c 50%, #100c249c 85%, #100c244d);
+    background-position: center bottom;
+  }
+}
+@media (min-aspect-ratio: 11/5) {
+  body::before {
+    background-size: 100% 100%;
+  }
 }
 .site-header {
   position: relative;
@@ -30,7 +49,9 @@ body::before {
 .project-copy,
 .project-details {
   min-width: 0;
-  text-shadow: 0 3px #0c091e;
+  text-shadow:
+    0 3px #0c091e,
+    0 0 5px #0c091e;
 }
 .project-meta {
   display: flex;
@@ -199,11 +220,6 @@ a.game-tile:is(:hover, :focus-visible) {
 a.game-tile:is(:hover, :focus-visible) .icon {
   color: inherit;
 }
-@media (min-width: 701px), (orientation: landscape) {
-  body:has(.game-library)::before {
-    transform: scaleX(-1);
-  }
-}
 @media (max-width: 940px) and (orientation: portrait) {
   .game-grid {
     --columns: 2;
@@ -213,11 +229,6 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   }
 }
 @media (max-width: 700px) and (orientation: portrait) {
-  body::before {
-    background-image: linear-gradient(#0e0b2166 14%, #0e0b21bb 54%, #0e0b2177), var(--night);
-    background-size: cover;
-    background-position: center 20%;
-  }
   #project {
     padding: 1.5dvh 7px 44px;
     max-width: 490px;
@@ -297,6 +308,9 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   #project {
     padding-block: 0 22px;
   }
+  body::before {
+    --shade: linear-gradient(#100c2422 15%, #100c24aa 68%, #100c2444);
+  }
   .cartridge {
     grid-template-columns: 54% minmax(0, 1fr);
     gap: 4vw;
@@ -357,7 +371,7 @@ a.game-tile:is(:hover, :focus-visible) .icon {
 .cartridge:has(.assemblies, .game-player) h1 {
   font-size: clamp(52px, 6.3vw, 96px);
 }
-.cartridge:has(.assemblies, .game-player) .project-meta {
+.cartridge:has(.game-player) .project-meta {
   margin-bottom: 16px;
 }
 .cartridge:has(.assemblies, .game-player) .back {
@@ -422,18 +436,6 @@ a.game-tile:is(:hover, :focus-visible) .icon {
     top: 36px;
   }
 }
-.full-drone {
-  margin-bottom: 20px;
-  border-radius: 10px;
-  border: 2px solid #968da2;
-  overflow: hidden;
-}
-.full-drone img {
-  width: 100%;
-  aspect-ratio: 1.93;
-  object-fit: cover;
-  object-position: 50% 53%;
-}
 .description-box {
   font-size: clamp(22px, 2.1vw, 29px);
   line-height: 1.17;
@@ -444,9 +446,17 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   margin-top: 22px;
   text-shadow: none;
 }
-.assemblies > p {
-  margin-bottom: 16px;
-  font-size: clamp(20px, 2vw, 27px);
+.cartridge:has(.assemblies) {
+  grid-template-columns: minmax(0, 1fr) 61%;
+}
+.cartridge:has(.assemblies) h1 {
+  font-size: min(5.7vw, 90px, 11.5vh);
+}
+.cartridge:has(.assemblies) .project-meta {
+  margin-bottom: 6px;
+}
+.cartridge:has(.assemblies) .project-copy > p {
+  font: 400 clamp(28px, 2.48vw, 40px)/1.06 var(--pixel);
 }
 .assembly {
   margin-bottom: 2em;
@@ -526,9 +536,6 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   color: #181527;
 }
 
-.assemblies:not(:has(.assembly:not(.unavailable))) > p {
-  display: none;
-}
 @media (max-width: 940px) and (orientation: portrait), (max-width: 680px) {
   #project:has(.assemblies, .game-player) {
     width: calc(100% - 2 * var(--gutter));
@@ -585,6 +592,9 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   }
   .cartridge:has(.assemblies, .game-player) .project-meta {
     margin-bottom: 6px;
+  }
+  .cartridge:has(.assemblies) .project-copy > p {
+    font-size: clamp(22px, 2.9vw, 26px);
   }
   .model-space {
     width: 100%;

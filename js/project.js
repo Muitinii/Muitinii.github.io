@@ -101,13 +101,12 @@ function assembly(id, name, text) {
   return `<section class="assembly" data-assembly="${id}">
     <h2>${name}</h2>
     <div class="model-space">
-      <img class="model-poster" src="assets/models/${id}.webp" alt="${name} assembly">
-      <canvas tabindex="0" aria-label="${name}. Drag or use arrow keys to rotate. Plus and minus zoom."></canvas>
+      <img class="model-poster" src="assets/models/${id}.webp?v=${release || 'local'}" alt="${name} assembly">
+      <canvas tabindex="0" aria-label="${name}. Drag or use arrow keys to rotate. Plus and minus zoom. Home restores the view."></canvas>
       <span class="model-status">Loading 3D view...</span>
     </div>
     <div class="model-tools">
       <button data-separate aria-pressed="false">Separate</button>
-      <button data-reset>Reset</button>
       <button data-zoom="1.2" aria-label="Zoom out">−</button>
       <button data-zoom="0.83" aria-label="Zoom in">+</button>
     </div>
@@ -117,10 +116,6 @@ function assembly(id, name, text) {
 
 function wargModels(project) {
   return `<div class="assemblies">
-    <figure class="full-drone">
-      <img src="${project.cover}" alt="${project.alt}" fetchpriority="high">
-    </figure>
-    <p>Drag a model to rotate it.</p>
     ${assembly('landing-gear', 'Landing gear', project.descriptions.landingGear)}
     ${assembly('esc-case', 'ESC case', project.descriptions.escCase)}
   </div>`;
@@ -215,6 +210,7 @@ function renderProject(page) {
     page.innerHTML = `<div>${back}<h1>${insideGames ? 'Game' : 'Project'} not found</h1></div>`;
     return;
   }
+  const intro = item.intro || item.summary;
   const collection = insideGames ? project.games : projects.filter((entry) => !entry.locked);
   const index = collection.indexOf(item);
   const number = (n) => String(n).padStart(2, '0');
@@ -224,7 +220,7 @@ function renderProject(page) {
       <div class="project-copy">
         ${back}
         <h1 tabindex="-1">${item.title}</h1>
-        ${item.summary && !item.itch ? `<p>${item.summary}</p>` : ''}
+        ${intro && !item.itch ? `<p>${intro}</p>` : ''}
       </div>
       <div class="project-details">
         <div class="project-meta">

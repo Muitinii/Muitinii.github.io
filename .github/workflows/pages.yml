@@ -156,15 +156,22 @@ jobs:
               expect(page.locator(".description h3")).to_have_text(projects[0])
 
               page.goto(site + f"project.html?project=warg-designs&v={version}")
-              expect(page.locator(".full-drone img")).to_be_visible()
-              expect(page.locator(".assembly .description-box")).to_have_count(2)
+              expect(page.locator(".project-copy > p")).to_have_text(
+                  page.evaluate("projects.find(project => project.id === 'warg-designs').intro")
+              )
+              expect(page.locator(".assemblies img:not(.model-poster), [data-reset]")).to_have_count(0)
+              expect(page.locator(".assembly .description-box")).to_have_text(
+                  page.evaluate("Object.values(projects.find(project => project.id === 'warg-designs').descriptions)")
+              )
               expect(page.locator(".assembly h2")).to_have_text(["Landing gear", "ESC case"])
               expect(page.locator(".assembly.ready, .assembly.unavailable")).to_have_count(2, timeout=20000)
               for view in page.locator(".assembly").all():
                   if view.locator("canvas").is_visible():
                       view.locator("[data-separate]").click()
                       expect(view.locator("[data-separate]")).to_have_text("Assemble")
-                      view.locator("[data-reset]").click()
+                      view.locator("canvas").press("ArrowRight")
+                      view.locator("[data-zoom]").last.click()
+                      view.locator("[data-separate]").click()
                       expect(view.locator("[data-separate]")).to_have_text("Separate")
                   else:
                       expect(view.locator(".model-poster")).to_be_visible()

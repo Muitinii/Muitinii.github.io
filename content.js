@@ -199,11 +199,13 @@ const projects = [
   {
     id: 'warg-designs',
     title: 'WARG Designs',
+    intro:
+      "These are some of the components modelled in SolidWorks for Waterloo's WARG design team. Separate and rotate to look from different perspectives.",
     descriptions: {
       landingGear:
-        'I designed the landing gear in SolidWorks. Separate the assembly to see how the two halves of the clamp hold the vertical tube against the drone frame. At the bottom, a T-joint connects the tube to the skid.',
+        "I designed a landing gear for a draft competition drone in Waterloo's WARG design team. Two halves of a clamp hold against the drone's frame while a slanted design connects the tube to the skid. The connecting component between is weaker to ensure it would break on a hard crash.",
       escCase:
-        'I designed a two-piece enclosure around the electronic speed controller (ESC). The base supports the board, and the cutouts in the lid give the taller components room. Turn the model over to see where the two halves meet.',
+        'This two piece enclosure is made to securely hold the electronic speed controller while allowing air flow. The base supports the board, and extra room in between allows for easy wiring.',
     },
     sections: [],
     cover: 'assets/projects/warg.webp',

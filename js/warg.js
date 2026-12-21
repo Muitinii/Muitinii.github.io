@@ -4,6 +4,7 @@ import {
   PerspectiveCamera,
   Scene,
   Vector3,
+  Box3,
   HemisphereLight,
   DirectionalLight,
   OrbitControls,
@@ -12,25 +13,47 @@ import {
 
 const assemblies = {
   'landing-gear': {
-    camera: [0.58, 0.34, 1],
-    distance: 0.65,
+    camera: [0.64, 0.36, 1],
+    fov: 24,
+    distance: 0.79,
+    separatedDistance: 1.415,
     offsets: {
-      MountingClampUpper: [0, 0.063, 0],
-      MountingClampLower: [0, 0.038, 0],
-      WeakNeckSocket: [0, 0.021, 0],
-      TubeTJoint: [0, -0.03, 0],
-      HorizontalTube: [0, -0.083, 0],
+      MountingClampUpper: [0, 0.106, -0.012],
+      MountingClampLower: [0, 0.066, -0.012],
+      NewWeakNeckSocket: [0, 0.042, -0.011],
+      TubeTJoint: [0, -0.05, 0.013],
+      Skid: [0, -0.114, 0.013],
+      HorizontalTubeSupport1: [-0.046, -0.114, 0.013],
+      HorizontalTubeSupport2: [0.046, -0.114, 0.013],
     },
   },
   'esc-case': {
     camera: [0.66, 0.36, 1],
+    fov: 32,
     distance: 0.16,
+    separatedDistance: 0.224,
     offsets: {
       ESCCaseUpper: [0, 0, 0.034],
       ESCCaseLower: [0, 0, -0.034],
     },
   },
 };
+
+function corners(model) {
+  const points = [];
+  for (const part of model.children) {
+    const { min, max } = new Box3().setFromObject(part);
+    for (const x of [min.x, max.x]) {
+      for (const y of [min.y, max.y]) {
+        for (const z of [min.z, max.z]) {
+          const offset = new Vector3(x, y, z).sub(part.position);
+          points.push({ offset, position: part.position });
+        }
+      }
+    }
+  }
+  return points;
+}
 
 export async function mount(viewer, data) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -42,7 +65,7 @@ export async function mount(viewer, data) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
   const scene = new Scene();
-  const camera = new PerspectiveCamera(32, 1, 0.002, 5);
+  const camera = new PerspectiveCamera(settings.fov, 1, 0.002, 5);
   camera.position.set(...settings.camera).setLength(settings.distance);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
@@ -59,7 +82,24 @@ export async function mount(viewer, data) {
     return { part, origin: part.position.clone(), vector: new Vector3(...delta) };
   });
 
-  const draw = () => renderer.render(scene, camera);
+  const bounds = corners(model);
+  const point = new Vector3();
+  const rotation = camera.quaternion.clone();
+  const halfHeight = Math.tan((settings.fov * Math.PI) / 360) * 0.93;
+  let amount = 0;
+  let scale = 1;
+  function draw() {
+    rotation.copy(camera.quaternion).invert();
+    let distance = settings.distance + (settings.separatedDistance - settings.distance) * amount;
+    for (const { offset, position } of bounds) {
+      point.copy(position).add(offset).applyQuaternion(rotation);
+      const height = Math.max(Math.abs(point.x) / camera.aspect, Math.abs(point.y));
+      distance = Math.max(distance, point.z + height / halfHeight);
+    }
+    camera.position.setLength(scale * distance);
+    renderer.render(scene, camera);
+  }
+
   let dirty = false;
   controls.addEventListener('change', () => {
     if (dirty) return;
@@ -86,8 +126,6 @@ export async function mount(viewer, data) {
   resize();
   viewer.classList.add('ready');
   const toggle = viewer.querySelector('[data-separate]');
-  let amount = 0;
-  let scale = 1;
   let frame;
   function spread(open, instant = false) {
     cancelAnimationFrame(frame);
@@ -101,21 +139,14 @@ export async function mount(viewer, data) {
       for (const { part, origin, vector } of parts) {
         part.position.copy(origin).addScaledVector(vector, amount);
       }
-      camera.position.setLength(settings.distance * scale * (1 + 0.4 * amount));
       draw();
       if (t < 1) frame = requestAnimationFrame(animate);
     }
     animate(start);
   }
   toggle.addEventListener('click', () => spread(toggle.getAttribute('aria-pressed') !== 'true'));
-  viewer.querySelector('[data-reset]').addEventListener('click', () => {
-    scale = 1;
-    controls.reset();
-    spread(false, true);
-  });
   function zoom(factor) {
     scale = Math.max(0.48, Math.min(2.5, scale * factor));
-    camera.position.setLength(settings.distance * scale * (1 + 0.4 * amount));
     draw();
   }
   for (const button of viewer.querySelectorAll('[data-zoom]')) {
@@ -131,8 +162,11 @@ export async function mount(viewer, data) {
       controls.update();
     } else if (event.key === '+' || event.key === '=') zoom(0.83);
     else if (event.key === '-') zoom(1.2);
-    else if (event.key === 'Home') viewer.querySelector('[data-reset]').click();
-    else return;
+    else if (event.key === 'Home') {
+      scale = 1;
+      controls.reset();
+      spread(false, true);
+    } else return;
     event.preventDefault();
   });
   canvas.addEventListener('webglcontextlost', () => {
