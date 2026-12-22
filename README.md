@@ -44,7 +44,9 @@ CHROMA* and TLWLB each have a `story` array for the paragraphs below the player.
 
 The Pages import saves the original screenshots under `public/assets/games/<game id>/` and lists them in the built copy of `content.js`. If itch.io is unavailable, the build tries to recover the last published gallery. For a local gallery, give the game a `screenshots` array of image paths in display order.
 
-Keep the `instrument` fields on the controller and speaker entries to load their interactive demos. The chess robot has five entries under **Mechanical assembly**. Each entry has a title, alt text and a caption. Use the `image` field for the photo path. **Software implementation** has a separate editable paragraph. Add entries to any project or game’s `sections` array for longer text and media.
+Keep the `instrument` fields on the controller and speaker entries to load their interactive demos. Add entries to any project or game’s `sections` array for longer text and media.
+
+The chess robot write-up beneath the simulator lives in [js/gantry-report.js](js/gantry-report.js). The [photos, flowchart and C++ listing](assets/projects/gantry/) come from the team’s MTE 100/121 report. Select a figure to enlarge it. **View full appendix code** opens Appendix A with a function selector and a download link for `main.cpp`. The listing preserves the original code and comments with the PDF page numbers removed and the formatting restored.
 
 To put photos or clips beside the introduction, add a `media` array next to `summary` on an individual project or game. The right column shows the demo, sections and media. Pages without demos, sections or media show an “Add description” placeholder. On phones the details stack below the summary. The Games menu uses that column for the six game tiles.
 

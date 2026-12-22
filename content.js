@@ -9,7 +9,7 @@ const profile = {
   instagram: 'https://www.instagram.com/just.in120507/',
   portrait: '',
   about:
-    'I study mechatronics at the University of Waterloo. I’ve built a robot that moves chess pieces and turned a pair of joysticks into a synthesizer. When I’m away from the workbench, I like making games with friends.',
+    'Being heavily inspired by big hero 6 when I was little, I slowly delved into the world of mechatronics and robotics. Currently studying at waterloo, I am now learning how these mechanisms really work and how they are built from scratch. Some of my other hobbies include photography, game development, and weightlifting---all things that I enjoy in my free time. Have fun scrolling through my site, and reach out for any possible reason!',
   linkedin: 'https://www.linkedin.com/in/justin-tam0',
   resume: 'assets/Justin-Tam-Resume.pdf',
   skills: [
@@ -194,51 +194,6 @@ const projects = [
     title: 'XY Gantry Chess Robot',
     cover: 'assets/projects/chess.webp',
     alt: 'A chessboard with gold and silver pieces under an aluminum gantry',
-    sections: [
-      {
-        title: 'Mechanical assembly',
-        media: [
-          {
-            title: 'Printing the frame connectors',
-            alt: 'Slicer preview of corner connectors and mounting blocks on a single build plate',
-            caption:
-              'I modelled the corner connectors and mounting blocks in SolidWorks to fit the aluminum rails, then arranged them on one build plate.',
-          },
-          {
-            title: 'Building the frame',
-            alt: 'Aluminum rails and short uprights joined by black 3D-printed corners',
-            caption:
-              'I used the printed corners to join the aluminum rails. Short uprights hold the top frame high enough for the gripper to clear the chess pieces.',
-          },
-          {
-            title: 'Assembling the gripper',
-            alt: 'Handheld gripper with two tapered jaws, white contact pads and a vertical toothed rack',
-            caption:
-              'The jaws need to fit between neighbouring pieces. I added a pad to each jaw to keep the piece from slipping as the gripper lifts it.',
-          },
-          {
-            title: 'Mounting the carriage',
-            alt: 'Gripper and motor assembly suspended from two perpendicular guide rods above a red and cream chessboard',
-            caption:
-              'I mounted the gripper where the two guide rods cross. One axis lines it up with a file on the board and the other sets the rank.',
-          },
-          {
-            title: 'Fitting the chessboard',
-            alt: 'Overhead view of a chessboard with gold and silver pieces inside the gantry frame',
-            caption:
-              'I centred the board inside the frame so the gantry could reach all 64 squares and still have room at the edges to set down captured pieces.',
-          },
-        ],
-      },
-      {
-        title: 'Software implementation',
-        paragraphs: [
-          'Both players choose their own moves. White moves by hand. For Black, I give the gantry a starting square and a destination, like d7 and d5.',
-          'My C++ code maps each file and rank to a position on the two axes. For a capture, the gripper has to clear the destination first. It takes the captured piece off the board, returns for the black piece and sets it down on the empty square.',
-        ],
-        media: [],
-      },
-    ],
     summary:
       'Created a chess-playing robot with VEX IQ components and C++. Created and 3D printed SolidWorks designs for smooth gantry movement.',
   },
@@ -276,10 +231,11 @@ const projects = [
       'In my first term at Waterloo, me and three others were tasked to create the loudest speaker possible with a limited amount of cardboard. With this in mind, we planned meticulously how to use every inch of cardboard, whether it is to make the speaker louder or simply give it some personality.',
     sections: [
       {
-        title: 'One day and a little cardboard',
+        title: 'How can sound be amplified with a sheet of cardboard?',
         paragraphs: [
-          'The cardboard had to do two jobs. I needed a base to hold the speaker and enough material left over to make the opening wider at the top. The folds let me flare out the sides without adding another layer.',
-          'I cut the eyebrows and grin out of the scraps. Try the speaker above to hear a few test tones. The waves follow the notes, and the volume depends on your device.',
+          'We knew very little about acoustics going in. One of the first things we learned was that when a speaker cone pushes air forward, it pulls air in behind it. If the sound waves from the front and back meet, they can partially cancel each other out. That’s called destructive interference.',
+          'We built a box behind the speaker to keep those waves apart. In front, we used a flared horn to direct sound towards the listener, with the speaker mounted at the narrow end.',
+          'We had one square sheet of cardboard, so we planned the cuts for the square base and the triangular horn panels together. That let us make the box as large as possible while still giving the horn a wide, square opening. We used the scraps to give the speaker its eyebrows and grin, meeting the aesthetics requirement with almost no cardboard left over.',
         ],
       },
     ],
@@ -293,10 +249,10 @@ const projects = [
     instrument: 'music',
     sections: [
       {
-        title: 'Playing with two thumbs',
+        title: 'A funky instrument with two joysticks',
         paragraphs: [
-          'I wanted to play a melody with the same grip I’d use for a game controller. I mounted two joysticks in cardboard, with a display between them so I could check the note before playing it.',
-          'The Arduino reads both sticks. My left thumb picks the octave. My right thumb selects a note and presses down to play it. Try holding a C and going up one octave. You’ll hear the pitch rise and see the frequency double on the display.',
+          'Having played the nintendo switch with my cousin that week, I was inspired to create a controller of my own. Not one that controls a game, but rather make music. The system was created on an arduino UNO and simple circuitry, while the box was laser cut cardboard that encased all the wiring.',
+          "When i designed the box, i originally didn't leave too much room for wiring, and that led to many wires disconnecting from the breadboard. My final design secured all the wires with tape, and the system was encased in a bigger yet comfortably held case.",
         ],
       },
     ],

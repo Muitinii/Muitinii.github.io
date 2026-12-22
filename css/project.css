@@ -529,7 +529,7 @@ html:has(.shot-viewer[open]) {
   }
 }
 @media (min-width: 701px) {
-  .cartridge:has(.assemblies, .chess-demo) .project-copy {
+  .cartridge:has(.assemblies) .project-copy {
     position: sticky;
     top: 36px;
   }

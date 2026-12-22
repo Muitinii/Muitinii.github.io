@@ -107,20 +107,24 @@ function screenshotGallery(game) {
   });
   return `<section class="game-shots" aria-label="Screenshots">
     ${buttons.join('')}
-    <dialog class="shot-viewer" aria-label="${game.title} screenshots">
-      <img alt="">
-      <div class="shot-tools">
-        <button type="button" aria-label="Previous screenshot" data-step="-1">${icon('left')}</button>
-        <span aria-live="polite"></span>
-        <button type="button" aria-label="Next screenshot" data-step="1">${icon('right')}</button>
-        <button type="button" aria-label="Close screenshot" autofocus>${icon('close')}</button>
-      </div>
-    </dialog>
   </section>`;
 }
 
-function enableScreenshots(gallery) {
-  const viewer = gallery.querySelector('dialog');
+function enableImageViewer(gallery, label, item) {
+  gallery.insertAdjacentHTML(
+    'beforeend',
+    `
+    <dialog class="shot-viewer" aria-label="${label}">
+      <img alt="">
+      <div class="shot-tools">
+        <button type="button" aria-label="Previous ${item}" data-step="-1">${icon('left')}</button>
+        <span aria-live="polite"></span>
+        <button type="button" aria-label="Next ${item}" data-step="1">${icon('right')}</button>
+        <button type="button" aria-label="Close ${item}" autofocus>${icon('close')}</button>
+      </div>
+    </dialog>`
+  );
+  const viewer = gallery.querySelector('.shot-viewer');
   const images = [...gallery.querySelectorAll('button > img')];
   const full = viewer.querySelector('img');
   const caption = viewer.querySelector('span');
@@ -128,6 +132,7 @@ function enableScreenshots(gallery) {
   function show(index) {
     current = (index + images.length) % images.length;
     const image = images[current];
+    if (image.height) viewer.style.setProperty('--ratio', image.width / image.height);
     full.src = image.src;
     full.alt = image.alt;
     caption.textContent = `${current + 1} / ${images.length}`;
@@ -311,11 +316,24 @@ function renderProject(page) {
       });
   }
   if (item.games) enableGameGrid();
-  if (item.screenshots?.length) enableScreenshots(page.querySelector('.game-shots'));
+  if (item.screenshots?.length)
+    enableImageViewer(page.querySelector('.game-shots'), `${item.title} screenshots`, 'screenshot');
   if (item.id === 'warg-designs') loadModels(page);
   if (item.itch) page.querySelector('.expand')?.addEventListener('click', expandGame);
   if (item.id === 'xy-gantry-chess-robot') {
     const demo = page.querySelector('.chess-demo');
+    const report = document.createElement('div');
+    report.className = 'gantry-report';
+    page.querySelector('.cartridge').append(report);
+    import(`./gantry-report.js?v=${release || 'local'}`)
+      .then(({ mountReport }) => {
+        mountReport(report);
+        enableImageViewer(report, 'Chess robot photos and flowchart', 'figure');
+      })
+      .catch(() => {
+        report.innerHTML =
+          '<a href="assets/projects/gantry/appendix-a.cpp" download="main.cpp">Download Appendix A (C++)</a>';
+      });
     import(`./gantry.js?v=${release || 'local'}`)
       .then(({ playChess }) => playChess(demo))
       .catch(() => {

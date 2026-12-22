@@ -124,24 +124,10 @@ function portfolioScroll() {
     carousel.schedule();
   }
 
-  let lakeProgress;
   function renderLake(progress) {
-    if (progress === lakeProgress) return;
-    lakeProgress = progress;
-    const phase = (from, to) => clamp((progress - from) / (to - from));
-    const focus = smooth(phase(0, 0.42));
-    const reveal = smooth(phase(0.38, 0.73));
-    const pullback = smooth(phase(0.46, 1));
-    const settle = phase(0.74, 1);
-    const bounce = Math.sin(settle * Math.PI * 2) * (1 - settle) ** 2;
-    landscape.style.setProperty('--focus', focus);
-    landscape.style.setProperty('--reveal', reveal);
-    landscape.style.setProperty('--pullback', pullback);
-    landscape.classList.toggle('past-lake', progress >= 0.73);
-    intro.style.setProperty('--travel', Math.min(progress, 1 - progress));
-    intro.style.setProperty('--leave', smooth(phase(0, 0.26)));
+    landscape.style.setProperty('--enter', progress);
+    intro.style.setProperty('--leave', progress);
     library.style.setProperty('--approach', 1 - progress);
-    library.style.setProperty('--bounce', bounce);
   }
 
   function moveGlide(top) {
@@ -156,7 +142,7 @@ function portfolioScroll() {
     glide.index = index;
     const from = scrollY;
     const delta = index * glide.distance - from;
-    const duration = 1220 * Math.sqrt(Math.abs(delta) / glide.distance);
+    const duration = 840 * Math.sqrt(Math.abs(delta) / glide.distance);
     let elapsed = 0;
     let last = performance.now();
 

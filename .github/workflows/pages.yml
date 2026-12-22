@@ -38,6 +38,7 @@ jobs:
           grep -Fq "css/project.css?v=$version" public/project.html
           test -s public/index.html
           test -s public/project.html
+          test -s public/assets/projects/gantry/appendix-a.cpp
           test -s public/assets/Justin-Tam-Resume.pdf
       - name: Import game descriptions and screenshots from itch.io
         run: python3 scripts/game_embeds.py
@@ -71,7 +72,7 @@ jobs:
           verify project.html "project.html?project=games&v=$VERSION"
           verify project.html "project.html?project=games&game=prairie-jumper&v=$VERSION"
           verify project.html "project.html?project=games&game=azile&v=$VERSION"
-          for file in content.js js/*.js css/*.css assets/scenes/*.png assets/models/* assets/vendor/*.js \
+          for file in content.js js/*.js css/*.css assets/scenes/*.png assets/models/* assets/vendor/*.js assets/projects/gantry/* \
             assets/Justin-Tam-Resume.pdf assets/lakeside.svg assets/snow.webp assets/games/*.webp; do
             verify "$file" "$file?v=$VERSION"
           done
@@ -140,12 +141,30 @@ jobs:
               expect(page.locator(".project-meta, .project-details .number")).to_have_count(0)
               expect(page.locator(".next-project, .art, .project-copy > img")).to_have_count(0)
               expect(page.locator(".board button")).to_have_count(64)
-              assembly = page.locator(".project-section").filter(has_text="Mechanical assembly")
-              expect(assembly.locator("figure figcaption")).to_have_count(5)
-              expect(assembly.locator("figure h3").first).to_have_text("Printing the frame connectors")
-              for photo in assembly.locator("figure img").all():
+              report = page.locator(".gantry-report")
+              expect(report.locator(".project-section h2")).to_have_text([
+                  "Mechanical assembly", "Software implementation", "Testing on the board"
+              ])
+              expect(report.locator("figure figcaption")).to_have_count(7)
+              photos = report.locator("figure img")
+              expect(photos).to_have_count(9)
+              for photo in photos.all():
                   photo.scroll_into_view_if_needed()
                   photo.evaluate("image => image.decode()")
+              report.locator(".control-loop .report-photo").click()
+              expect(report.locator(".shot-viewer[open] img")).to_have_attribute(
+                  "src", report.locator(".control-loop img").evaluate("image => image.src")
+              )
+              page.keyboard.press("Escape")
+              report.locator(".view-code").click()
+              appendix = report.locator("#appendix[open]")
+              expect(appendix.locator("code")).to_contain_text("Brain.programStop();")
+              with open("public/assets/projects/gantry/appendix-a.cpp") as source:
+                  assert appendix.locator("code").text_content() == source.read()
+              appendix.locator("select").select_option(label="robotMove()")
+              expect(appendix.locator("code span").filter(has_text="void robotMove(")).to_be_in_viewport()
+              page.keyboard.press("Escape")
+              expect(report.locator(".view-code")).to_be_focused()
               expect(page.locator(".chess-demo > p")).to_have_text(
                   "White player moves by hand, black player is moved by the gantry."
               )

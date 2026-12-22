@@ -329,10 +329,22 @@
 }
 @media (max-width: 600px) and (orientation: portrait) {
   #about .welcome {
-    padding-bottom: 26px;
+    display: grid;
+    grid-template-columns: 24% 1fr;
+    gap: 16px;
+    text-align: left;
+    padding-block: 18px 22px;
   }
-  .portrait {
-    width: min(30vw, 14dvh);
+  #about .welcome > div:last-child {
+    display: contents;
+  }
+  #about-heading {
+    font-size: clamp(28px, 8.5vw, 37px);
+  }
+  #about p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: clamp(19px, 5.4vw, 24px);
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
