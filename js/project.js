@@ -102,7 +102,7 @@ function screenshotGallery(game) {
     const src = release ? `${path}?v=${release}` : path;
     const label = `${game.title} screenshot ${index + 1}`;
     return `<button type="button" aria-label="Enlarge ${label}" aria-haspopup="dialog">
-      <img loading="lazy" decoding="async" src="${src}" alt="${label}">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="${src}" alt="${label}">
     </button>`;
   });
   return `<section class="game-shots" aria-label="Screenshots">
@@ -234,7 +234,26 @@ function projectDemo(item) {
     </section>`;
   }
   if (item.id === 'xy-gantry-chess-robot')
-    return '<section class="simulator chess-demo">Loading simulator...</section>';
+    return `<section class="simulator chess-demo">
+      <h2>Gantry simulator</h2>
+      <p>White player moves by hand, black player is moved by the gantry.</p>
+      <div class="machine">
+        <div class="readout">
+          <span role="status">Loading…</span>
+          <form class="move-input">
+            <input disabled aria-label="Move coordinates, for example e2 e4. Press Enter to play." enterkeyhint="go"
+              maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          </form>
+        </div>
+        <div class="gantry">
+          <div class="bed">
+            <div class="board" role="group" aria-label="Chessboard"></div>
+            <div class="bridge" aria-hidden="true"><div class="head"></div></div>
+          </div>
+        </div>
+        <div class="promotion" hidden></div>
+      </div>
+    </section>`;
   if (item.id === 'warg-designs') return wargModels(item);
   return '';
 }
@@ -322,6 +341,11 @@ function renderProject(page) {
   if (item.itch) page.querySelector('.expand')?.addEventListener('click', expandGame);
   if (item.id === 'xy-gantry-chess-robot') {
     const demo = page.querySelector('.chess-demo');
+    import(`./gantry.js?v=${release || 'local'}`)
+      .then(({ playChess }) => playChess(demo))
+      .catch(() => {
+        demo.textContent = 'The simulator could not load. Refresh to try again.';
+      });
     const report = document.createElement('div');
     report.className = 'gantry-report';
     page.querySelector('.cartridge').append(report);
@@ -333,11 +357,6 @@ function renderProject(page) {
       .catch(() => {
         report.innerHTML =
           '<a href="assets/projects/gantry/appendix-a.cpp" download="main.cpp">Download Appendix A (C++)</a>';
-      });
-    import(`./gantry.js?v=${release || 'local'}`)
-      .then(({ playChess }) => playChess(demo))
-      .catch(() => {
-        demo.textContent = 'The simulator could not load. Refresh to try again.';
       });
   }
 }

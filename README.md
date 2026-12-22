@@ -13,7 +13,7 @@ Open [the portfolio](http://127.0.0.1:3000/). Scroll down from the introduction 
 ## Navigation
 
 - **About Me** opens a short introduction on the homepage. The envelope takes you to the contact message. On both screens, the Discord icon copies the username, and Instagram and LinkedIn open in new tabs.
-- **Projects** cycles through six covers. Use the arrows beside the dots or the left and right arrow keys to move one cover at a time. The dots, horizontal swipes and trackpad gestures also work. Hover over a cover or the controls, or focus them with the keyboard, to pause the automatic movement. Click a cover or the featured title, or press Enter to open the featured project page. Choose **All projects** or press Escape to return. The robotic arm stays on the shelf while it’s in progress.
+- **Projects** cycles through six covers. Use the arrows beside the dots or the left and right arrow keys to move one cover at a time. The dots, horizontal swipes and trackpad gestures also work. Hover over a cover or the controls, or focus them with the keyboard, to pause the automatic movement. Click a project tile to open its page. Press Enter to open the featured tile from the keyboard. Choose **All projects** or press Escape to return. The robotic arm stays on the shelf while it’s in progress.
 - **Games** opens six covers in three columns on desktop and two on phones in portrait mode. Click or tap a cover, or focus a tile and use the arrow keys and Enter. Azile is marked in progress and cannot be opened. Choose **All games** or press Escape to return to the grid.
 - **Experience** opens the TV. Choose an employer or press CH− or CH+ to read a role. Longer entries scroll inside the screen. **All roles** or Escape returns to the directory. **Skills** works from both the TV and the side menu. **Résumé** opens the original PDF in a new tab. The download arrow beside it saves a copy.
 - **Contact** displays the summer 2027 co-op message. Select the address to open a mail app or use the copy control. Close the message or scroll up to return to the TV.
@@ -46,7 +46,7 @@ The Pages import saves the original screenshots under `public/assets/games/<game
 
 Keep the `instrument` fields on the controller and speaker entries to load their interactive demos. Add entries to any project or game’s `sections` array for longer text and media.
 
-The chess robot write-up beneath the simulator lives in [js/gantry-report.js](js/gantry-report.js). The [photos, flowchart and C++ listing](assets/projects/gantry/) come from the team’s MTE 100/121 report. Select a figure to enlarge it. **View full appendix code** opens Appendix A with a function selector and a download link for `main.cpp`. The listing preserves the original code and comments with the PDF page numbers removed and the formatting restored.
+The chess robot write-up beneath the simulator lives in [js/gantry-report.js](js/gantry-report.js). The [photos, flowchart and C++ listing](assets/projects/gantry/) come from the team’s MTE 100/121 report. Select a figure to enlarge it. **View full VEX program** opens Appendix A with a function selector and a download link for `main.cpp`. The listing preserves the original code and comments with the PDF page numbers removed and the formatting restored.
 
 To put photos or clips beside the introduction, add a `media` array next to `summary` on an individual project or game. The right column shows the demo, sections and media. Pages without demos, sections or media show an “Add description” placeholder. On phones the details stack below the summary. The Games menu uses that column for the six game tiles.
 
@@ -94,6 +94,7 @@ Replace [Justin-Tam-Resume.pdf](assets/Justin-Tam-Resume.pdf) to update the rés
 - [js/site.js](js/site.js) sets up shared navigation and links.
 - [js/portfolio.js](js/portfolio.js) handles the intro, contact controls and section changes.
 - [js/carousel.js](js/carousel.js) moves the project covers. [js/project.js](js/project.js) renders individual projects and games.
+- [js/warg.js](js/warg.js) handles the model controls. [js/warg-renderer.js](js/warg-renderer.js) draws the 3D views in a worker when the browser supports it and on the main thread otherwise.
 - [js/instruments.js](js/instruments.js) manages the two sound demos. [js/sound.js](js/sound.js) creates Web Audio tones after a user action. [js/controller.js](js/controller.js), [js/speaker.js](js/speaker.js) and [js/circuits.js](js/circuits.js) draw the prototypes and handle the controls.
 - [js/workshop.js](js/workshop.js) controls the TV, gantry, skills screen and contact window.
 - [css](css/) contains the shared layout and styles for each screen.

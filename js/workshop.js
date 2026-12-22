@@ -4,10 +4,14 @@ function highlights(job) {
   return `<ul>${job.highlights.map((note) => `<li>${note}</li>`).join('')}</ul>`;
 }
 
-function createWorkshop(onSettled, onViewChange) {
+function createWorkshop(onSettled, onViewChange, onLift) {
   const site = $('#site');
   const desk = $('.desk');
   const rig = $('.rig');
+  const gantry = $('.rig .gantry');
+  const fingers = all('.gantry .finger');
+  const stand = $('.stand');
+  const background = $('.workshop');
   const tv = $('.receiver');
   const power = $('.power');
   const display = $('.display');
@@ -121,12 +125,12 @@ function createWorkshop(onSettled, onViewChange) {
     const atDesk = time === landed && target === landed;
     const onContact = time === collected && !returning;
     const hold = ease(interval(first - 170, first)) * (1 - ease(interval(landed + 990, collected)));
-    site.style.setProperty('--hold', hold);
+    onLift(hold);
     rig.style.visibility = time === 0 || time === collected ? 'hidden' : 'visible';
-    desk.inert = !atDesk;
+    if (desk.inert === atDesk) desk.inert = !atDesk;
     rig.style.transform = `translateY(calc(${-110 * high}dvh - ${rise}cqw)) rotate(${tilt}deg)`;
-    rig.style.setProperty('--hang', `${(claw - 1) * 100}dvh`);
-    rig.style.setProperty('--open', `${(1 - grip) * 32}deg`);
+    gantry.style.transform = `translateY(${(claw - 1) * 100}dvh)`;
+    for (const finger of fingers) finger.style.transform = `rotate(${(1 - grip) * 32}deg)`;
     shadow.style.opacity = Math.max(0, 1 - high * 1.8 - rise * 0.08);
     shadow.style.transform = `translateX(${tilt * 1.55}%) scaleX(${1 - rise * 0.05})`;
     const hits = [interval(first, first + 215), interval(second, second + 160)];
@@ -136,9 +140,10 @@ function createWorkshop(onSettled, onViewChange) {
       sparks[i].style.transform = `scale(${0.45 + t}) translateY(${-30 * t}%)`;
       jolt += Math.sin(t * 3 * Math.PI) * (1 - t) ** 2;
     });
-    desk.style.setProperty('--jolt', `${jolt * 3}px`);
-    site.style.setProperty('--message', popup);
-    invitation.inert = !onContact;
+    stand.style.setProperty('--jolt', `${jolt * 3}px`);
+    stand.style.setProperty('--message', popup);
+    background.style.setProperty('--message', popup);
+    if (invitation.inert === onContact) invitation.inert = !onContact;
     invitation.style.opacity = Math.min(1, popup * 2);
     invitation.style.transform = quiet
       ? 'none'
@@ -203,7 +208,8 @@ function createWorkshop(onSettled, onViewChange) {
     return (
       !!frame ||
       entrance?.playState === 'running' ||
-      display.getAnimations().some((animation) => animation.playState === 'running')
+      (time === landed &&
+        display.getAnimations().some((animation) => animation.playState === 'running'))
     );
   }
   return { show, moving, openPage };

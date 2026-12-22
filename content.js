@@ -194,6 +194,8 @@ const projects = [
     title: 'XY Gantry Chess Robot',
     cover: 'assets/projects/chess.webp',
     alt: 'A chessboard with gold and silver pieces under an aluminum gantry',
+    intro:
+      'For our first year mechatronics project, we were tasked to create a system that uses multiple sensors that conduct multiple different actions in sequence. With the constraint of VEX components and C++, our team decided to make a chess playing robot controlled with a VEX controller.',
     summary:
       'Created a chess-playing robot with VEX IQ components and C++. Created and 3D printed SolidWorks designs for smooth gantry movement.',
   },

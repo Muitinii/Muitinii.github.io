@@ -126,6 +126,8 @@ jobs:
               page.keyboard.press("PageDown")
               for index, summary in enumerate(summaries):
                   page.locator(".dots button").nth(index).click()
+                  expect(page.locator(".description h3")).to_have_text(projects[index])
+                  expect(page.locator(".description a, .description button")).to_have_count(0)
                   expect(page.locator(".description p")).to_have_text(summary)
                   expect(page.locator(".description p")).to_be_in_viewport()
               page.locator(".dots button").first.click()
@@ -136,7 +138,7 @@ jobs:
 
               page.locator(".slot[aria-current=true]").click()
               expect(page.locator("h1")).to_have_text(projects[0])
-              expect(page.locator(".project-copy p")).to_have_text(summaries[0])
+              expect(page.locator(".project-copy p")).to_have_text(page.evaluate("projects[0].intro"))
               expect(page.locator(".project-copy > :not(.back, h1, p)")).to_have_count(0)
               expect(page.locator(".project-meta, .project-details .number")).to_have_count(0)
               expect(page.locator(".next-project, .art, .project-copy > img")).to_have_count(0)
@@ -156,7 +158,7 @@ jobs:
                   "src", report.locator(".control-loop img").evaluate("image => image.src")
               )
               page.keyboard.press("Escape")
-              report.locator(".view-code").click()
+              report.get_by_role("button", name="View full VEX program").click()
               appendix = report.locator("#appendix[open]")
               expect(appendix.locator("code")).to_contain_text("Brain.programStop();")
               with open("public/assets/projects/gantry/appendix-a.cpp") as source:

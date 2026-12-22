@@ -44,15 +44,16 @@ function home() {
 function portfolioScroll() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   const carousel = projectLibrary();
-  const workshop = createWorkshop(() => {
-    coolDown(130);
-    carousel.schedule();
-  }, highlightSection);
   const sections = [...all('.portfolio > section')];
   const header = $('.site-header');
-  const site = $('#site');
-  const landscape = $('.landscape');
+  const horizon = $('.horizon');
+  const arcade = $('.arcade');
+  const background = $('.workshop');
   const intro = $('.intro');
+  const lake = $('.lakeside');
+  const title = $('.title-screen');
+  const selection = $('.selection');
+  const stand = $('.stand');
   const about = $('#about');
   const library = $('.library');
   const clamp = (n) => Math.min(1, Math.max(0, n));
@@ -64,6 +65,37 @@ function portfolioScroll() {
     room = 0,
     last,
     cameraFrame;
+  let approach = 1;
+  let hold = 0;
+  let exit;
+
+  function renderScene() {
+    const depth = Math.max(room, hold);
+    if (depth !== exit) {
+      exit = depth;
+      background.style.opacity = Math.min(1, 2.15 * exit);
+      background.style.transform = `scale(${1.94 - exit * 0.94}) translateY(${(1 - exit) * 5}%)`;
+      stand.style.setProperty('--exit', exit);
+    }
+    arcade.style.transform = `scale(${1 + approach * 0.22 + depth * 0.15})`;
+    const fade = Math.max(clamp((approach - 0.025) / 0.58), destination, hold);
+    selection.style.opacity = 1 - fade;
+    selection.style.transform = `perspective(1300px) rotateX(${25 * depth + 14 * approach}deg) scale(${1 - fade * 0.21})`;
+  }
+
+  const workshop = createWorkshop(
+    () => {
+      coolDown(130);
+      carousel.schedule();
+    },
+    highlightSection,
+    (progress) => {
+      if (progress === hold) return;
+      hold = progress;
+      renderScene();
+    }
+  );
+
   function pullBack(now) {
     const dt = Math.max(0, Math.min(64, now - last));
     last = now;
@@ -76,19 +108,20 @@ function portfolioScroll() {
     } else {
       cameraFrame = requestAnimationFrame(pullBack);
     }
-    site.style.setProperty('--zoom', room);
+    renderScene();
   }
   function aim(progress, instant) {
+    if (destination === progress && !instant && !quiet) return;
     destination = progress;
     if (instant || quiet) {
       cancelAnimationFrame(cameraFrame);
       cameraFrame = null;
       zoom = room = destination;
-      site.style.setProperty('--zoom', room);
     } else if (!cameraFrame && room !== destination) {
       last = performance.now();
       cameraFrame = requestAnimationFrame(pullBack);
     }
+    renderScene();
   }
 
   let readyAt = 0;
@@ -124,10 +157,19 @@ function portfolioScroll() {
     carousel.schedule();
   }
 
+  let lakeProgress;
   function renderLake(progress) {
-    landscape.style.setProperty('--enter', progress);
-    intro.style.setProperty('--leave', progress);
-    library.style.setProperty('--approach', 1 - progress);
+    if (lakeProgress === progress) return;
+    lakeProgress = progress;
+    approach = 1 - progress;
+    horizon.style.transform = `translateY(${12 * progress}%) scale(${1 + progress * 0.22})`;
+    arcade.style.opacity = clamp((progress - 0.08) / 0.8);
+    intro.style.transform = `translateY(${Math.min(62 * progress, 100 * approach)}%)`;
+    intro.style.opacity = clamp((0.57 - progress) / 0.46);
+    lake.style.transform = `translateY(${54 * progress}%) scale(${1 + 0.34 * progress})`;
+    title.style.transform = `translateY(${-18 * progress}dvh)`;
+    library.style.transform = `translateY(${Math.max(-50 * approach, -100 * progress)}dvh)`;
+    renderScene();
   }
 
   function moveGlide(top) {
@@ -184,7 +226,6 @@ function portfolioScroll() {
     const slideOut = clamp(1 - tops[2] / height);
     renderLake(clamp(1 - tops[1] / height));
     aim(slideOut, direct || current < 0);
-    library.style.setProperty('--away', slideOut);
     activate(index, direct);
   }
 
@@ -416,7 +457,10 @@ function portfolioScroll() {
     jump($('#projects'));
     library.classList.add('arriving');
   } else if (sections.includes(initial) || initial?.id === 'skills') jump(initial);
-  else update();
+  else {
+    renderLake(0);
+    activate(0);
+  }
 }
 
 home();

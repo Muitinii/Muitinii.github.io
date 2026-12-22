@@ -235,6 +235,9 @@
   padding: 0.2em;
 }
 @media (min-width: 701px) {
+  body:has(.chess-demo)::before {
+    --shade: linear-gradient(90deg, #100c2485 36%, #100c2499 68%, #100c2466);
+  }
   #project:has(.simulator) {
     padding-top: 1vh;
   }

@@ -1,15 +1,4 @@
-import { MeshoptDecoder } from '../assets/vendor/meshopt.js';
-import {
-  WebGLRenderer,
-  PerspectiveCamera,
-  Scene,
-  Vector3,
-  Box3,
-  HemisphereLight,
-  DirectionalLight,
-  OrbitControls,
-  GLTFLoader,
-} from '../assets/vendor/three.js';
+import { OrbitControls, PerspectiveCamera, Vector3 } from '../assets/vendor/three.js';
 
 const assemblies = {
   'landing-gear': {
@@ -39,67 +28,96 @@ const assemblies = {
   },
 };
 
-function corners(model) {
-  const points = [];
-  for (const part of model.children) {
-    const { min, max } = new Box3().setFromObject(part);
-    for (const x of [min.x, max.x]) {
-      for (const y of [min.y, max.y]) {
-        for (const z of [min.z, max.z]) {
-          const offset = new Vector3(x, y, z).sub(part.position);
-          points.push({ offset, position: part.position });
-        }
+const rendererUrl = new URL('./warg-renderer.js', import.meta.url);
+rendererUrl.search = new URL(import.meta.url).search;
+
+function startWorker(canvas, model, settings, view, onPause) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(rendererUrl, { type: 'module' });
+    let busy = true;
+    let pending;
+    function draw(view) {
+      if (busy) {
+        pending = view;
+        return;
       }
+      busy = true;
+      worker.postMessage({ view });
     }
-  }
-  return points;
+    function fail() {
+      worker.terminate();
+      reject(new Error('Offscreen rendering unavailable'));
+    }
+    worker.onerror = fail;
+    worker.onmessage = ({ data }) => {
+      if (data === 'unavailable') return fail();
+      if (data === 'paused' || data === 'restored') return onPause(data === 'paused');
+      busy = false;
+      resolve(draw);
+      if (pending) {
+        const next = pending;
+        pending = null;
+        draw(next);
+      }
+    };
+    try {
+      const display = canvas.transferControlToOffscreen();
+      worker.postMessage({ canvas: display, model, settings, view }, [display]);
+    } catch {
+      fail();
+    }
+  });
 }
 
 export async function mount(viewer, data) {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const { scene: model } = await loader.parseAsync(data, '');
   if (!viewer.isConnected) return;
-  const name = viewer.dataset.assembly;
-  const settings = assemblies[name];
-  const canvas = viewer.querySelector('canvas');
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
-  const scene = new Scene();
+  const settings = assemblies[viewer.dataset.assembly];
+  let canvas = viewer.querySelector('canvas');
   const camera = new PerspectiveCamera(settings.fov, 1, 0.002, 5);
   camera.position.set(...settings.camera).setLength(settings.distance);
+  camera.lookAt(0, 0, 0);
+  let amount = 0;
+  let scale = 1;
+  let width = 1;
+  let height = 1;
+  function view() {
+    return { width, height, orientation: camera.quaternion.toArray(), amount, scale };
+  }
+  function measure() {
+    const ratio = Math.min(devicePixelRatio, 1.6);
+    const w = Math.floor(canvas.clientWidth * ratio);
+    const h = Math.floor(canvas.clientHeight * ratio);
+    if (!w || !h || (w === width && h === height)) return false;
+    width = w;
+    height = h;
+    return true;
+  }
+  function onPause(paused) {
+    viewer.classList.toggle('ready', !paused);
+    viewer.querySelector('.model-status').textContent = '3D view paused';
+  }
+
+  measure();
+  let render;
+  if (canvas.transferControlToOffscreen && window.Worker) {
+    try {
+      render = await startWorker(canvas, data, settings, view(), onPause);
+    } catch {
+      const replacement = canvas.cloneNode();
+      canvas.replaceWith(replacement);
+      canvas = replacement;
+    }
+  }
+  if (!render) {
+    const { createScene } = await import(rendererUrl);
+    render = await createScene(canvas, data, settings, onPause);
+    render(view());
+  }
+  const draw = () => render(view());
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
   controls.enableZoom = false;
   controls.rotateSpeed = 0.68;
-  const light = new DirectionalLight(0xffecd3, 2.1);
-  light.position.set(-3, 5, 4);
-  const rim = new DirectionalLight(0x94dfff, 2.4);
-  rim.position.set(3, 2, -3);
-  scene.add(new HemisphereLight(0xe8e4ff, 0x9086be, 1.55), light, rim);
-  scene.add(model);
-  const parts = Object.entries(settings.offsets).map(([id, delta]) => {
-    const part = model.getObjectByName(id);
-    return { part, origin: part.position.clone(), vector: new Vector3(...delta) };
-  });
-
-  const bounds = corners(model);
-  const point = new Vector3();
-  const rotation = camera.quaternion.clone();
-  const halfHeight = Math.tan((settings.fov * Math.PI) / 360) * 0.93;
-  let amount = 0;
-  let scale = 1;
-  function draw() {
-    rotation.copy(camera.quaternion).invert();
-    let distance = settings.distance + (settings.separatedDistance - settings.distance) * amount;
-    for (const { offset, position } of bounds) {
-      point.copy(position).add(offset).applyQuaternion(rotation);
-      const height = Math.max(Math.abs(point.x) / camera.aspect, Math.abs(point.y));
-      distance = Math.max(distance, point.z + height / halfHeight);
-    }
-    camera.position.setLength(scale * distance);
-    renderer.render(scene, camera);
-  }
-
   let dirty = false;
   controls.addEventListener('change', () => {
     if (dirty) return;
@@ -109,21 +127,9 @@ export async function mount(viewer, data) {
       draw();
     });
   });
-  const resize = () => {
-    const { clientWidth, clientHeight } = canvas;
-    if (!clientWidth || !clientHeight) return;
-    if (
-      camera.aspect === clientWidth / clientHeight &&
-      canvas.width === Math.floor(clientWidth * renderer.getPixelRatio())
-    )
-      return;
-    renderer.setSize(clientWidth, clientHeight, false);
-    camera.aspect = clientWidth / clientHeight;
-    camera.updateProjectionMatrix();
-    draw();
-  };
-  new ResizeObserver(resize).observe(canvas);
-  resize();
+  new ResizeObserver(() => {
+    if (measure()) draw();
+  }).observe(canvas);
   viewer.classList.add('ready');
   const toggle = viewer.querySelector('[data-separate]');
   let frame;
@@ -136,9 +142,6 @@ export async function mount(viewer, data) {
     function animate(now) {
       const t = instant || quiet ? 1 : Math.min(1, Math.max(0, (now - start) / 460));
       amount = from + (Number(open) - from) * t * t * (3 - 2 * t);
-      for (const { part, origin, vector } of parts) {
-        part.position.copy(origin).addScaledVector(vector, amount);
-      }
       draw();
       if (t < 1) frame = requestAnimationFrame(animate);
     }
@@ -168,13 +171,5 @@ export async function mount(viewer, data) {
       spread(false, true);
     } else return;
     event.preventDefault();
-  });
-  canvas.addEventListener('webglcontextlost', () => {
-    viewer.classList.remove('ready');
-    viewer.querySelector('.model-status').textContent = '3D view paused';
-  });
-  canvas.addEventListener('webglcontextrestored', () => {
-    draw();
-    viewer.classList.add('ready');
   });
 }

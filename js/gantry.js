@@ -26,25 +26,6 @@ function position(square) {
 
 export function playChess(panel) {
   const game = new Chess();
-  panel.innerHTML = `
-    <h2>Gantry simulator</h2>
-    <p>White player moves by hand, black player is moved by the gantry.</p>
-    <div class="machine">
-      <div class="readout">
-        <span role="status"></span>
-        <form class="move-input">
-          <input aria-label="Move coordinates, for example e2 e4. Press Enter to play." enterkeyhint="go"
-            maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-        </form>
-      </div>
-      <div class="gantry">
-        <div class="bed">
-          <div class="board" role="group" aria-label="Chessboard"></div>
-          <div class="bridge" aria-hidden="true"><div class="head"></div></div>
-        </div>
-      </div>
-      <div class="promotion" hidden></div>
-    </div>`;
   const board = panel.querySelector('.board');
   const bridge = panel.querySelector('.bridge');
   const head = panel.querySelector('.head');
@@ -56,6 +37,7 @@ export function playChess(panel) {
   let selected;
   let options = [];
   let busy = false;
+  let gameOver = false;
   let previous;
   const home = [0, -0.92];
   let location = home;
@@ -80,10 +62,10 @@ export function playChess(panel) {
 
   function paint() {
     const side = sides[game.turn()];
-    input.readOnly = game.isGameOver();
+    input.readOnly = gameOver;
     const check = game.inCheck();
-    if (game.isCheckmate()) message.textContent = `${sides[previous.color]} wins!`;
-    else if (game.isDraw()) message.textContent = game.isStalemate() ? 'Stalemate' : 'Draw';
+    if (gameOver && game.isCheckmate()) message.textContent = `${sides[previous.color]} wins!`;
+    else if (gameOver) message.textContent = game.isStalemate() ? 'Stalemate' : 'Draw';
     else message.textContent = check ? `${side} in check` : `${side} to move`;
     input.placeholder = selected || (previous ? previous.from + ' → ' + previous.to : 'e2 e4');
     for (const [square, cell] of squares) {
@@ -106,7 +88,7 @@ export function playChess(panel) {
   }
 
   function select(square) {
-    if (busy || game.isGameOver()) return;
+    if (busy || gameOver) return;
     input.value = '';
     promotion.hidden = true;
     const choices = options.filter((move) => move.to === square);
@@ -184,6 +166,7 @@ export function playChess(panel) {
   async function play(move) {
     const action = game.move(move);
     previous = action;
+    gameOver = game.isGameOver();
     selected = null;
     options = [];
     input.value = '';
@@ -221,7 +204,7 @@ export function playChess(panel) {
   });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (busy || game.isGameOver()) return;
+    if (busy || gameOver) return;
     const coordinates = input.value.toLowerCase().replace(/[\s-]/g, '');
     const from = coordinates.slice(0, 2);
     const to = coordinates.slice(2);
@@ -239,6 +222,7 @@ export function playChess(panel) {
     select(to);
   });
 
+  input.disabled = false;
   [head.style.transform, bridge.style.transform] = axes(home);
   paint();
 }

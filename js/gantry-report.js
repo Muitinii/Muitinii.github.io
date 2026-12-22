@@ -4,7 +4,7 @@ const version = new URL(import.meta.url).search;
 function photo(file, width, height, alt) {
   return `<button type="button" class="report-photo" aria-haspopup="dialog" aria-label="Enlarge image of ${alt}">
     <img src="${assets}${file}${version}" width="${width}" height="${height}"
-      loading="lazy" decoding="async" alt="${alt}">
+      loading="lazy" decoding="async" fetchpriority="low" alt="${alt}">
   </button>`;
 }
 
@@ -66,7 +66,7 @@ function software() {
     <div class="software-heading">
       <h2>Software implementation</h2>
       <button type="button" class="view-code" aria-haspopup="dialog" aria-controls="appendix">
-        ${icon('file')} View full appendix code
+        ${icon('file')} View full VEX program
       </button>
     </div>
     <div class="control-loop">

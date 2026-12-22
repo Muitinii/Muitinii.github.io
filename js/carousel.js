@@ -10,6 +10,8 @@ function projectLibrary() {
   const dots = $('.dots');
   let current = -1;
 
+  const gap = 10;
+  strip.style.setProperty('--gap', `${gap}px`);
   strip.style.setProperty('--count', count);
   strip.innerHTML = projects
     .map((project) => {
@@ -42,13 +44,12 @@ function projectLibrary() {
 
   const wrap = (n) => n - count * Math.round(n / count);
   const msPerCover = 9000;
-  let position = 0,
-    motion,
-    frame,
-    last;
-  let playing = false,
-    hovering = false;
+  let position = 0;
+  let hovering = false;
+  let frame;
   let resumeTimer;
+  let labelTimer;
+  let animations;
 
   function describe(index, manual) {
     if (current === index) return;
@@ -59,36 +60,44 @@ function projectLibrary() {
     });
     description.setAttribute('aria-live', manual ? 'polite' : 'off');
     const project = projects[index];
-    const title = project.locked
-      ? project.title
-      : `<a href="${projectUrl(project)}">${project.title}</a>`;
-    description.innerHTML = `<h3>${title}</h3><p>${project.summary}</p>`;
+    description.innerHTML = `<h3>${project.title}</h3><p>${project.summary}</p>`;
   }
+  function transform(offset) {
+    const scale = 1 - 0.165 * Math.min(1, Math.abs(offset));
+    return `translateX(calc(${offset * 100}% + ${gap * offset}px)) scale(${scale})`;
+  }
+
   function render() {
     slots.forEach((slot, i) => {
-      const offset = wrap(i - position);
-      const scale = 1 - 0.165 * Math.min(1, Math.abs(offset));
-      slot.style.transform = `translateX(calc(var(--stride) * ${offset})) scale(${scale})`;
+      slot.style.transform = transform(wrap(i - position));
     });
-    if (!motion) describe((Math.round(position) + count) % count, false);
   }
-  function tick(now) {
-    const dt = Math.max(0, Math.min(now - last, 80));
-    last = now;
-    if (motion) {
-      motion.elapsed += dt;
-      const t = Math.min(1, motion.elapsed / 320);
-      position = motion.from + motion.delta * (1 - (1 - t) ** 3);
-      if (t === 1) {
-        position = current;
-        motion = null;
-      }
-    } else if (playing) {
-      position = (position + dt / msPerCover) % count;
-    }
+
+  const path = Array.from({ length: count + 1 }, (_, i) => ({
+    transform: transform(count / 2 - i),
+  }));
+
+  function positionNow() {
+    return (position + animations[0].currentTime / msPerCover) % count;
+  }
+
+  function updateLabel() {
+    const value = positionNow();
+    const nearest = Math.round(value);
+    describe(nearest % count, false);
+    labelTimer = setTimeout(updateLabel, Math.max(16, (nearest + 0.5 - value) * msPerCover));
+  }
+
+  function pause() {
+    if (!animations) return;
+    clearTimeout(labelTimer);
+    position = positionNow();
+    for (const animation of animations) animation.cancel();
+    animations = null;
     render();
-    frame = playing || motion ? requestAnimationFrame(tick) : null;
+    describe(Math.round(position) % count, false);
   }
+
   function schedule() {
     const active =
       !quiet &&
@@ -97,21 +106,29 @@ function projectLibrary() {
       !header.classList.contains('drawer-open') &&
       !root.classList.contains('gliding') &&
       !site.classList.contains('hoisting');
-    playing = active && !hovering && !resumeTimer && !library.querySelector(':focus-visible');
-    if (!active && motion) {
-      position = current;
-      motion = null;
-      render();
-    }
-    if (!playing && !motion) {
+    if (!active && frame) {
       cancelAnimationFrame(frame);
       frame = null;
-    } else if (!frame) {
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
+      position = current;
+      render();
     }
+    if (!active || hovering || resumeTimer || frame || library.querySelector(':focus-visible'))
+      return pause();
+    if (animations) return;
+    animations = slots.map((slot, i) =>
+      slot.animate(path, {
+        duration: count * msPerCover,
+        delay: (wrap(i - position) - count / 2) * msPerCover,
+        iterations: Infinity,
+      })
+    );
+    updateLabel();
   }
+
   function select(index, manual = false) {
+    pause();
+    cancelAnimationFrame(frame);
+    frame = null;
     if (manual) {
       clearTimeout(resumeTimer);
       resumeTimer = setTimeout(() => {
@@ -120,10 +137,22 @@ function projectLibrary() {
       }, 1600);
     }
     describe(index, manual);
-    if (manual && !quiet && Math.abs(wrap(index - position)) > 0.001) {
-      motion = { from: position, delta: wrap(index - position), elapsed: 0 };
+    const from = position;
+    const delta = wrap(index - from);
+    if (manual && !quiet && Math.abs(delta) > 0.001) {
+      const start = performance.now();
+      function move(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / 320));
+        position = from + delta * (1 - (1 - t) ** 3);
+        if (t < 1) frame = requestAnimationFrame(move);
+        else {
+          position = index;
+          frame = null;
+        }
+        render();
+      }
+      frame = requestAnimationFrame(move);
     } else {
-      motion = null;
       position = index;
       render();
     }
@@ -158,16 +187,15 @@ function projectLibrary() {
       if (i !== current && slot.matches(':focus-visible')) select(i, true);
     });
   });
-  library.addEventListener('click', (event) => {
-    const link = event.target.closest('a');
+  strip.addEventListener('click', (event) => {
+    const link = event.target.closest('a.slot');
     if (!link || event.defaultPrevented) return;
     const project = new URL(link.href).searchParams.get('project');
     if (project) remember({ project });
   });
   library.addEventListener('pointermove', (event) => {
     const overCover =
-      event.pointerType === 'mouse' &&
-      !!event.target.closest('.slot, .project-controls, .description a');
+      event.pointerType === 'mouse' && !!event.target.closest('.slot, .project-controls');
     if (hovering === overCover) return;
     hovering = overCover;
     schedule();

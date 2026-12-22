@@ -174,7 +174,7 @@ function cover(project) {
   if (project.locked || project.inProgress) {
     return '<span class="cover static-cover"><span class="tape">In progress</span></span>';
   }
-  return `<span class="cover"><img src="${project.cover}" alt="${project.alt}"></span>`;
+  return `<span class="cover"><img src="${project.cover}" decoding="async" alt="${project.alt}"></span>`;
 }
 
 navigation();

@@ -1,3 +1,6 @@
+.site-header:is(:not([data-section]), [data-section='home']) ~ .portfolio .desk {
+  display: none;
+}
 .desk {
   position: fixed;
   z-index: 2;
@@ -118,7 +121,7 @@
   bottom: 99%;
 }
 .gantry {
-  transform: translateY(var(--hang, -100dvh));
+  transform: translateY(-100dvh);
 }
 .gantry svg {
   position: relative;
@@ -127,7 +130,7 @@
 }
 .finger {
   transform-origin: 68px 39px;
-  transform: rotate(var(--open, 32deg));
+  transform: rotate(32deg);
 }
 .cable {
   position: absolute;
