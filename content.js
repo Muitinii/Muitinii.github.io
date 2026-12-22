@@ -272,18 +272,20 @@ const projects = [
     id: 'speaker-challenge',
     title: 'Speaker Challenge',
     instrument: 'speaker',
+    intro:
+      'In my first term at Waterloo, me and three others were tasked to create the loudest speaker possible with a limited amount of cardboard. With this in mind, we planned meticulously how to use every inch of cardboard, whether it is to make the speaker louder or simply give it some personality.',
     sections: [
       {
         title: 'One day and a little cardboard',
         paragraphs: [
           'The cardboard had to do two jobs. I needed a base to hold the speaker and enough material left over to make the opening wider at the top. The folds let me flare out the sides without adding another layer.',
-          'I cut the eyebrows and grin out of the scraps. The red button on the Arduino Uno plays a few test tones here. The waves show the timing of the sound, and the volume depends on your device.',
+          'I cut the eyebrows and grin out of the scraps. Try the speaker above to hear a few test tones. The waves follow the notes, and the volume depends on your device.',
         ],
       },
     ],
     cover: 'assets/projects/speaker.webp',
     alt: 'A handmade cardboard speaker with a grinning face and long eyebrows',
-    summary: 'I had one day and a limited supply of cardboard to make the loudest speaker I could.',
+    summary: 'We had one day and a limited supply of cardboard to make the loudest speaker we could.',
   },
   {
     id: 'music-playing-controller',

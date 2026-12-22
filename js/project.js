@@ -206,12 +206,12 @@ function loadModels(page) {
 function projectDemo(item) {
   if (item.instrument) {
     const music = item.instrument === 'music';
-    return `<section class="simulator sound-demo" aria-labelledby="instrument-title">
+    return `<section class="simulator sound-demo" data-instrument="${item.instrument}" aria-labelledby="instrument-title">
       <h2 id="instrument-title">${music ? 'Synthesizer' : 'Speaker test'}</h2>
       <p>${
         music
           ? 'Set the octave on the left. Slide the right stick to pick a note. Press or hold it to play.'
-          : 'Press the red button to play or stop the test tones.'
+          : 'Press the centre of the speaker to play or stop the test tones.'
       }</p>
       <div class="machine sound-console">
         <div class="readout" role="status">Loading...</div>

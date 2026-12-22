@@ -48,6 +48,50 @@ function remember(state) {
   } catch {}
 }
 
+function socialLink(name, label) {
+  return `<a href="${profile[name]}" aria-label="${label}" title="${label}" target="_blank" rel="noopener">${icon(name)}</a>`;
+}
+
+function copyControl(button, value, status, link) {
+  let timer;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = link ? 'Email copied!' : `Copied ${value}!`;
+    } catch {
+      status.textContent = link ? 'Selected for copying' : value;
+      window.getSelection().selectAllChildren(link || status);
+    }
+    button.classList.add('copied');
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      status.textContent = '';
+      button.classList.remove('copied');
+    }, 2400);
+  });
+}
+
+function contactLinks(base) {
+  const links =
+    socialLink('linkedin', 'LinkedIn') +
+    socialLink('instagram', 'Instagram') +
+    `<button type="button" class="discord" aria-label="Copy Discord username ${profile.discord}" data-handle="${profile.discord}">
+       ${icon('discord')}<small role="status"></small>
+     </button>`;
+  const message = `<a href="${base}#contact" aria-label="Email ${profile.firstName}" title="Get in touch">${icon('mail')}</a>`;
+  $('.site-header .socials').innerHTML = links + message;
+  if ($('#home')) {
+    $('#home .socials').innerHTML =
+      links +
+      message +
+      '<button type="button" class="about-button" aria-haspopup="dialog" aria-controls="about">About Me</button>';
+    $('#contact .socials').innerHTML = links;
+  }
+  for (const button of all('.discord')) {
+    copyControl(button, profile.discord, button.querySelector('small'));
+  }
+}
+
 function navigation() {
   const base = $('#home') ? '' : homeUrl;
   const links = [
@@ -62,6 +106,7 @@ function navigation() {
     <a class="brand" href="${base}#home">
       <span class="avatar"><img src="assets/tam.svg" width="78" height="24" alt=""></span><span class="brand-name">${fullName}</span>
     </a>
+    <nav class="socials" aria-label="Contact"></nav>
     <button class="menu" aria-label="Menu" aria-controls="options" aria-expanded="false">
       <i></i><i></i><i></i>
     </button>
@@ -73,11 +118,12 @@ function navigation() {
       </nav>
     </div>`;
 
+  contactLinks(base);
   if ($('#project')) $('#options a[href$="#projects"]').setAttribute('aria-current', 'location');
   const menu = $('.menu');
   const panel = $('#options');
   const header = $('.site-header');
-  const background = [$('.brand'), $('main')];
+  const background = [$('.brand'), $('.site-header .socials'), $('main')];
   function toggle(open) {
     if (open === !panel.inert) return;
     for (const region of background) region.inert = open;

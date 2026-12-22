@@ -1,15 +1,12 @@
-export function uno(button = false) {
+function uno() {
   return `<g stroke="#151426" stroke-width="4">
     <rect width="80" height="132" fill="#207886"/>
     <path d="M3 129V3H77" fill="none" stroke="#4cb7b5" stroke-width="3"/>
     <path d="M10 12V120M70 12V120" stroke-width="7" stroke-dasharray="5 5"/>
     <rect x="27" y="-5" width="26" height="15" fill="#cdc9cd"/>
     <text x="40" y="39" text-anchor="middle" font-size="27" fill="#f9f3da" stroke="none">UNO</text>
-    ${
-      button
-        ? '<rect x="14" y="50" width="52" height="52" fill="#aaa2b4"/>'
-        : '<rect x="28" y="50" width="24" height="52" fill="#342f49"/><path d="M24 54v48m32-48v48" stroke="#ddd0b2" stroke-dasharray="4 4"/>'
-    }
+    <rect x="28" y="50" width="24" height="52" fill="#342f49"/>
+    <path d="M24 54v48m32-48v48" stroke="#ddd0b2" stroke-dasharray="4 4"/>
     <path d="M22 116h16" stroke-width="7"/>
     <rect class="board-led" x="50" y="112" width="8" height="8" stroke="none" fill="#79edb8"/>
   </g>`;

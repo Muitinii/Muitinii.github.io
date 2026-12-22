@@ -119,8 +119,20 @@ img {
 }
 .horizon {
   background-image: url(../assets/scenes/sunset.png);
-  transform-origin: 58% 70%;
-  transform: translateY(calc(12% * var(--enter, 0))) scale(calc(1 + var(--enter, 0) * 0.22));
+  transform-origin: 70% 60%;
+  transform: scale(calc(1 + var(--focus, 0) * 0.9));
+}
+.landscape .lakeside {
+  inset: auto 0 -1px auto;
+  transform-origin: 38.64% 28.21%;
+  transform: translate(
+      calc((61.36% - 50vw) * var(--focus, 0)),
+      calc((71.79% - 50dvh) * var(--focus, 0))
+    )
+    scale(calc(1 + 2.6 * var(--focus, 0)));
+}
+.past-lake :is(.horizon, .lakeside) {
+  visibility: hidden;
 }
 .arcade {
   background-color: #15142e;
@@ -130,9 +142,23 @@ img {
   background-size:
     100% 100%,
     cover;
-  opacity: clamp(0, calc((var(--enter, 0) - 0.08) / 0.8), 1);
-  transform-origin: 50% 60%;
-  transform: scale(calc(1.22 - var(--enter, 0) * 0.22 + var(--exit) * 0.15));
+  --aperture: calc(1 - var(--reveal, 0));
+  --horizontal: calc(var(--aperture) * (1 - 0.25 * var(--reveal, 0)));
+  --vertical: var(--aperture);
+  clip-path: inset(
+    calc(50% * var(--vertical)) calc(50% * var(--horizontal)) round calc(3vmin * var(--aperture))
+  );
+  transform: scale(calc(1.94 - var(--pullback, 0) * 0.94 + var(--exit) * 0.15));
+}
+.arcade::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 36%, #86fce5 50%, transparent 64%);
+  opacity: max(0, calc(1 - 9 * var(--reveal, 0)));
+}
+.past-lake .arcade {
+  clip-path: none;
 }
 .stars {
   opacity: 0.6;
@@ -209,6 +235,10 @@ img {
   }
 }
 @media (max-aspect-ratio: 4/5) {
+  .arcade {
+    --horizontal: calc(var(--aperture) * var(--aperture));
+    --vertical: calc(var(--aperture) * (1 + 0.62 * var(--reveal, 0)));
+  }
   .horizon {
     background-image: url(../assets/scenes/sunset-tablet.png);
   }
@@ -472,8 +502,8 @@ img {
   isolation: isolate;
   overflow: clip;
   justify-items: start;
-  transform: translateY(min(calc(62% * var(--leave, 0)), calc(100% * (1 - var(--leave, 0)))));
-  opacity: clamp(0, calc((0.57 - var(--leave, 0)) / 0.46), 1);
+  transform: translateY(calc(100dvh * var(--travel, 0)));
+  opacity: calc(1 - var(--leave, 0));
   padding-inline: max(8.5vw, (100vw - 1460px) / 2);
 }
 .intro::before {
@@ -484,18 +514,13 @@ img {
   background: linear-gradient(90deg, #0a081bce 0%, #0b091b96 36%, transparent 70%);
 }
 .lakeside {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
   width: min(49vw, 94dvh);
-  transform-origin: bottom right;
-  transform: translateY(calc(54% * var(--leave, 0))) scale(calc(1 + 0.34 * var(--leave, 0)));
-  pointer-events: none;
   user-select: none;
 }
 .title-screen {
   position: relative;
-  transform: translateY(calc(-18dvh * var(--leave, 0)));
+  transform-origin: top left;
+  transform: translateX(calc(-12vw * var(--leave, 0))) scale(calc(1 + 0.12 * var(--leave, 0)));
   color: var(--cream);
   text-shadow: 0 2px 1px #100a1e;
 }
@@ -547,6 +572,23 @@ img {
 .socials .icon {
   width: 24px;
   height: 24px;
+}
+.site-header .socials {
+  --social-size: 44px;
+  gap: clamp(0px, 0.3vw, 6px);
+}
+.site-header .socials .icon {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 2px 2px #100a20);
+}
+.site-header .socials > :is(a, button):is(:hover, :focus-visible) {
+  color: #ffb44b;
+}
+.site-header .discord::before,
+.site-header .discord small {
+  top: calc(100% + 2px);
+  bottom: auto;
 }
 .title-screen .socials {
   --social-size: clamp(46px, 6.25dvh, 60px);
@@ -710,7 +752,7 @@ img {
   touch-action: pan-y pinch-zoom;
   overflow: clip;
   transform: translateY(
-    max(calc(-50dvh * var(--approach, 0)), calc(-100dvh * (1 - var(--approach, 0))))
+    max(calc(-100dvh * var(--approach, 0)), calc(-100dvh * (1 - var(--approach, 0))))
   );
   --tile: min(26vw, 34vh, 390px);
   --stride: calc(var(--tile) + 10px);
@@ -720,10 +762,12 @@ img {
   min-width: 0;
   text-align: center;
   color: var(--cream);
-  --fade: max(clamp(0, (var(--approach, 0) - 0.025) / 0.58, 1), var(--away, 0), var(--hold, 0));
+  --arrival: clamp(0, (var(--approach, 0) - 0.18) / 0.25, 1);
+  --fade: max(var(--arrival), var(--away, 0), var(--hold, 0));
   opacity: calc(1 - var(--fade));
-  transform: perspective(1300px) rotateX(calc(25deg * var(--exit) + 14deg * var(--approach, 0)))
-    scale(calc(1 - var(--fade) * 0.21));
+  transform: perspective(1300px) translateY(calc(-10dvh * var(--arrival) + 3dvh * var(--bounce, 0)))
+    rotateX(calc(25deg * var(--exit) + 12deg * var(--arrival)))
+    scale(calc(1 - var(--fade) * 0.21 + 0.05 * var(--bounce, 0)));
 }
 .gliding .intro,
 .gliding .selection,
@@ -1029,6 +1073,26 @@ html:not(.gliding)
     font-size: 28px;
   }
 }
+@media (max-width: 480px) {
+  .site-header {
+    gap: 2vw;
+  }
+  .site-header .socials {
+    --social-size: min(10.2vw, 44px);
+    gap: 0;
+  }
+  .site-header .socials .icon {
+    width: 19px;
+    height: 19px;
+  }
+  .site-header .brand {
+    font-size: min(5.8vw, 24px);
+    gap: 1.3vw;
+  }
+  .site-header .avatar {
+    width: min(11vw, 48px);
+  }
+}
 @media (max-height: 730px) {
   :root {
     --bar: 70px;
@@ -1155,6 +1219,10 @@ html:not(.gliding)
 }
 .quiet :is(.intro, .selection) {
   opacity: 1;
+}
+.quiet .arcade {
+  clip-path: none;
+  opacity: var(--reveal, 0);
 }
 @media (forced-colors: active) {
   .menu i {

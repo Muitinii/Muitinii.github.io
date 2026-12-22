@@ -99,7 +99,9 @@ jobs:
               expect(page.locator(".locked img, .locked .plank")).to_have_count(0)
 
               expect(page.locator(".loading, .socials a[aria-label=GitHub]")).to_have_count(0)
-              expect(page.locator(".socials .discord")).to_have_count(2)
+              expect(page.locator(".socials .discord")).to_have_count(3)
+              expect(page.locator(".site-header .socials > *")).to_have_count(4)
+              expect(page.locator(".site-header .socials a[href='#contact']")).to_be_visible()
               for link in page.locator(".socials a[aria-label=Instagram]").all():
                   expect(link).to_have_attribute("href", page.evaluate("profile.instagram"))
               page.locator(".about-button").click()
@@ -209,12 +211,19 @@ jobs:
               expect(page.locator(".audio-error")).to_be_hidden()
 
               page.goto(site + f"project.html?project=speaker-challenge&v={version}")
-              trigger = page.locator(".uno-toggle")
+              expect(page.locator(".project-copy > p")).to_have_text(
+                  page.evaluate("projects.find(project => project.id === 'speaker-challenge').intro")
+              )
+              trigger = page.locator(".speaker-toggle")
               trigger.click()
               expect(trigger).to_have_accessible_name("Stop speaker test")
               expect(page.locator(".sounding .sound-waves")).to_have_count(1)
               expect(trigger).to_have_accessible_name("Play speaker test")
               expect(page.locator(".audio-error")).to_be_hidden()
+
+              page.locator(".site-header .socials a[href$='#contact']").click()
+              expect(page.locator("#contact .invitation")).to_be_in_viewport()
+              expect(page.locator("header")).to_have_attribute("data-section", "contact")
 
               responses = {}
               def record_player(response):

@@ -1,43 +1,6 @@
 'use strict';
 
-function socialLink(name, label) {
-  return `<a href="${profile[name]}" aria-label="${label}" title="${label}" target="_blank" rel="noopener">${icon(name)}</a>`;
-}
-
-function copyControl(button, value, status, link) {
-  let timer;
-  button.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      status.textContent = link ? 'Email copied!' : `Copied ${value}!`;
-    } catch {
-      status.textContent = link ? 'Selected for copying' : value;
-      window.getSelection().selectAllChildren(link || status);
-    }
-    button.classList.add('copied');
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      status.textContent = '';
-      button.classList.remove('copied');
-    }, 2400);
-  });
-}
-
-function socialControls() {
-  const links =
-    socialLink('linkedin', 'LinkedIn') +
-    socialLink('instagram', 'Instagram') +
-    `<button type="button" class="discord" aria-label="Copy Discord username ${profile.discord}" data-handle="${profile.discord}">
-       ${icon('discord')}<small role="status"></small>
-     </button>`;
-  $('#home .socials').innerHTML =
-    links +
-    `<a href="#contact" aria-label="Email ${profile.firstName}" title="Get in touch">${icon('mail')}</a>
-     <button type="button" class="about-button" aria-haspopup="dialog" aria-controls="about">About Me</button>`;
-  $('#contact .socials').innerHTML = links;
-  for (const button of all('.discord')) {
-    copyControl(button, profile.discord, button.querySelector('small'));
-  }
+function emailControl() {
   const email = $('#contact .email');
   email.innerHTML = `
     <a href="mailto:${profile.email}">${profile.email}</a>
@@ -73,7 +36,7 @@ function home() {
   $('#greeting').innerHTML = `Hi, I’m <span>${profile.firstName}!</span>`;
   $('#role').innerHTML = profile.role.replace(' @ ', ' <br>@ ');
   $('#bio').textContent = profile.intro;
-  socialControls();
+  emailControl();
   aboutMe();
   for (const link of all('.resume-links a')) link.href = profile.resume;
 }
@@ -161,10 +124,24 @@ function portfolioScroll() {
     carousel.schedule();
   }
 
+  let lakeProgress;
   function renderLake(progress) {
-    landscape.style.setProperty('--enter', progress);
-    intro.style.setProperty('--leave', progress);
+    if (progress === lakeProgress) return;
+    lakeProgress = progress;
+    const phase = (from, to) => clamp((progress - from) / (to - from));
+    const focus = smooth(phase(0, 0.42));
+    const reveal = smooth(phase(0.38, 0.73));
+    const pullback = smooth(phase(0.46, 1));
+    const settle = phase(0.74, 1);
+    const bounce = Math.sin(settle * Math.PI * 2) * (1 - settle) ** 2;
+    landscape.style.setProperty('--focus', focus);
+    landscape.style.setProperty('--reveal', reveal);
+    landscape.style.setProperty('--pullback', pullback);
+    landscape.classList.toggle('past-lake', progress >= 0.73);
+    intro.style.setProperty('--travel', Math.min(progress, 1 - progress));
+    intro.style.setProperty('--leave', smooth(phase(0, 0.26)));
     library.style.setProperty('--approach', 1 - progress);
+    library.style.setProperty('--bounce', bounce);
   }
 
   function moveGlide(top) {
@@ -179,7 +156,7 @@ function portfolioScroll() {
     glide.index = index;
     const from = scrollY;
     const delta = index * glide.distance - from;
-    const duration = 840 * Math.sqrt(Math.abs(delta) / glide.distance);
+    const duration = 1220 * Math.sqrt(Math.abs(delta) / glide.distance);
     let elapsed = 0;
     let last = performance.now();
 
@@ -265,7 +242,7 @@ function portfolioScroll() {
     section.focus({ preventScroll: true });
   }
   document.addEventListener('click', (event) => {
-    const link = event.target.closest('#options a, .brand, #home a[href^="#"]');
+    const link = event.target.closest('#options a, .brand, .socials a[href="#contact"]');
     if (
       !link ||
       event.defaultPrevented ||

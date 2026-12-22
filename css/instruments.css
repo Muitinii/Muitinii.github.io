@@ -1,3 +1,6 @@
+body:has([data-instrument='speaker'])::before {
+  --shade: linear-gradient(90deg, #100c2470, #100c2499 42%, #100c2466);
+}
 .sound-console {
   width: 100%;
   --edge: #151425;
@@ -58,56 +61,52 @@
   width: 100%;
   height: 100%;
 }
-.uno-toggle {
+[data-instrument='speaker'] .sound-stage {
+  aspect-ratio: 20 / 11;
+}
+.speaker-toggle {
   position: absolute;
-  left: 72%;
-  top: 53.333%;
+  top: 50%;
+  left: 50%;
   translate: -50% -50%;
   display: grid;
   place-items: center;
-  width: max(48px, 14cqw);
+  width: max(48px, 18cqw);
   aspect-ratio: 1;
   touch-action: manipulation;
 }
-.uno-toggle span {
-  width: 11.5cqw;
-  height: 11.5cqw;
+.speaker-toggle span {
+  width: 14cqw;
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
-  background: #fb514a;
+  background: #f65547;
   clip-path: var(--pixel-round);
   box-shadow:
-    inset 0 1cqw #ff8c6d,
-    inset 0 -1.6cqw #a7303c;
-  transform: skewY(-11.77deg);
+    inset 0 1cqw #ff9871,
+    inset 0 -1cqw #b23640;
 }
-.uno-toggle span::after {
+.speaker-toggle span::after {
   content: '';
-  width: 4cqw;
-  height: 5cqw;
+  width: 5cqw;
+  height: 6cqw;
   background: var(--cream);
   clip-path: polygon(0 0, 100% 50%, 0 100%);
-  translate: 10% -5%;
+  translate: 10% 0;
 }
-.uno-toggle:is(:hover, :focus-visible) span {
-  background: #ff6d53;
+.speaker-toggle:is(:hover, :focus-visible) span {
+  background: #ff7749;
 }
-.sounding .uno-toggle span {
-  box-shadow: inset 0 1cqw #a7303c;
-}
-.sounding .uno-toggle span::after {
-  height: 4cqw;
+.sounding .speaker-toggle span::after {
+  height: 5cqw;
   clip-path: none;
   translate: none;
 }
-.sounding .board-led {
-  fill: #fff276;
-}
 .sound-waves {
-  visibility: hidden;
+  color: #534f68;
 }
 .sounding .sound-waves {
-  visibility: visible;
+  color: #71ffe1;
 }
 .sounding .sound-waves path {
   animation: radiate 480ms steps(3) infinite both;
@@ -124,7 +123,7 @@
 @keyframes radiate {
   0%,
   100% {
-    opacity: 0;
+    opacity: 0.22;
   }
   25%,
   55% {
@@ -133,7 +132,7 @@
 }
 @keyframes thump {
   50% {
-    transform: scale(1.08);
+    transform: scale(1.06);
   }
 }
 
