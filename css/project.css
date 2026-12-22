@@ -442,7 +442,7 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   border-radius: 0 0 8px 8px;
   background: #100e23;
   color: var(--mint);
-  font-size: clamp(20px, 2vw, 28px);
+  font-size: clamp(20px, 1.8vw, 25px);
   line-height: 1.15;
   overflow-wrap: anywhere;
   text-wrap: balance;

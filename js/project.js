@@ -266,12 +266,13 @@ function projectDetails(item, isGame) {
   const media = item.media?.length
     ? `<div class="project-media">${item.media.map(projectMedia).join('')}</div>`
     : '';
-  const gameLink = item.itch
-    ? `<a class="game-link" href="${item.itch}" target="_blank" rel="noopener">
-        <span>${item.itch}</span> ${icon('right')}
+  const gameUrl = item.itch || item.roblox;
+  const gameLink = gameUrl
+    ? `<a class="game-link" href="${gameUrl}" target="_blank" rel="noopener">
+        <span>${gameUrl.replace('/games/', '/games/<wbr>')}</span> ${icon('right')}
       </a>`
     : '';
-  if (demo || grid || player || sections || media)
+  if (demo || grid || player || sections || media || gameLink)
     return demo + grid + player + sections + media + gameLink;
   return projectSection({
     title: isGame ? 'Game details' : 'Project details',

@@ -40,7 +40,7 @@ Use `inProgress: true` to show TV static and tape while keeping a page accessibl
 
 Find the project or game by title in [content.js](content.js). Each project’s `summary` appears on the carousel. Use `intro` for a longer introduction on its own page, as in Games and WARG Designs. Individual games use `summary` beneath the title.
 
-CHROMA* and TLWLB each have a `story` array for the paragraphs below the player. In `sections`, use `paragraphs` for the local game description and `steps` for numbered instructions. These also serve as a fallback for the itch.io import. The `itch` URL appears beneath the game details and in the player controls. Both links open the game’s itch.io page in a new tab.
+CHROMA* and TLWLB each have a `story` array for the paragraphs below the player. In `sections`, use `paragraphs` for the local game description and `steps` for numbered instructions. These also serve as a fallback for the itch.io import. The `itch` URL appears beneath the game details and in the player controls. Biome Run uses `roblox` for the link below its details. Both types of links open in a new tab.
 
 The Pages import saves the original screenshots under `public/assets/games/<game id>/` and lists them in the built copy of `content.js`. If itch.io is unavailable, the build tries to recover the last published gallery. For a local gallery, give the game a `screenshots` array of image paths in display order.
 
@@ -80,6 +80,8 @@ Omit `media` for text alone. Captions are optional.
 - [Open its project page](project.html?project=xy-gantry-chess-robot)
 - [Open the game grid](project.html?project=games)
 - [Open Prairie Jumper](project.html?project=games&game=prairie-jumper)
+- [Open The Time Drifter](project.html?project=games&game=the-time-drifter)
+- [Open Biome Run](project.html?project=games&game=biome-run)
 - [Play CHROMA*](project.html?project=games&game=chroma)
 - [Watch the TLWLB walkthrough](project.html?project=games&game=tlwlb)
 - [Inspect the WARG models](project.html?project=warg-designs)

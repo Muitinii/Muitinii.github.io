@@ -277,13 +277,19 @@ jobs:
                   expect(page.locator(".project-copy > p")).to_have_text(
                       page.evaluate("i => games[i].summary", index)
                   )
-                  itch = page.evaluate("i => games[i].itch || null", index)
+                  game_url = page.evaluate("i => games[i].itch || games[i].roblox || null", index)
                   expect(page.locator(".project-details a[download]")).to_have_count(0)
-                  if itch:
-                      link = page.locator(".game-link:last-child")
-                      expect(link).to_have_text(itch)
-                      expect(link).to_have_attribute("href", itch)
+                  link = page.locator(".game-link:last-child")
+                  if game_url:
+                      expect(link).to_have_text(game_url)
+                      expect(link).to_have_attribute("href", game_url)
                       expect(link).to_have_attribute("target", "_blank")
+                  else:
+                      expect(link).to_have_count(0)
+                  if title == "Biome Run":
+                      expect(link).to_have_attribute("href", "https://www.roblox.com/games/5638208610/Biome-Run")
+                      expect(page.locator(".game-player")).to_have_count(0)
+                  if page.evaluate("i => Boolean(games[i].itch)", index):
                       shots = page.locator(".project-copy > p + .game-shots > button > img")
                       count = page.evaluate("i => games[i].screenshots?.length || 0", index)
                       expect(shots).to_have_count(count)
@@ -304,7 +310,7 @@ jobs:
                       else:
                           print(f"::warning::No screenshots available for {title}.")
                   else:
-                      expect(page.locator(".game-link, .game-shots")).to_have_count(0)
+                      expect(page.locator(".game-shots")).to_have_count(0)
                   if page.locator(".game-player").count():
                       slug = page.evaluate("i => games[i].id", index)
                       expect(page.locator(".player-links a").first).to_have_attribute(

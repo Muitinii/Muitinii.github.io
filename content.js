@@ -9,11 +9,11 @@ const profile = {
   instagram: 'https://www.instagram.com/just.in120507/',
   portrait: '',
   about:
-    'Being heavily inspired by big hero 6 when I was little, I slowly delved into the world of mechatronics and robotics. Currently studying at waterloo, I am now learning how these mechanisms really work and how they are built from scratch. Some of my other hobbies include photography, game development, and weightlifting---all things that I enjoy in my free time. Have fun scrolling through my site, and reach out for any possible reason!',
+    'As a kid, I loved sci-fi movies and robots. I wanted to know how the machines I saw on screen worked and how I could build one myself. Now I’m studying mechatronics engineering at the University of Waterloo and learning how to build robots from scratch. Outside of class, I make time for my other hobbies — photography, game development, and weightlifting. Have fun exploring my site, and feel free to reach out about anything!',
   linkedin: 'https://www.linkedin.com/in/justin-tam0',
   resume: 'assets/Justin-Tam-Resume.pdf',
   skills: [
-    'Fusion360',
+    'Fusion 360',
     'AutoCAD',
     'SolidWorks',
     '3D Printing',
@@ -31,20 +31,20 @@ const experience = [
     company: 'Waterloo Aerial Robotics Group (WARG)',
     shortName: 'WARG',
     location: 'Waterloo, Ontario',
-    dates: 'Nov 2026 - Present',
+    dates: 'Nov 2026 – Present',
     role: 'Mechanical Team Member',
     highlights: [
-      'Designed landing gear components and ESC enclosure using SolidWorks',
+      'Designed landing gear components and an ESC enclosure using SolidWorks',
       'Produced engineering drawings incorporating GD&T, tolerances, and manufacturing specifications',
     ],
   },
   {
     company: 'BMW Group',
     location: 'Munich, Germany',
-    dates: 'June 2025 - July 2025',
+    dates: 'June 2025 – July 2025',
     role: 'Student Intern, Emerging Technologies',
     highlights: [
-      'Designed and 3D printed robotic arm mounts, camera holders, dampers, and custom accessories using Fusion360',
+      'Designed and 3D printed robotic arm mounts, camera holders, dampers, and custom accessories using Fusion 360',
       'Benchmarked 20 agentic AI models and LLMs using Python and Excel, presenting performance comparisons across specific use cases to development leads',
       'Teleoperated robotic arms to collect training data from repeated task demonstrations for reinforcement learning',
     ],
@@ -55,8 +55,8 @@ const experience = [
     dates: 'July 2024 – August 2024',
     role: 'Student Intern, Growth Department',
     highlights: [
-      'Developed web scraping macros to automate the parsing of real time government job postings into Excel',
-      'Analysed current job market trends and competitor web designs, presented recommendations for potential platform improvements',
+      'Developed web scraping macros to automatically import and parse real-time government job postings in Excel',
+      'Analysed job market trends and competitors’ websites and presented recommendations for improving the platform',
     ],
   },
 ];
@@ -70,24 +70,24 @@ const games = [
     cover: 'assets/games/chroma.webp',
     alt: 'Rainbow pixel lettering on a black background',
     summary:
-      "This is one of the games I am most proud of. It was made in 3 days for the University of Toronto's annual game jam where we won first place! Here is a playable view of the game as well as some details on how to play and how it was made.",
+      'CHROMA* is one of the games I’m most proud of. We made it in three days for the University of Toronto’s annual game jam and won first place! You can play it here, check out the instructions, and read about how we made it.',
     story: [
-      'This game was heavily inspired by Balatro, an award-winning roguelike that many people enjoy. We decided to go for a retro arcade feel, and since the theme of the game jam was color, we decided to make a game where you try to match random colors as closely as possible to earn the highest score.',
-      'Going for maximal dopamine hits, bright colors and ability effects were added. Of course, it is impossible for two people to create it all from scratch, so codex was used in assistance. The entire project was developed in Godot since it is the easiest for 2D implementation, and music was made by us. Have a go at it above!',
+      'We took a lot of inspiration from Balatro, an award-winning roguelike. We wanted a retro arcade feel, and the theme of the game jam was colour. That gave us the idea of matching randomly chosen colours as closely as possible to earn the highest score.',
+      'We went all in on bright colours and flashy ability effects for that extra hit of dopamine. With just two of us and three days to finish the game, we used Codex to help with the programming. We chose Godot because we find it easy to work in 2D, and we made the music ourselves. Have a go at it above!',
     ],
     sections: [
       {
         title: 'About the game',
         paragraphs: [
-          'CHROMA* is a color-matching arcade game. Each round gives you a random target color. The closer your match, the higher your score.',
+          'CHROMA* is a colour-matching arcade game. Each round gives you a random target colour. The closer your match, the higher your score.',
         ],
       },
       {
         title: 'How to play',
         steps: [
-          'Look at the target color and try to recreate it.',
+          'Look at the target colour and try to recreate it.',
           'Submit your match to see how close you got.',
-          'Try to beat your score as the target color changes.',
+          'Try to beat your score as the target colour changes.',
         ],
       },
     ],
@@ -100,12 +100,12 @@ const games = [
     cover: 'assets/games/tlwlb.webp',
     alt: 'A red tree emerging from TV static',
     summary:
-      'TLWLB stands for "The Light We Leave Behind." This project was made for Queens University\'s game jam with one of my friends, where the theme was "Chain Reactions".  Here is a video preview of the gameplay as well as more details about the game.',
+      'TLWLB stands for “The Light We Leave Behind.” A friend and I made it for a game jam at Queen’s University. The theme was “Chain Reactions.” Here’s a video preview of the gameplay and a little more about the game.',
     story: [
-      'Originally starting as a horror game idea of moving through a forest through lidar sensing, we slowly realised that the game was not scary at all. We then pivoted to a puzzle game where the player has to connect to three different points on the map through a chain reactions of pulses.',
-      "The player places down trees to transport pulses from an origin tree into the darkness, where natural trees can be detected and light a path through the darkness. The player's goal is to eventually find and connect three ancient trees to the origin in the quickest time possible.",
-      "Our goal in this game was to make the player feel lost and scared to wander in the dark, as obstacles and the dark will end the player's run. Although the game is messy and takes patience to understand, I feel like it was still a success in achieving our design.",
-      'The programming is also assisted by codex and the game was created in Godot, an engine we are familiar with. Assets were open source and all music and sounds were made by us.',
+      'Our first idea was a horror game where you used LiDAR to navigate a forest. We slowly realised it wasn’t scary at all. So we turned it into a puzzle game where you connect three points on the map by setting off a chain reaction of light pulses.',
+      'You plant trees to carry pulses of light from the origin tree into the darkness. Each pulse reveals nearby trees and lights up a path through the forest. Your goal is to find three ancient trees and connect them to the origin as quickly as possible.',
+      'We wanted players to feel lost and afraid to wander too far into the dark. Hitting an obstacle or straying from the light ends your run. The game is a little messy and takes patience to figure out, but I think we captured that feeling.',
+      'We built the game in Godot, an engine we both knew, and used Codex to help with the programming. We used open-source assets and made all the music and sound effects ourselves.',
     ],
     sections: [
       {
@@ -130,7 +130,7 @@ const games = [
     cover: 'assets/games/the-time-drifter.webp',
     alt: 'A pixel art runner with a purple scarf',
     summary:
-      'The Time Drifter is one of the first entries me and my friend made for a game jam. This game was made for University of Waterloo\'s fall game jam, where the theme was "Drift/Drifting". We thought about a character drifting through time while slaying enemies, so this was the result. Since we started late, this game was made within a day (As we both had tests to prepare for). Here is a preview of the game as well as more details.',
+      'The Time Drifter was one of the first games my friend and I made for a game jam. The theme of the University of Waterloo’s fall game jam was “Drift/Drifting,” which made us think of a character drifting through time while slaying enemies. We got a late start and both had tests to study for, so we made the game in a day.',
     sections: [
       {
         title: 'The traveller',
@@ -143,9 +143,11 @@ const games = [
   {
     id: 'biome-run',
     title: 'Biome Run',
+    roblox: 'https://www.roblox.com/games/5638208610/Biome-Run',
     cover: 'assets/games/biome-run.webp',
-    alt: 'Biome Run lettering over a pink and gray course',
-    summary: 'A running game about finding a rhythm as the scenery and terrain change around you.',
+    alt: 'Biome Run lettering over a pink and grey course',
+    summary:
+      'Biome Run was the first game I ever made. I was in Grade 8 during the COVID-19 pandemic and had a lot of time on my hands, so I decided to try making a game on Roblox. I can see the rough edges now, but back then it was my pride and joy. Building it sparked my interest in game development. You’ll find more details here and a link to play it on Roblox at the bottom of the page.',
     sections: [
       {
         title: 'Reading the course',
@@ -160,7 +162,8 @@ const games = [
     title: 'Prairie Jumper',
     cover: 'assets/games/prairie-jumper.webp',
     alt: 'An orange pixel fox on a grassy platform',
-    summary: 'A little platformer about a fox hopping across the prairie.',
+    summary:
+      'This was the first game I ever made in Unreal Engine. Since I was new to the engine, 2D seemed like the easier option for learning the basics. Prairie Jumper is a 2D platformer inspired by Mario. As the name suggests, a fox jumps around the grasslands and eventually clears all the levels.',
     sections: [
       {
         title: 'Making the jump',
@@ -195,9 +198,9 @@ const projects = [
     cover: 'assets/projects/chess.webp',
     alt: 'A chessboard with gold and silver pieces under an aluminum gantry',
     intro:
-      'For our first year mechatronics project, we were tasked to create a system that uses multiple sensors that conduct multiple different actions in sequence. With the constraint of VEX components and C++, our team decided to make a chess playing robot controlled with a VEX controller.',
+      'For our first-year mechatronics project, we had to build a system that used multiple sensors to perform a sequence of actions. We were limited to VEX components and C++, so our team decided to build a chess-playing robot that players could operate with a VEX controller.',
     summary:
-      'Created a chess-playing robot with VEX IQ components and C++. Created and 3D printed SolidWorks designs for smooth gantry movement.',
+      'We built a chess-playing robot with VEX IQ components and C++. We modelled parts in SolidWorks and 3D printed them to keep the gantry moving smoothly.',
   },
   {
     id: 'games',
@@ -207,30 +210,30 @@ const projects = [
     alt: 'A red tree against a dark field of static',
     summary: 'I make games occasionally. Check them out here!',
     intro:
-      'Over the years, game development has always been a hobby of mine. Some of my earlier games include Biome Run, Prairie Jumper, and The Time Drifter, all being experimental little projects of mine. After going to Waterloo, me and my friend decided to make two games together, being CHROMA* and TLWLB, both available on itch.io. Click each on the right for more details!',
+      'Game development has been a hobby of mine for years. Biome Run, Prairie Jumper, and The Time Drifter were some of my early experiments. After I started at Waterloo, a friend and I made CHROMA* and TLWLB together. Both games are available on itch.io. Click a game on the right for more details!',
   },
   {
     id: 'warg-designs',
     title: 'WARG Designs',
     intro:
-      "These are some of the components modelled in SolidWorks for Waterloo's WARG design team. Separate and rotate to look from different perspectives.",
+      'These are some of the components I modelled in SolidWorks for Waterloo’s WARG design team. Separate the parts and rotate each assembly to see how everything fits together.',
     descriptions: {
       landingGear:
-        "I designed a landing gear for a draft competition drone in Waterloo's WARG design team. Two halves of a clamp hold against the drone's frame while a slanted design connects the tube to the skid. The connecting component between is weaker to ensure it would break on a hard crash.",
+        'I designed the landing gear for an early version of WARG’s competition drone. A two-piece clamp grips the drone’s frame, and an angled joint connects the tube to the skid. I deliberately made the connector weaker than the surrounding parts so it would break first in a hard crash.',
       escCase:
-        'This two piece enclosure is made to securely hold the electronic speed controller while allowing air flow. The base supports the board, and extra room in between allows for easy wiring.',
+        'This two-piece enclosure holds the electronic speed controller (ESC) securely while allowing air to flow around it. The base supports the board, and the space between the two halves leaves room for wiring.',
     },
     sections: [],
     cover: 'assets/projects/warg.webp',
     alt: 'CAD model of a quadcopter with landing skids',
-    summary: 'Some of the CAD designs I created for WARG, including a landing gear and ESC case.',
+    summary: 'Some of my CAD designs for WARG, including landing gear and an ESC case.',
   },
   {
     id: 'speaker-challenge',
     title: 'Speaker Challenge',
     instrument: 'speaker',
     intro:
-      'In my first term at Waterloo, me and three others were tasked to create the loudest speaker possible with a limited amount of cardboard. With this in mind, we planned meticulously how to use every inch of cardboard, whether it is to make the speaker louder or simply give it some personality.',
+      'In my first term at Waterloo, three classmates and I were challenged to build the loudest speaker we could with a single sheet of cardboard. We planned how to use every inch, whether to make the speaker louder or just to give it some personality.',
     sections: [
       {
         title: 'How can sound be amplified with a sheet of cardboard?',
@@ -243,7 +246,8 @@ const projects = [
     ],
     cover: 'assets/projects/speaker.webp',
     alt: 'A handmade cardboard speaker with a grinning face and long eyebrows',
-    summary: 'We had one day and a limited supply of cardboard to make the loudest speaker we could.',
+    summary:
+      'We had one day and a limited supply of cardboard to make the loudest speaker we could.',
   },
   {
     id: 'music-playing-controller',
@@ -253,15 +257,15 @@ const projects = [
       {
         title: 'A funky instrument with two joysticks',
         paragraphs: [
-          'Having played the nintendo switch with my cousin that week, I was inspired to create a controller of my own. Not one that controls a game, but rather make music. The system was created on an arduino UNO and simple circuitry, while the box was laser cut cardboard that encased all the wiring.',
-          "When i designed the box, i originally didn't leave too much room for wiring, and that led to many wires disconnecting from the breadboard. My final design secured all the wires with tape, and the system was encased in a bigger yet comfortably held case.",
+          'After playing on the Nintendo Switch with my cousin that week, I wanted to build a controller of my own. I thought it would be fun to use the joysticks to make music. I built the circuit around an Arduino Uno and laser-cut a cardboard case to hold the wiring.',
+          'When I designed the first case, I didn’t leave enough room for the wiring, so wires kept coming loose from the breadboard. For the final version, I taped the wires in place and made a bigger case that was still comfortable to hold.',
         ],
       },
     ],
     cover: 'assets/projects/music.webp',
     alt: 'A dual-joystick controller with a small display and exposed breadboard wiring',
     summary:
-      'In high school, we were tasked to make the most creative instrument for a physics project. I created a gaming controller that could act as a synthesizer.',
+      'For a high school physics project, we had to make the most creative instrument we could think of. I built a synthesizer shaped like a game controller.',
   },
   {
     id: '6-dof-robotic-arm',
