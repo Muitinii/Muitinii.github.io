@@ -152,7 +152,7 @@
   justify-content: center;
   padding-block: 6px;
 }
-.invitation .socials a:hover {
+.invitation .socials > :is(a, button):hover {
   background: #ffb348;
   color: #22192a;
 }
@@ -258,7 +258,89 @@
   .invitation .socials {
     padding-block: 0;
   }
-  .invitation .socials a {
+  .invitation .socials > :is(a, button) {
     height: 42px;
+  }
+}
+
+#about {
+  position: fixed;
+  margin: auto;
+  padding: 0;
+  width: min(760px, 100% - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 1;
+}
+#about::before {
+  inset: 0;
+  animation: none;
+}
+#about[open] {
+  animation: open-note 260ms cubic-bezier(0.2, 1.22, 0.45, 1);
+}
+@keyframes open-note {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+}
+#about::backdrop {
+  background: #0a0617b5;
+}
+#about .titlebar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+#about-heading {
+  font-size: clamp(36px, 4vw, 51px);
+  line-height: 0.96;
+  text-wrap: balance;
+  text-shadow: 0 0.06em #693756;
+}
+#about-heading span {
+  color: #ffb44b;
+}
+.portrait {
+  width: 100%;
+  aspect-ratio: 4/5;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(#584560 1px, transparent 1px) center / 12px 12px,
+    #241c36;
+  border: 2px solid #8d748e;
+  border-radius: 5px;
+  box-shadow: 0 4px #080617;
+  color: #ffc571;
+}
+.portrait .icon {
+  width: 32%;
+  height: auto;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #about .welcome {
+    padding-bottom: 26px;
+  }
+  .portrait {
+    width: min(30vw, 14dvh);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #about-heading {
+    font-size: 32px;
+  }
+  .portrait {
+    width: min(100%, 38dvh);
+    margin: auto;
   }
 }

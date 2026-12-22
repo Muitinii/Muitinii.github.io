@@ -14,7 +14,7 @@ function createWorkshop(onSettled, onViewChange) {
   const channels = $('.channels');
   const record = $('.record');
   const back = $('.directory');
-  const invitation = $('.invitation');
+  const invitation = $('#contact .invitation');
   const heading = $('.tv-bar h2');
   const skills = $('#skills');
   const toggleSkills = $('.skills-toggle');

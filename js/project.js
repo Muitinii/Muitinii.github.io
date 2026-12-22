@@ -84,8 +84,8 @@ function gamePlayer(game) {
   return `<div class="game-player">
     <div class="player-stage">
       <iframe title="${game.title} ${video ? 'walkthrough' : 'game'}" src="${source}"
-        allow="autoplay; fullscreen; gamepad; picture-in-picture; encrypted-media"
-        allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        allow="autoplay; gamepad; picture-in-picture; encrypted-media; fullscreen ${video ? '*' : "'none'"}"
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
     <div class="player-links">
       <a href="${game.itch}" target="_blank" rel="noopener">Open on itch.io ${icon('right')}</a>
@@ -153,8 +153,9 @@ function enableScreenshots(gallery) {
 }
 
 function expandGame() {
-  const frame = $('.game-player iframe');
-  frame
+  const stage = $('.player-stage');
+  const frame = stage.querySelector('iframe');
+  stage
     .requestFullscreen()
     .then(() => frame.focus())
     .catch(() => frame.focus());

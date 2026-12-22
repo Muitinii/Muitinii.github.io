@@ -20,7 +20,6 @@ function stick(type) {
 function controllerParts() {
   return `<div class="readout">
     <span>Drag to rotate</span>
-    <button type="button" class="flip">See wiring</button>
   </div>
   <div class="sound-stage controller-stage">
     <div class="box">
@@ -49,7 +48,6 @@ function turnBox(panel, stop) {
   const box = stage.querySelector('.box');
   const face = stage.querySelector('.case-front');
   const wiring = stage.querySelector('.case-back');
-  const flip = panel.querySelector('.flip');
   let angle = 0;
   let drag = null;
   let animation;
@@ -61,7 +59,6 @@ function turnBox(panel, stop) {
     if (face.inert === back) return;
     face.inert = back;
     wiring.inert = !back;
-    flip.textContent = back ? 'See controls' : 'See wiring';
     if (back) stop();
   }
 
@@ -96,10 +93,6 @@ function turnBox(panel, stop) {
     stage.classList.remove('turning');
     const rest = Math.round(angle / 180) * 180;
     if (Math.abs(angle - rest) < 24 || Math.abs(angle - rest) > 55) turn(rest);
-  });
-  flip.addEventListener('click', () => {
-    const rest = Math.round(angle / 180) * 180;
-    turn(rest + (face.inert ? -180 : 180));
   });
   rotate(angle);
 }

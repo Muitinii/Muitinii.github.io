@@ -178,6 +178,7 @@ figcaption {
   padding: 0 5px;
 }
 .game-tile {
+  text-shadow: none;
   display: block;
   min-width: 0;
   container-type: inline-size;

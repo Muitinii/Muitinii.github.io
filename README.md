@@ -8,11 +8,11 @@ Start a local server from the repository root.
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Open [the portfolio](http://127.0.0.1:3000/). Scroll down from the introduction to bring the project covers into view. The brief loading screen follows the scroll in both directions.
+Open [the portfolio](http://127.0.0.1:3000/). Scroll down from the introduction to bring the project covers into view.
 
 ## Navigation
 
-- **About Me** shows Justin’s introduction. The envelope opens the contact message directly. The LinkedIn icon opens his profile in a new tab.
+- **About Me** opens a short introduction on the homepage. The envelope takes you to the contact message. On both screens, the Discord icon copies the username, and Instagram and LinkedIn open in new tabs.
 - **Projects** cycles through six covers. Use the arrows beside the dots or the left and right arrow keys to move one cover at a time. The dots, horizontal swipes and trackpad gestures also work. Hover over a cover or the controls, or focus them with the keyboard, to pause the automatic movement. Click a cover or the featured title, or press Enter to open the featured project page. Choose **All projects** or press Escape to return. The robotic arm stays on the shelf while it’s in progress.
 - **Games** opens six covers in three columns on desktop and two on phones in portrait mode. Click or tap a cover, or focus a tile and use the arrow keys and Enter. Azile is marked in progress and cannot be opened. Choose **All games** or press Escape to return to the grid.
 - **Experience** opens the TV. Choose an employer or press CH− or CH+ to read a role. Longer entries scroll inside the screen. **All roles** or Escape returns to the directory. **Skills** works from both the TV and the side menu. **Résumé** opens the original PDF in a new tab. The download arrow beside it saves a copy.
@@ -25,12 +25,12 @@ The side menu jumps to any section. System reduced motion settings turn off the 
 - [XY Gantry Chess Robot](project.html?project=xy-gantry-chess-robot) takes manual input for both sides. Move White directly, then enter Black’s move for the gantry. Choose a piece and a highlighted destination, use the arrow keys and Enter, or type coordinates such as `e2 e4` and press Enter. Escape cancels your selection. The carriage clears a captured piece before moving Black. The paths and timings are illustrative. [chess.js](assets/vendor/chess.LICENSE.txt) handles the rules.
 - [WARG Designs](project.html?project=warg-designs) shows two assemblies converted from SolidWorks to GLB for [Three.js](assets/vendor/three.LICENSE.txt). Both use [Meshoptimizer](assets/vendor/meshoptimizer.LICENSE.txt) compression. Edit `intro` for the caption beneath the title and `descriptions` for each assembly in [content.js](content.js). The drone cover and `summary` appear in the project carousel. Drag or use the arrow keys to rotate, use plus and minus to zoom, and choose **Separate** or **Assemble** to move the parts. Press Home with the viewer focused to restore the initial view. The [model files](assets/models/) include a WebP preview for browsers without WebGL. The part names in [js/warg.js](js/warg.js) match the nodes in each GLB and control how they move apart.
 - [Speaker Challenge](project.html?project=speaker-challenge) plays a short sequence of synthesised tones. Press the red button on the Uno or use Space to start and stop. The animation illustrates the tones. It does not measure the prototype’s volume.
-- [Music Playing Controller](project.html?project=music-playing-controller) uses the left joystick for the octave and the right for the note. Slide up or down or tap the triangles. Press the right stick to play, or hold it while changing the pitch. On a keyboard, use Left and Right for the octave, Up and Down for the note and Space to play. Drag the box horizontally or choose **See wiring** to turn it over. The wiring is an illustration.
-- [CHROMA*](project.html?project=games&game=chroma) opens the itch.io HTML5 player. [TLWLB](project.html?project=games&game=tlwlb) opens the YouTube playthrough. Direct links below each player stay available if a browser blocks embedded content. The Pages build imports the public descriptions, instructions and gallery screenshots from itch.io. Click a screenshot to enlarge it. Use the arrows to browse and Escape to close the viewer. It keeps the saved sections if itch.io is unavailable. Running the publishing workflow manually also checks for updated player IDs.
+- [Music Playing Controller](project.html?project=music-playing-controller) uses the left joystick for the octave and the right for the note. Slide up or down or tap the triangles. Press the right stick to play, or hold it while changing the pitch. On a keyboard, use Left and Right for the octave, Up and Down for the note and Space to play. Drag the box horizontally to turn it over. The wiring is an illustration.
+- [CHROMA*](project.html?project=games&game=chroma) opens the itch.io player inline. Select **Full screen** to expand it. [TLWLB](project.html?project=games&game=tlwlb) opens the YouTube playthrough. Direct links below each player stay available if a browser blocks embedded content. The Pages build imports the public descriptions, instructions and gallery screenshots from itch.io. Click a screenshot to enlarge it. Use the arrows to browse and Escape to close the viewer. It keeps the saved sections if itch.io is unavailable. Running the publishing workflow manually also checks for updated player IDs.
 
 ## Editing the site
 
-Edit [content.js](content.js) to change the introduction, contact links, skills, employers and project summaries. The contact message lives in [index.html](index.html).
+Edit [content.js](content.js) to change the introduction, contact links, skills, employers and project summaries. Update the About Me paragraph in `profile.about` and set `profile.portrait` to an image path to replace the camera placeholder. The contact message lives in [index.html](index.html).
 
 The `projects` and `games` arrays determine the order of the covers. Keep each `id` stable so existing links keep working. Covers in [assets/projects](assets/projects/) and [assets/games](assets/games/) are square WebP recreations of the supplied images. You can replace them with original exports under the same filenames.
 
@@ -42,7 +42,7 @@ Find the project or game by title in [content.js](content.js). Each project’s 
 
 CHROMA* and TLWLB each have a `story` array for the paragraphs below the player. In `sections`, use `paragraphs` for the local game description and `steps` for numbered instructions. These also serve as a fallback for the itch.io import. The `itch` URL appears beneath the game details and in the player controls. Both links open the game’s itch.io page in a new tab.
 
-The Pages import saves the original screenshots under `public/assets/games/<game id>/` and lists them in the built copy of `content.js`. For a local gallery, give the game a `screenshots` array of image paths in display order.
+The Pages import saves the original screenshots under `public/assets/games/<game id>/` and lists them in the built copy of `content.js`. If itch.io is unavailable, the build tries to recover the last published gallery. For a local gallery, give the game a `screenshots` array of image paths in display order.
 
 Keep the `instrument` fields on the controller and speaker entries to load their interactive demos. The chess robot has five entries under **Mechanical assembly**. Each entry has a title, alt text and a caption. Use the `image` field for the photo path. **Software implementation** has a separate editable paragraph. Add entries to any project or game’s `sections` array for longer text and media.
 

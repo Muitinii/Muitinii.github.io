@@ -29,21 +29,9 @@
   padding-block: 0;
 }
 .sound-console kbd,
-.shortcuts kbd,
-.flip {
+.shortcuts kbd {
   font: inherit;
   color: #fbce79;
-}
-.flip {
-  min-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-.flip:is(:hover, :focus-visible) {
-  color: var(--cream);
-}
-.flip:focus-visible {
-  outline-offset: -2px;
 }
 .shortcuts {
   display: flex;

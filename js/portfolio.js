@@ -1,27 +1,71 @@
 'use strict';
 
-const github = `<a href="${profile.github}" aria-label="GitHub" target="_blank" rel="noopener">${icon('github')}</a>`;
-const linkedin = `<a href="${profile.linkedin}" aria-label="LinkedIn" target="_blank" rel="noopener">${icon('linkedin')}</a>`;
-const contactButton = `<a href="#contact" aria-label="Email ${profile.firstName}" title="Get in touch">${icon('mail')}</a>`;
+function socialLink(name, label) {
+  return `<a href="${profile[name]}" aria-label="${label}" title="${label}" target="_blank" rel="noopener">${icon(name)}</a>`;
+}
 
-function emailControl(element) {
-  element.innerHTML = `
-    <a href="mailto:${profile.email}">${profile.email}</a>
-    <button class="copy" aria-label="Copy email address">${icon('copy')}</button>
-    <small role="status"></small>`;
-  const status = element.querySelector('small');
-  let timeout;
-  element.querySelector('.copy').addEventListener('click', async () => {
+function copyControl(button, value, status, link) {
+  let timer;
+  button.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(profile.email);
-      status.textContent = 'Copied!';
+      await navigator.clipboard.writeText(value);
+      status.textContent = link ? 'Email copied!' : `Copied ${value}!`;
     } catch {
-      window.getSelection().selectAllChildren(element.querySelector('a'));
-      status.textContent = 'Selected for copying';
+      status.textContent = link ? 'Selected for copying' : value;
+      window.getSelection().selectAllChildren(link || status);
     }
-    clearTimeout(timeout);
-    timeout = setTimeout(() => (status.textContent = ''), 2800);
+    button.classList.add('copied');
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      status.textContent = '';
+      button.classList.remove('copied');
+    }, 2400);
   });
+}
+
+function socialControls() {
+  const links =
+    socialLink('linkedin', 'LinkedIn') +
+    socialLink('instagram', 'Instagram') +
+    `<button type="button" class="discord" aria-label="Copy Discord username ${profile.discord}" data-handle="${profile.discord}">
+       ${icon('discord')}<small role="status"></small>
+     </button>`;
+  $('#home .socials').innerHTML =
+    links +
+    `<a href="#contact" aria-label="Email ${profile.firstName}" title="Get in touch">${icon('mail')}</a>
+     <button type="button" class="about-button" aria-haspopup="dialog" aria-controls="about">About Me</button>`;
+  $('#contact .socials').innerHTML = links;
+  for (const button of all('.discord')) {
+    copyControl(button, profile.discord, button.querySelector('small'));
+  }
+  const email = $('#contact .email');
+  email.innerHTML = `
+    <a href="mailto:${profile.email}">${profile.email}</a>
+    <button type="button" class="copy" aria-label="Copy email address">${icon('copy')}</button>
+    <small role="status"></small>`;
+  copyControl(
+    email.querySelector('.copy'),
+    profile.email,
+    email.querySelector('small'),
+    email.querySelector('a')
+  );
+}
+
+function aboutMe() {
+  const dialog = $('#about');
+  dialog.querySelector('p').textContent = profile.about;
+  if (profile.portrait) {
+    const photo = new Image();
+    photo.src = profile.portrait;
+    photo.alt = fullName;
+    dialog.querySelector('.portrait').replaceChildren(photo);
+  }
+  $('.about-button').addEventListener('click', () => dialog.showModal());
+  dialog.querySelector('.dismiss').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  window.addEventListener('popstate', () => dialog.close());
 }
 
 function home() {
@@ -29,9 +73,8 @@ function home() {
   $('#greeting').innerHTML = `Hi, I’m <span>${profile.firstName}!</span>`;
   $('#role').innerHTML = profile.role.replace(' @ ', ' <br>@ ');
   $('#bio').textContent = profile.intro;
-  $('#home .socials').innerHTML = linkedin + contactButton;
-  $('#contact .socials').innerHTML = github + linkedin;
-  emailControl($('#contact .email'));
+  socialControls();
+  aboutMe();
   for (const link of all('.resume-links a')) link.href = profile.resume;
 }
 
@@ -47,7 +90,7 @@ function portfolioScroll() {
   const site = $('#site');
   const landscape = $('.landscape');
   const intro = $('.intro');
-  const loading = $('.loading');
+  const about = $('#about');
   const library = $('.library');
   const clamp = (n) => Math.min(1, Math.max(0, n));
   const smooth = (t) => t * t * (3 - 2 * t);
@@ -115,26 +158,20 @@ function portfolioScroll() {
     cancelAnimationFrame(glide.frame);
     glide = null;
     root.classList.remove('gliding');
-    loading.style.removeProperty('opacity');
-    loading.firstElementChild.style.removeProperty('opacity');
     carousel.schedule();
   }
 
   function renderLake(progress) {
     landscape.style.setProperty('--enter', progress);
-    intro.style.setProperty('--leave', progress >= 0.5 ? 1 : progress);
-    library.style.setProperty('--approach', progress < 0.46 ? 1 : 1 - progress);
+    intro.style.setProperty('--leave', progress);
+    library.style.setProperty('--approach', 1 - progress);
   }
 
   function moveGlide(top) {
     const progress = clamp(top / glide.distance);
     window.scrollTo({ top: progress * glide.distance, behavior: 'instant' });
-    const edge = Math.min(progress, 1 - progress);
-    loading.style.opacity = smooth(clamp((edge - 0.02) / 0.25));
-    loading.firstElementChild.style.opacity = smooth(clamp((edge - 0.16) / 0.1));
-    const index = progress < 0.5 ? 0 : 1;
-    if (edge < 0.3 || index !== current) renderLake(progress);
-    activate(index);
+    renderLake(progress);
+    activate(progress < 0.5 ? 0 : 1);
   }
 
   function glideTo(index) {
@@ -142,7 +179,7 @@ function portfolioScroll() {
     glide.index = index;
     const from = scrollY;
     const delta = index * glide.distance - from;
-    const duration = 1480 * Math.sqrt(Math.abs(delta) / glide.distance);
+    const duration = 840 * Math.sqrt(Math.abs(delta) / glide.distance);
     let elapsed = 0;
     let last = performance.now();
 
@@ -282,7 +319,14 @@ function portfolioScroll() {
     return direction < 0 ? bounds.top < -1 : bounds.bottom > innerHeight + 1;
   }
   document.addEventListener('keydown', (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !$('#options').inert)
+    if (
+      about.open ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      !$('#options').inert
+    )
       return;
     if (current === 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault();
@@ -372,7 +416,7 @@ function portfolioScroll() {
   window.addEventListener(
     'wheel',
     (event) => {
-      if (event.ctrlKey || event.metaKey || !$('#options').inert) return;
+      if (about.open || event.ctrlKey || event.metaKey || !$('#options').inert) return;
       const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
       const amount = horizontal ? event.deltaX : event.deltaY;
       if (!amount || (horizontal && current !== 1) || nativeScroll(event, amount)) return;

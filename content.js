@@ -5,7 +5,11 @@ const profile = {
   intro:
     'I like building things and tinkering with physical systems, including mechanical systems, embedded software, and 3D printing.',
   email: 'tam.justin23@gmail.com',
-  github: 'https://github.com/Muitinii',
+  discord: 'muitini',
+  instagram: 'https://www.instagram.com/just.in120507/',
+  portrait: '',
+  about:
+    'I study mechatronics at the University of Waterloo. I’ve built a robot that moves chess pieces and turned a pair of joysticks into a synthesizer. When I’m away from the workbench, I like making games with friends.',
   linkedin: 'https://www.linkedin.com/in/justin-tam0',
   resume: 'assets/Justin-Tam-Resume.pdf',
   skills: [
@@ -297,7 +301,7 @@ const projects = [
     cover: 'assets/projects/music.webp',
     alt: 'A dual-joystick controller with a small display and exposed breadboard wiring',
     summary:
-      'In high school, we had to build the most creative instrument we could. I made a joystick synthesizer.',
+      'In high school, we were tasked to make the most creative instrument for a physics project. I created a gaming controller that could act as a synthesizer.',
   },
   {
     id: '6-dof-robotic-arm',

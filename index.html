@@ -41,7 +41,6 @@
         <div class="workshop"></div>
       </div>
 
-      <div class="loading" aria-hidden="true"><span>loading...</span></div>
       <header class="site-header"></header>
       <main class="portfolio">
         <section id="home" tabindex="-1" aria-labelledby="greeting">
@@ -275,6 +274,19 @@
           </article>
         </section>
       </main>
+      <dialog id="about" class="invitation" aria-labelledby="about-heading">
+        <div class="titlebar">
+          About me
+          <button type="button" class="dismiss" aria-label="Close About Me" data-icon="close" autofocus></button>
+        </div>
+        <div class="welcome">
+          <div class="portrait" data-icon="camera"></div>
+          <div>
+            <h2 id="about-heading">Hi, i'm <span>Justin</span>, welcome to my page!</h2>
+            <p></p>
+          </div>
+        </div>
+      </dialog>
     </div>
   </body>
 </html>

@@ -98,13 +98,19 @@ jobs:
               expect(page.locator(".locked .tape")).to_have_text("In progress")
               expect(page.locator(".locked img, .locked .plank")).to_have_count(0)
 
-              expect(page.locator(".loading")).to_have_text("loading...")
-              expect(page.locator(".loading")).to_be_hidden()
+              expect(page.locator(".loading, .socials a[aria-label=GitHub]")).to_have_count(0)
+              expect(page.locator(".socials .discord")).to_have_count(2)
+              for link in page.locator(".socials a[aria-label=Instagram]").all():
+                  expect(link).to_have_attribute("href", page.evaluate("profile.instagram"))
+              page.locator(".about-button").click()
+              expect(page.locator("#about[open]")).to_be_visible()
+              expect(page.locator("#about p")).to_have_text(page.evaluate("profile.about"))
+              page.keyboard.press("Escape")
+              expect(page.locator(".about-button")).to_be_focused()
               page.mouse.wheel(0, 120)
-              expect(page.locator(".loading")).to_be_visible()
+              expect(page.locator("html.gliding")).to_have_count(1)
               expect(page.locator("#projects-heading")).to_be_in_viewport()
               expect(page.locator("html.gliding")).to_have_count(0)
-              expect(page.locator(".loading")).to_be_hidden()
               expect(page.locator("header")).to_have_attribute("data-section", "projects")
               page.locator(".brand").click()
               expect(page.locator("#greeting")).to_be_in_viewport()
@@ -115,7 +121,6 @@ jobs:
               projects = page.evaluate("projects.map(project => project.title)")
               summaries = page.evaluate("projects.map(project => project.summary)")
               page.keyboard.press("PageDown")
-              expect(page.locator(".loading")).to_be_hidden()
               for index, summary in enumerate(summaries):
                   page.locator(".dots button").nth(index).click()
                   expect(page.locator(".description p")).to_have_text(summary)
@@ -190,10 +195,17 @@ jobs:
               expect(note).to_have_text("D4")
               page.keyboard.up("Space")
               expect(page.locator(".playing")).to_have_count(0)
-              page.locator(".flip").click()
-              expect(page.locator(".case-front")).to_be_hidden()
-              page.locator(".flip").click()
-              expect(page.locator(".case-front")).to_be_visible()
+              expect(page.locator(".flip")).to_have_count(0)
+              stage = page.locator(".controller-stage")
+              stage.scroll_into_view_if_needed()
+              box = stage.bounding_box()
+              y = box["y"] + box["height"] * 0.12
+              for start, end, back in [(0.2, 0.78, True), (0.78, 0.2, False)]:
+                  page.mouse.move(box["x"] + box["width"] * start, y)
+                  page.mouse.down()
+                  page.mouse.move(box["x"] + box["width"] * end, y, steps=6)
+                  page.mouse.up()
+                  expect(page.locator(".case-front")).to_have_js_property("inert", back)
               expect(page.locator(".audio-error")).to_be_hidden()
 
               page.goto(site + f"project.html?project=speaker-challenge&v={version}")
@@ -227,6 +239,8 @@ jobs:
                   if page.evaluate("i => games[i].locked", index):
                       expect(tile).to_be_disabled()
                       continue
+                  tile.hover()
+                  expect(tile.locator(".game-caption")).to_have_css("text-shadow", "none")
                   tile.click()
                   expect(page.locator("h1")).to_have_text(title)
                   expect(page.locator(".next-game, .project-meta, .project-details .number")).to_have_count(0)
@@ -275,6 +289,9 @@ jobs:
                       player = page.locator(".game-player iframe")
                       expect(player).to_be_visible()
                       assert player.bounding_box()["width"] > 700
+                      if slug == "chroma":
+                          assert "fullscreen 'none'" in player.get_attribute("allow")
+                          assert page.evaluate("!document.fullscreenElement")
                       source = player.get_attribute("src")
                       frame = player.element_handle().content_frame()
                       try:

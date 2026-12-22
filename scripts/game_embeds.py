@@ -2,8 +2,10 @@ import html
 import json
 import os
 import re
+import time
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
@@ -86,29 +88,80 @@ class ScreenshotList(HTMLParser):
             self.lightbox = False
 
 
-def import_screenshots(game_id, page):
-    gallery = ScreenshotList()
-    gallery.feed(page)
-    paths = []
-    formats = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif"}
-    for index, url in enumerate(gallery.urls, start=1):
-        request = Request(url, headers={"User-Agent": "JustinTamPortfolio/1.0"})
+def download(url, limit):
+    request = Request(url, headers={"User-Agent": "JustinTamPortfolio/1.0"})
+    for attempt in range(3):
         try:
             with urlopen(request, timeout=15) as response:
-                extension = formats.get(response.headers.get_content_type())
-                data = response.read(24 * 1024 * 1024 + 1)
-            if not extension or not data or len(data) > 24 * 1024 * 1024:
-                raise ValueError("Unsupported or oversized image")
+                data = response.read(limit + 1)
+                if not data or len(data) > limit:
+                    raise ValueError("Empty or oversized response")
+                return data, response.headers.get_content_type()
+        except OSError as error:
+            if attempt == 2:
+                raise
+            wait = 4 * (attempt + 1)
+            if isinstance(error, HTTPError):
+                if error.code not in {408, 429, 500, 502, 503, 504}:
+                    raise
+                retry = error.headers.get("Retry-After", "")
+                if retry.isdigit():
+                    wait = max(wait, int(retry))
+                if wait > 60:
+                    raise
+            time.sleep(wait)
+
+
+def published_gallery(game_id):
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return []
+    site = "https://muitinii.github.io/"
+    try:
+        data, _ = download(site + "content.js", 2_000_000)
+        prefix = f"games.find(game => game.id === '{game_id}').screenshots = "
+        line = next((s for s in data.decode().splitlines() if s.startswith(prefix)), "")
+        if not line:
+            return []
+        paths = json.loads(line[len(prefix):].removesuffix(";"))
+        pattern = rf"assets/games/{game_id}/(?:screen|saved)-\d+\.(png|jpg|webp|gif)"
+        if isinstance(paths, list) and all(isinstance(p, str) and re.fullmatch(pattern, p) for p in paths):
+            return [site + path for path in paths]
+    except (OSError, ValueError) as error:
+        print(f"::warning::Could not read the published gallery for {game_id} ({error}).")
+    return []
+
+
+def save_images(game_id, urls, prefix="screen"):
+    paths = []
+    formats = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif"}
+    for index, url in enumerate(urls, start=1):
+        try:
+            data, kind = download(url, 24 * 1024 * 1024)
+            if kind not in formats:
+                raise ValueError("Unsupported image format")
         except (OSError, ValueError) as error:
             print(f"::warning::Could not import {game_id} screenshot {index} ({error}).")
             continue
-        path = Path("assets/games") / game_id / f"screen-{index}.{extension}"
+        path = Path("assets/games") / game_id / f"{prefix}-{index}.{formats[kind]}"
         target = Path("public") / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         paths.append(path.as_posix())
-        print(f"Saved {path} from {url}")
+    return paths
+
+
+def import_screenshots(game_id, page):
+    gallery = ScreenshotList()
+    gallery.feed(page)
+    paths = save_images(game_id, gallery.urls)
     print(f"::notice::Imported {len(paths)} of {len(gallery.urls)} {game_id} screenshots.")
+    if not paths or len(paths) < len(gallery.urls):
+        previous = published_gallery(game_id)
+        if previous:
+            restored = save_images(game_id, previous, "saved")
+            print(f"::notice::Recovered {len(restored)} published {game_id} screenshots.")
+            if len(restored) > len(paths):
+                return restored
     return paths
 
 
@@ -133,11 +186,10 @@ def read_guide(page):
 
 
 def fetch(slug):
-    request = Request(f"https://muitini.itch.io/{slug}", headers={"User-Agent": "JustinTamPortfolio/1.0"})
     try:
-        with urlopen(request, timeout=12) as response:
-            return response.read(2_000_000).decode("utf-8", errors="replace")
-    except OSError as error:
+        data, _ = download(f"https://muitini.itch.io/{slug}", 2_000_000)
+        return data.decode("utf-8", errors="replace")
+    except (OSError, ValueError) as error:
         print(f"::warning::Could not refresh {slug} ({error}). Using the saved copy.")
         return ""
 
@@ -173,7 +225,7 @@ def main():
     file = Path("public/content.js")
     content = file.read_text()
     players = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
-    for game_id, slug in [("chroma", "chroma"), ("tlwlb", "the-light-we-leave-behind")]:
+    for game_id, slug in [("tlwlb", "the-light-we-leave-behind"), ("chroma", "chroma")]:
         page = fetch(slug)
         content = refresh(content, game_id, page, players)
         screenshots = import_screenshots(game_id, page)
