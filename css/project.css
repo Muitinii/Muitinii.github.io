@@ -499,7 +499,7 @@ html:has(.shot-viewer[open]) {
 .shot-viewer::backdrop {
   background: #070513ed;
 }
-.shot-viewer > img {
+.shot-frame > img {
   width: 100%;
   max-height: calc(92dvh - 60px);
   object-fit: contain;
@@ -620,8 +620,9 @@ html:has(.shot-viewer[open]) {
   width: 100%;
 }
 .game-gallery .shot-viewer,
+.sketchbook .shot-viewer,
 .game-report .shot-viewer {
-  width: min(96vw, (94dvh - 60px) * var(--ratio));
+  width: min(96vw, (92dvh - 60px) * var(--ratio));
 }
 .closeups {
   display: flex;
@@ -629,13 +630,17 @@ html:has(.shot-viewer[open]) {
   justify-content: center;
   gap: clamp(6px, 1vw, 14px);
 }
-.closeups span {
+.closeups .photo-detail {
+  max-width: var(--detail-width);
+}
+.photo-detail {
+  display: block;
   position: relative;
   width: 100%;
   overflow: hidden;
   border-radius: 6px;
 }
-.closeups img {
+.photo-detail img {
   position: absolute;
   max-width: none;
   max-height: none;

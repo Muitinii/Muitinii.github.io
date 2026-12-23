@@ -258,6 +258,7 @@
   margin-bottom: 0;
 }
 .gantry-report figure,
+.gantry-report .drive-designs h3,
 .gantry-report .move-code h3 {
   margin-top: 0;
 }
@@ -444,7 +445,10 @@ html:has(#appendix[open]) {
     display: grid;
     align-items: center;
     grid-template-columns: 35% 1fr;
-    gap: 18px;
+    column-gap: 18px;
+  }
+  .drive-designs h3 {
+    grid-column: 1 / -1;
   }
   .gantry-report figure {
     max-width: 490px;
@@ -474,6 +478,9 @@ html:has(#appendix[open]) {
 @media (max-width: 520px) {
   .drive-designs figure {
     display: block;
+  }
+  .drive-designs h3 {
+    text-align: center;
   }
   .drive-designs .report-photo {
     max-width: 310px;

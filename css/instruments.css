@@ -1,6 +1,55 @@
 body:has([data-instrument='speaker'])::before {
   --shade: linear-gradient(90deg, #100c2470, #100c2499 42%, #100c2466);
 }
+.cartridge:has(.sketchbook) {
+  row-gap: clamp(24px, 3vw, 40px);
+}
+.cartridge:has(.sketchbook) .project-details {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: stretch;
+}
+@media (min-width: 941px) and (min-height: 660px) {
+  [data-instrument='speaker'] + .project-section {
+    position: sticky;
+    top: 24px;
+  }
+}
+@media (max-width: 940px) and (orientation: portrait), (max-width: 760px) {
+  .cartridge:has(.sketchbook) .project-details {
+    grid-area: auto;
+  }
+  .sketchbook {
+    grid-column: 1 / -1;
+  }
+}
+.sketchbook h2 {
+  color: #ffb349;
+  font-size: clamp(30px, 3vw, 40px);
+  margin-bottom: 0.32em;
+  text-shadow:
+    0 3px #0c091e,
+    0 0 5px #0c091e;
+}
+.sketchbook figcaption {
+  margin-top: 0;
+  padding: 0.8em 0.95em 0.9em;
+  color: var(--cream);
+  background: #131126f2;
+  border-radius: 0 0 7px 7px;
+  font-size: clamp(20px, 1.75vw, 25px);
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+.sketchbook p + p {
+  margin-top: 0.65em;
+}
+.sketchbook .report-photo,
+.sketchbook .photo-detail {
+  border-radius: 7px 7px 0 0;
+}
+.sketchbook figure + figure {
+  margin-top: clamp(28px, 3vw, 44px);
+}
 .sound-console {
   width: 100%;
   --edge: #151425;
@@ -320,7 +369,7 @@ body:has([data-instrument='speaker'])::before {
   transition-duration: 40ms;
 }
 @media (min-width: 701px) and (min-height: 560px) {
-  .cartridge:has(.sound-demo) .project-copy {
+  .cartridge:has([data-instrument='music']) .project-copy {
     position: sticky;
     top: 36px;
   }

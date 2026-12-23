@@ -15,24 +15,24 @@ function mechanicalAssembly() {
     <p>Two motors move the carriage across the board. A third raises and lowers the claw, and a fourth opens and closes the jaws. Getting the claw to land in the middle of a square took three versions of the drive system.</p>
     <div class="drive-designs">
       <figure>
+        <h3>First design</h3>
         ${photo('single-track.jpg', 310, 413, 'the first gantry with a track on one side of each axis')}
         <figcaption>
-          <h3>1. Single tracks</h3>
-          Each track pulled a guide rod from one end. The nuts sliding along the frame created enough friction for the other end to lag behind. The rod would twist and jam.
+          We used a single track on each axis to pull a guide rod from one end. The nuts sliding along the frame created enough friction for the other end to lag behind. The rod would twist and jam.
         </figcaption>
       </figure>
       <figure>
+        <h3>Second design</h3>
         ${photo('paired-tracks.jpg', 359, 478, 'the second gantry with tracks on opposite sides of the board')}
         <figcaption>
-          <h3>2. Paired tracks</h3>
           We linked two tracks with a threaded shaft so both ends moved together. That fixed the jamming, but slack in the tracks meant the claw could miss the same square on its way back.
         </figcaption>
       </figure>
       <figure>
+        <h3>Final design</h3>
         ${photo('rack-and-pinion.jpg', 422, 563, 'the final gantry with fixed racks and motors riding on the carriage')}
         <figcaption>
-          <h3>3. Rack and pinion</h3>
-          We fixed toothed racks to the frame and let the motors travel with the claw. Pinions drove both ends of each rod. We guided one end tightly and gave the other room to shift under load.
+          For our rack and pinion system, we fixed the racks to the frame and let the motors travel with the claw. Pinions drove both ends of each rod, with a bit of room on one end to shift under load. By this point, we’d also switched to a smaller chessboard.
         </figcaption>
       </figure>
     </div>

@@ -90,7 +90,7 @@ jobs:
           verify project.html "project.html?project=games&game=azile&v=$VERSION"
           for file in content.js js/*.js css/*.css assets/scenes/*.png assets/models/* assets/vendor/*.js assets/projects/gantry/* \
             assets/Justin-Tam-Resume.pdf assets/lakeside.svg assets/snow.webp assets/games/*.webp assets/games/the-time-drifter/*.png \
-            assets/games/prairie-jumper/*.png assets/games/biome-run/*.webp; do
+            assets/games/prairie-jumper/*.png assets/games/biome-run/*.webp assets/projects/speaker/*.png; do
             verify "$file" "$file?v=$VERSION"
           done
       - name: Check navigation, project demos and games in Chrome
@@ -165,6 +165,8 @@ jobs:
                   "Mechanical assembly", "Software implementation", "Testing on the board"
               ])
               expect(report.locator("figure figcaption")).to_have_count(7)
+              expect(report.locator(".drive-designs h3")).to_have_text(["First design", "Second design", "Final design"])
+              expect(report.locator(".drive-designs figcaption").last).to_contain_text("smaller chessboard")
               photos = report.locator("figure img")
               expect(photos).to_have_count(9)
               for photo in photos.all():
@@ -258,6 +260,18 @@ jobs:
               expect(page.locator(".sounding .sound-waves")).to_have_count(1)
               expect(trigger).to_have_accessible_name("Play speaker test")
               expect(page.locator(".audio-error")).to_be_hidden()
+              sketches = page.locator(".sketchbook")
+              expect(sketches.locator("h2")).to_have_text(["Brainstorming", "Rough draft", "Final cuts"])
+              for image in sketches.locator("figure img").all():
+                  image.scroll_into_view_if_needed()
+                  image.evaluate("img => img.decode()")
+              sketches.locator(".report-photo").last.click()
+              expect(sketches.locator(".shot-viewer[open] .photo-detail")).to_be_in_viewport(ratio=0.99)
+              page.keyboard.press("ArrowLeft")
+              expect(sketches.locator(".shot-frame > img")).to_have_attribute(
+                  "src", sketches.locator("figure img").nth(1).evaluate("img => img.src")
+              )
+              page.keyboard.press("Escape")
 
               page.locator(".site-header .socials a[href$='#contact']").click()
               expect(page.locator("#contact .invitation")).to_be_in_viewport()

@@ -497,13 +497,47 @@ const projects = [
     instrument: 'speaker',
     intro:
       'In my first term at Waterloo, three classmates and I were challenged to build the loudest speaker we could with a single sheet of cardboard. We planned how to use every inch, whether to make the speaker louder or just to give it some personality.',
+    sketches: [
+      {
+        heading: 'Brainstorming',
+        image: 'assets/projects/speaker/brainstorming.png',
+        width: 919,
+        height: 1090,
+        alt: 'Early horn shapes, a side view of the speaker and three possible folding patterns',
+        notes: [
+          'The two crosses at the bottom were my first attempt at drawing the horn and the box unfolded. I figured we could just cut them out, fold them up and stick them together. Then I tried fitting both of them onto a square sheet of cardboard.',
+          'I wanted to make the opening of the horn as wide as possible. A horn is better at directing sound straight ahead when its opening is large compared to the wavelength of the sound. With the amount of cardboard we had, that meant we’d have more luck with the higher notes. The catch was that every inch we gave the horn had to come out of the box.',
+        ],
+      },
+      {
+        heading: 'Rough draft',
+        image: 'assets/projects/speaker/rough-draft.png',
+        width: 919,
+        height: 1200,
+        alt: 'Two cardboard layouts with calculations for the horn angle and a dimensioned side view',
+        notes: [
+          'My first thought was to make the box shallower. What I hadn’t considered was that the air trapped behind the cone acts like a spring. The less air there is, the harder it is for the cone to push back by the same amount.',
+          'You can see where we landed in the little sketch on the right. We kept the box 3 inches wide and 3 inches deep. That gave us room for a 4½-inch-tall horn that gradually opened up from 3 inches across at the speaker to 5 inches at the top.',
+        ],
+      },
+      {
+        heading: 'Final cuts',
+        image: 'assets/projects/speaker/rough-draft.png',
+        width: 919,
+        crop: [79, 471, 510, 439],
+        alt: 'Final cutting plan with four tapered horn panels, a strip of box walls and the circular speaker cutout',
+        notes: [
+          'This is the layout we ended up cutting. I turned the four sides of the horn so their narrow ends met in the middle. That left a strip down the left side for the walls of the box and enough room along the bottom to cut out the hole for the speaker.',
+          'Aesthetics were part of the marking scheme, so naturally we used the scraps to give our speaker a pair of eyebrows and a grin.',
+        ],
+      },
+    ],
     sections: [
       {
         title: 'How can sound be amplified with a sheet of cardboard?',
         paragraphs: [
           'We knew very little about acoustics going in. One of the first things we learned was that when a speaker cone pushes air forward, it pulls air in behind it. If the sound waves from the front and back meet, they can partially cancel each other out. That’s called destructive interference.',
-          'We built a box behind the speaker to keep those waves apart. In front, we used a flared horn to direct sound towards the listener, with the speaker mounted at the narrow end.',
-          'We had one square sheet of cardboard, so we planned the cuts for the square base and the triangular horn panels together. That let us make the box as large as possible while still giving the horn a wide, square opening. We used the scraps to give the speaker its eyebrows and grin, meeting the aesthetics requirement with almost no cardboard left over.',
+          'We built a box behind the speaker to keep those waves apart. On the front, we mounted the speaker at the narrow end of a horn. Think of cupping your hands around your mouth to yell to a friend across the room. We wanted to do the same thing with a piece of cardboard.',
         ],
       },
     ],

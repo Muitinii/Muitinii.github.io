@@ -62,20 +62,37 @@ function screenshotUrl(image) {
   return release ? `${image}?v=${release}` : image;
 }
 
-function reportPhoto({ image, width, height, alt }) {
+function photoDetail({ image, width }, [x, y, w, h, scale = 1], alt = '') {
+  const position = `width:${(100 * width) / w}%;left:${(-100 * x) / w}%;top:${(-100 * y) / h}%`;
+  return `<span class="photo-detail" style="aspect-ratio:${w}/${h};--detail-width:${w * scale}px">
+    <img src="${screenshotUrl(image)}" style="${position}" alt="${alt}" loading="lazy" decoding="async">
+  </span>`;
+}
+
+function reportPhoto(photo) {
+  const { image, width, height, alt, crop } = photo;
+  const preview = crop
+    ? photoDetail(photo, crop, alt)
+    : `<img src="${screenshotUrl(image)}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async">`;
   return `<button type="button" class="report-photo" aria-haspopup="dialog" aria-label="Enlarge ${alt}">
-    <img src="${screenshotUrl(image)}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async">
+    ${preview}
   </button>`;
 }
 
+function sketchbook(sketches) {
+  const pages = sketches.map(
+    (sketch) => `<figure>
+    <h2>${plainText(sketch.heading)}</h2>
+    ${reportPhoto(sketch)}
+    <figcaption>${sketch.notes.map((text) => `<p>${plainText(text)}</p>`).join('')}</figcaption>
+  </figure>`
+  );
+  return `<section class="sketchbook" aria-label="Speaker design sketches">${pages.join('')}</section>`;
+}
+
 function developmentFigure(screenshot) {
-  const { image, width, closeups, heading, notes } = screenshot;
-  const details = closeups.map(([x, y, w, h, scale = 1]) => {
-    const position = `width:${(100 * width) / w}%;left:${(-100 * x) / w}%;top:${(-100 * y) / h}%`;
-    return `<span style="aspect-ratio:${w}/${h};max-width:${w * scale}px">
-      <img src="${screenshotUrl(image)}" style="${position}" alt="" loading="lazy" decoding="async">
-    </span>`;
-  });
+  const { closeups, heading, notes } = screenshot;
+  const details = closeups.map((crop) => photoDetail(screenshot, crop));
   return `<figure>
     ${reportPhoto(screenshot)}
     <figcaption>
@@ -151,7 +168,7 @@ function enableImageViewer(gallery, label, item) {
     'beforeend',
     `
     <dialog class="shot-viewer" aria-label="${label}">
-      <img alt="">
+      <div class="shot-frame"></div>
       <div class="shot-tools">
         <button type="button" aria-label="Previous ${item}" data-step="-1">${icon('left')}</button>
         <span aria-live="polite"></span>
@@ -161,16 +178,21 @@ function enableImageViewer(gallery, label, item) {
     </dialog>`
   );
   const viewer = gallery.querySelector('.shot-viewer');
-  const images = [...gallery.querySelectorAll('button > img')];
-  const full = viewer.querySelector('img');
-  const caption = viewer.querySelector('span');
+  const images = [...gallery.querySelectorAll('button > img, button > .photo-detail')];
+  const frame = viewer.querySelector('.shot-frame');
+  const caption = viewer.querySelector('.shot-tools span');
   let current = 0;
   function show(index) {
     current = (index + images.length) % images.length;
     const image = images[current];
-    if (image.height) viewer.style.setProperty('--ratio', image.width / image.height);
-    full.src = image.src;
-    full.alt = image.alt;
+    if (image.clientHeight)
+      viewer.style.setProperty('--ratio', image.clientWidth / image.clientHeight);
+    const full = image instanceof HTMLImageElement ? new Image() : image.cloneNode(true);
+    if (full instanceof HTMLImageElement) {
+      full.src = image.src;
+      full.alt = image.alt;
+    }
+    frame.replaceChildren(full);
     caption.textContent = `${current + 1} / ${images.length}`;
   }
   images.forEach((image, index) => {
@@ -359,8 +381,11 @@ function renderProject(page) {
         ${item.inProgress ? '<span class="progress">In progress</span>' : ''}
         ${projectDetails(item, insideGames, hasReport ? '' : sections)}
       </div>
+      ${item.sketches ? sketchbook(item.sketches) : ''}
       ${hasReport ? `<div class="project-report game-report">${sections}</div>` : ''}
     </article>`;
+  if (item.sketches)
+    enableImageViewer(page.querySelector('.sketchbook'), `${item.title} sketches`, 'sketch');
   if (hasReport)
     enableImageViewer(page.querySelector('.game-report'), `${item.title} development`, 'figure');
   if (item.instrument) {
