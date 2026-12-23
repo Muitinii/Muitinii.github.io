@@ -501,6 +501,7 @@ html:has(.shot-viewer[open]) {
 }
 .shot-frame > img {
   width: 100%;
+  aspect-ratio: auto var(--ratio);
   max-height: calc(92dvh - 60px);
   object-fit: contain;
   background: #050405;

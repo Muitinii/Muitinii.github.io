@@ -19,8 +19,10 @@ function aboutMe() {
   dialog.querySelector('p').textContent = profile.about;
   if (profile.portrait) {
     const photo = new Image();
-    photo.src = profile.portrait;
     photo.alt = fullName;
+    photo.decoding = 'async';
+    photo.fetchPriority = 'low';
+    photo.src = profile.portrait;
     dialog.querySelector('.portrait').replaceChildren(photo);
   }
   $('.about-button').addEventListener('click', () => dialog.showModal());
@@ -68,9 +70,15 @@ function portfolioScroll() {
   let approach = 1;
   let hold = 0;
   let exit;
+  let lastApproach;
+  let lastFade;
 
   function renderScene() {
     const depth = Math.max(room, hold);
+    const fade = Math.max(clamp((approach - 0.025) / 0.58), destination, hold);
+    if (depth === exit && approach === lastApproach && fade === lastFade) return;
+    lastApproach = approach;
+    lastFade = fade;
     if (depth !== exit) {
       exit = depth;
       background.style.opacity = Math.min(1, 2.15 * exit);
@@ -78,9 +86,10 @@ function portfolioScroll() {
       stand.style.setProperty('--exit', exit);
     }
     arcade.style.transform = `scale(${1 + approach * 0.22 + depth * 0.15})`;
-    const fade = Math.max(clamp((approach - 0.025) / 0.58), destination, hold);
     selection.style.opacity = 1 - fade;
-    selection.style.transform = `perspective(1300px) rotateX(${25 * depth + 14 * approach}deg) scale(${1 - fade * 0.21})`;
+    if (fade < 1) {
+      selection.style.transform = `perspective(1300px) rotateX(${25 * depth + 14 * approach}deg) scale(${1 - fade * 0.21})`;
+    }
   }
 
   const workshop = createWorkshop(
@@ -126,6 +135,15 @@ function portfolioScroll() {
 
   let readyAt = 0;
   let glide;
+  let bounds;
+
+  function measure() {
+    const y = scrollY;
+    bounds = sections.map((section) => {
+      const { top, bottom } = section.getBoundingClientRect();
+      return { top: top + y, bottom: bottom + y };
+    });
+  }
 
   function coolDown(ms) {
     readyAt = performance.now() + ms;
@@ -143,7 +161,7 @@ function portfolioScroll() {
     glide = {
       index,
       top: scrollY,
-      distance: sections[1].getBoundingClientRect().top + scrollY,
+      distance: bounds[1].top,
     };
     root.classList.add('gliding');
     carousel.schedule();
@@ -189,7 +207,7 @@ function portfolioScroll() {
     let last = performance.now();
 
     function advance(now) {
-      elapsed += Math.max(0, Math.min(34, now - last));
+      elapsed += Math.max(0, Math.min(64, now - last));
       last = now;
       const t = duration ? clamp(elapsed / duration) : 1;
       moveGlide(from + delta * smooth(t));
@@ -217,14 +235,14 @@ function portfolioScroll() {
   window.addEventListener('pagehide', settleGlide);
 
   function update({ direct = false } = {}) {
-    const tops = sections.map((section) => section.getBoundingClientRect().top);
+    const y = scrollY;
     const height = innerHeight;
     const index = Math.max(
       0,
-      tops.findLastIndex((y) => y <= height / 2)
+      bounds.findLastIndex(({ top }) => top <= y + height / 2)
     );
-    const slideOut = clamp(1 - tops[2] / height);
-    renderLake(clamp(1 - tops[1] / height));
+    const slideOut = clamp(1 - (bounds[2].top - y) / height);
+    renderLake(clamp(1 - (bounds[1].top - y) / height));
     aim(slideOut, direct || current < 0);
     activate(index, direct);
   }
@@ -318,9 +336,9 @@ function portfolioScroll() {
         ? panel.scrollTop > 0
         : panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
     }
-    const bounds = sections[current].getBoundingClientRect();
-    if (bounds.height <= innerHeight + 1) return false;
-    return direction < 0 ? bounds.top < -1 : bounds.bottom > innerHeight + 1;
+    const { top, bottom } = bounds[current];
+    if (bottom - top <= innerHeight + 1) return false;
+    return direction < 0 ? scrollY > top + 1 : scrollY + innerHeight < bottom - 1;
   }
   document.addEventListener('keydown', (event) => {
     if (
@@ -444,9 +462,16 @@ function portfolioScroll() {
     if (!glide) update();
   });
   addEventListener('resize', () => {
+    measure();
     settleGlide();
     update();
   });
+  const observer = new ResizeObserver(() => {
+    measure();
+    if (!glide) update();
+  });
+  for (const section of sections) observer.observe(section, { box: 'border-box' });
+  measure();
   addEventListener('pageshow', update);
   const initial = document.getElementById(location.hash.slice(1));
   const restoring = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';

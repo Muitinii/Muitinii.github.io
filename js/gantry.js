@@ -77,13 +77,16 @@ export function playChess(panel) {
       cell.classList.toggle('target', valid);
       cell.classList.toggle('last', previous?.from === square || previous?.to === square);
       cell.classList.toggle('check', check && piece?.type === 'k' && piece.color === game.turn());
-      cell.setAttribute(
-        'aria-label',
-        [square, piece && sides[piece.color] + ' ' + names[piece.type], valid && 'legal move']
-          .filter(Boolean)
-          .join(', ')
-      );
-      cell.setAttribute('aria-pressed', selected === square);
+      const label = [
+        square,
+        piece && sides[piece.color] + ' ' + names[piece.type],
+        valid && 'legal move',
+      ]
+        .filter(Boolean)
+        .join(', ');
+      if (cell.getAttribute('aria-label') !== label) cell.setAttribute('aria-label', label);
+      const pressed = String(selected === square);
+      if (cell.getAttribute('aria-pressed') !== pressed) cell.setAttribute('aria-pressed', pressed);
     }
   }
 

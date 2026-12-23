@@ -7,7 +7,7 @@ const profile = {
   email: 'tam.justin23@gmail.com',
   discord: 'muitini',
   instagram: 'https://www.instagram.com/just.in120507/',
-  portrait: '',
+  portrait: 'assets/justin-tam.jpg',
   about:
     'As a kid, I loved sci-fi movies and robots. I wanted to know how the machines I saw on screen worked and how I could build one myself. Now I’m studying mechatronics engineering at the University of Waterloo and learning how to build robots from scratch. Outside of class, I make time for my other hobbies — photography, game development, and weightlifting. Have fun exploring my site, and feel free to reach out about anything!',
   linkedin: 'https://www.linkedin.com/in/justin-tam0',
@@ -461,6 +461,7 @@ const projects = [
     id: 'xy-gantry-chess-robot',
     title: 'XY Gantry Chess Robot',
     cover: 'assets/projects/chess.webp',
+    thumbnail: 'assets/projects/thumbs/chess.webp',
     alt: 'A chessboard with gold and silver pieces under an aluminum gantry',
     intro:
       'For our first-year mechatronics project, we had to build a system that used multiple sensors to perform a sequence of actions. We were limited to VEX components and C++, so our team decided to build a chess-playing robot that players could operate with a VEX controller.',
@@ -472,6 +473,7 @@ const projects = [
     title: 'Games',
     games,
     cover: 'assets/projects/games.webp',
+    thumbnail: 'assets/projects/thumbs/games.webp',
     alt: 'A red tree against a dark field of static',
     summary: 'I make games occasionally. Check them out here!',
     intro:
@@ -490,6 +492,7 @@ const projects = [
     },
     sections: [],
     cover: 'assets/projects/warg.webp',
+    thumbnail: 'assets/projects/thumbs/warg.webp',
     alt: 'CAD model of a quadcopter with landing skids',
     summary: 'Some of my CAD designs for WARG, including landing gear and an ESC case.',
   },
@@ -544,6 +547,7 @@ const projects = [
       },
     ],
     cover: 'assets/projects/speaker.webp',
+    thumbnail: 'assets/projects/thumbs/speaker.webp',
     alt: 'A handmade cardboard speaker with a grinning face and long eyebrows',
     summary:
       'We had one day and a limited supply of cardboard to make the loudest speaker we could.',
@@ -576,6 +580,7 @@ const projects = [
       },
     ],
     cover: 'assets/projects/music.webp',
+    thumbnail: 'assets/projects/thumbs/music.webp',
     alt: 'A dual-joystick controller with a small display and exposed breadboard wiring',
     summary:
       'For a high school physics project, we had to make the most creative instrument we could think of. I built a synthesizer shaped like a game controller.',

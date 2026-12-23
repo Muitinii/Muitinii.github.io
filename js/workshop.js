@@ -106,8 +106,33 @@ function createWorkshop(onSettled, onViewChange, onLift) {
     lastFrame,
     frame;
   let returning = false;
+  let lastPopup;
+  let lastClaw;
+  let lastGrip;
   const interval = (from, to) => Math.min(1, Math.max(0, (time - from) / (to - from)));
   const ease = (t) => t * t * (3 - 2 * t);
+
+  function paintImpact() {
+    const hits = [interval(first, first + 215), interval(second, second + 160)];
+    let jolt = 0;
+    hits.forEach((t, i) => {
+      sparks[i].style.opacity = t === 0 ? 0 : (1 - t) ** 2;
+      sparks[i].style.transform = `scale(${0.45 + t}) translateY(${-30 * t}%)`;
+      jolt += Math.sin(t * 3 * Math.PI) * (1 - t) ** 2;
+    });
+    stand.style.setProperty('--jolt', `${jolt * 3}px`);
+  }
+
+  function paintInvitation(popup) {
+    if (lastPopup === popup) return;
+    lastPopup = popup;
+    stand.style.setProperty('--message', popup);
+    background.style.setProperty('--message', popup);
+    invitation.style.opacity = Math.min(1, popup * 2);
+    invitation.style.transform = quiet
+      ? 'none'
+      : `translateY(${(1 - popup) * 45}px) scale(${1 + 2.6 * (popup - 1) ** 3 + 1.6 * (popup - 1) ** 2})`;
+  }
 
   function paint(previous) {
     const fall = interval(0, first);
@@ -129,25 +154,19 @@ function createWorkshop(onSettled, onViewChange, onLift) {
     rig.style.visibility = time === 0 || time === collected ? 'hidden' : 'visible';
     if (desk.inert === atDesk) desk.inert = !atDesk;
     rig.style.transform = `translateY(calc(${-110 * high}dvh - ${rise}cqw)) rotate(${tilt}deg)`;
-    gantry.style.transform = `translateY(${(claw - 1) * 100}dvh)`;
-    for (const finger of fingers) finger.style.transform = `rotate(${(1 - grip) * 32}deg)`;
+    if (claw !== lastClaw) {
+      gantry.style.transform = `translateY(${(claw - 1) * 100}dvh)`;
+      lastClaw = claw;
+    }
+    if (grip !== lastGrip) {
+      for (const finger of fingers) finger.style.transform = `rotate(${(1 - grip) * 32}deg)`;
+      lastGrip = grip;
+    }
     shadow.style.opacity = Math.max(0, 1 - high * 1.8 - rise * 0.08);
     shadow.style.transform = `translateX(${tilt * 1.55}%) scaleX(${1 - rise * 0.05})`;
-    const hits = [interval(first, first + 215), interval(second, second + 160)];
-    let jolt = 0;
-    hits.forEach((t, i) => {
-      sparks[i].style.opacity = t === 0 ? 0 : (1 - t) ** 2;
-      sparks[i].style.transform = `scale(${0.45 + t}) translateY(${-30 * t}%)`;
-      jolt += Math.sin(t * 3 * Math.PI) * (1 - t) ** 2;
-    });
-    stand.style.setProperty('--jolt', `${jolt * 3}px`);
-    stand.style.setProperty('--message', popup);
-    background.style.setProperty('--message', popup);
+    if (time === previous || (time >= first && previous < landed)) paintImpact();
     if (invitation.inert === onContact) invitation.inert = !onContact;
-    invitation.style.opacity = Math.min(1, popup * 2);
-    invitation.style.transform = quiet
-      ? 'none'
-      : `translateY(${(1 - popup) * 45}px) scale(${1 + 2.6 * (popup - 1) ** 3 + 1.6 * (popup - 1) ** 2})`;
+    paintInvitation(popup);
 
     const powered = (t) => t >= 940 && t < landed + 700;
     if (powered(time) !== powered(previous)) switchTV(powered(time));
@@ -168,6 +187,7 @@ function createWorkshop(onSettled, onViewChange, onLift) {
       site.classList.remove('hoisting');
     }
     frame = time === target ? null : requestAnimationFrame(tick);
+    if (!frame) desk.classList.remove('moving');
     if (!frame && !quiet) onSettled();
   }
 
@@ -178,6 +198,7 @@ function createWorkshop(onSettled, onViewChange, onLift) {
     site.classList.toggle('hoisting', returning);
     target = returning || section === 'contact' ? collected : section === 'experience' ? landed : 0;
     if (target === 0 || (direct && section === 'contact')) {
+      desk.classList.remove('moving');
       cancelAnimationFrame(frame);
       frame = null;
       time = target;
@@ -198,6 +219,7 @@ function createWorkshop(onSettled, onViewChange, onLift) {
       cancelAnimationFrame(frame);
       tick(performance.now());
     } else if (!frame && time !== target) {
+      desk.classList.add('moving');
       lastFrame = performance.now();
       frame = requestAnimationFrame(tick);
     }

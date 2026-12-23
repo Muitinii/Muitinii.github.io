@@ -89,8 +89,9 @@ jobs:
           verify project.html "project.html?project=games&game=the-time-drifter&v=$VERSION"
           verify project.html "project.html?project=games&game=azile&v=$VERSION"
           for file in content.js js/*.js css/*.css assets/scenes/*.png assets/models/* assets/vendor/*.js assets/projects/gantry/* \
-            assets/Justin-Tam-Resume.pdf assets/lakeside.svg assets/snow.webp assets/games/*.webp assets/games/the-time-drifter/*.png \
-            assets/games/prairie-jumper/*.png assets/games/biome-run/*.webp assets/projects/speaker/*.png assets/projects/controller/*.webp; do
+            assets/Justin-Tam-Resume.pdf assets/justin-tam.jpg assets/lakeside.svg assets/snow.webp assets/games/*.webp assets/games/the-time-drifter/*.png \
+            assets/games/prairie-jumper/*.png assets/games/biome-run/*.webp assets/projects/speaker/*.png assets/projects/controller/*.webp \
+            assets/projects/thumbs/*.webp; do
             verify "$file" "$file?v=$VERSION"
           done
       - name: Check navigation, project demos and games in Chrome
@@ -125,6 +126,10 @@ jobs:
               page.locator(".about-button").click()
               expect(page.locator("#about[open]")).to_be_visible()
               expect(page.locator("#about p")).to_have_text(page.evaluate("profile.about"))
+              portrait = page.locator("#about .portrait img")
+              expect(portrait).to_be_visible()
+              expect(portrait).to_have_attribute("alt", page.evaluate("fullName"))
+              portrait.evaluate("img => img.decode()")
               page.keyboard.press("Escape")
               expect(page.locator(".about-button")).to_be_focused()
               page.mouse.wheel(0, 120)

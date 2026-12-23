@@ -29,6 +29,9 @@
 .desk:not([inert]) .receiver {
   pointer-events: auto;
 }
+.desk.moving :is(.rig, .gantry, .stand, .shadow) {
+  will-change: transform;
+}
 
 .stand {
   position: absolute;

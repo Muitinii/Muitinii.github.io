@@ -167,7 +167,6 @@ img {
   background-image: url(../assets/scenes/workshop.png?v=2);
   opacity: 0;
   transform-origin: 50% 45%;
-  mask-image: linear-gradient(transparent, #000 19%) center bottom / 100% 125%;
 }
 .workshop::after {
   content: '';
@@ -978,6 +977,7 @@ html:not(.gliding)
 }
 .cartridge,
 .library.arriving .selection {
+  transform-origin: center top;
   animation: cartridge-in 0.28s var(--ease);
 }
 @keyframes cartridge-in {
@@ -1014,6 +1014,7 @@ html:not(.gliding)
     margin-top: 26px;
   }
   .description {
+    width: min(26em, 92%);
     font-size: min(5.65vw, 22px);
   }
   .dots button {

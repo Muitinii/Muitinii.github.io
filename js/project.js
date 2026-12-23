@@ -201,12 +201,13 @@ function enableImageViewer(gallery, label, item) {
   function show(index) {
     current = (index + images.length) % images.length;
     const image = images[current];
-    if (image.clientHeight)
-      viewer.style.setProperty('--ratio', image.clientWidth / image.clientHeight);
+    const ratio = image.clientHeight ? image.clientWidth / image.clientHeight : 16 / 9;
+    viewer.style.setProperty('--ratio', ratio);
     const full = image instanceof HTMLImageElement ? new Image() : image.cloneNode(true);
     if (full instanceof HTMLImageElement) {
-      full.src = image.src;
+      full.decoding = 'async';
       full.alt = image.alt;
+      full.src = image.currentSrc || image.src;
     }
     frame.replaceChildren(full);
     caption.textContent = `${current + 1} / ${images.length}`;
@@ -229,6 +230,26 @@ function enableImageViewer(gallery, label, item) {
     if (event.key === 'ArrowLeft') show(current - 1);
     if (event.key === 'ArrowRight') show(current + 1);
   });
+  let start;
+  frame.addEventListener(
+    'touchstart',
+    (event) => {
+      start = event.touches.length === 1 ? event.touches[0] : null;
+    },
+    { passive: true }
+  );
+  frame.addEventListener(
+    'touchend',
+    (event) => {
+      if (!start || window.visualViewport?.scale > 1) return;
+      const end = event.changedTouches[0];
+      const dx = start.clientX - end.clientX;
+      const dy = start.clientY - end.clientY;
+      start = null;
+      if (Math.abs(dx) > Math.max(48, 1.5 * Math.abs(dy))) show(current + Math.sign(dx));
+    },
+    { passive: true }
+  );
 }
 
 function expandGame() {
