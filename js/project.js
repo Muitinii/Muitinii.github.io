@@ -58,13 +58,36 @@ function plainText(value) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-function projectSection({ title, paragraphs = [], steps = [], media = [] }) {
+function developmentFigure({ image, width, height, alt, closeups, heading, notes }) {
+  const src = release ? `${image}?v=${release}` : image;
+  const details = closeups.map(([x, y, w, h]) => {
+    const position = `width:${(100 * width) / w}%;left:${(-100 * x) / w}%;top:${(-100 * y) / h}%`;
+    return `<span style="aspect-ratio:${w}/${h};max-width:${w}px">
+      <img src="${src}" style="${position}" alt="" loading="lazy" decoding="async">
+    </span>`;
+  });
+  return `<figure>
+    <button type="button" class="report-photo" aria-haspopup="dialog" aria-label="Enlarge ${alt}">
+      <img src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async">
+    </button>
+    <figcaption>
+      <div>
+        <h3>${plainText(heading)}</h3>
+        ${notes.map((text) => `<p>${plainText(text)}</p>`).join('')}
+      </div>
+      <div class="closeups" aria-hidden="true">${details.join('')}</div>
+    </figcaption>
+  </figure>`;
+}
+
+function projectSection({ title, paragraphs = [], steps = [], media = [], screenshot }) {
   const instructions = steps.map((step) => `<li>${plainText(step)}</li>`).join('');
   return `<section class="project-section">
     <h2>${plainText(title)}</h2>
     ${paragraphs.map((text) => `<p>${plainText(text)}</p>`).join('')}
     ${instructions ? `<ol>${instructions}</ol>` : ''}
     ${media.map(projectMedia).join('')}
+    ${screenshot ? developmentFigure(screenshot) : ''}
   </section>`;
 }
 
@@ -263,11 +286,10 @@ function projectDemo(item) {
   return '';
 }
 
-function projectDetails(item, isGame) {
+function projectDetails(item, isGame, sections) {
   const demo = projectDemo(item);
   const grid = item.games ? gameLibrary(item) : '';
   const player = isGame ? gamePlayer(item) : '';
-  const sections = item.sections?.map(projectSection).join('') || '';
   const media = item.media?.length
     ? `<div class="project-media">${item.media.map(projectMedia).join('')}</div>`
     : '';
@@ -311,6 +333,8 @@ function renderProject(page) {
     return;
   }
   const intro = item.intro || item.summary;
+  const sections = item.sections?.map(projectSection).join('') || '';
+  const hasReport = item.sections?.some((section) => section.screenshot);
   document.title = `${item.title} — ${fullName}`;
   page.innerHTML = `
     <article class="cartridge${project.games ? ' game-page' : ''}${item.games ? ' game-library' : ''}">
@@ -322,9 +346,12 @@ function renderProject(page) {
       </div>
       <div class="project-details">
         ${item.inProgress ? '<span class="progress">In progress</span>' : ''}
-        ${projectDetails(item, insideGames)}
+        ${projectDetails(item, insideGames, hasReport ? '' : sections)}
       </div>
+      ${hasReport ? `<div class="project-report game-report">${sections}</div>` : ''}
     </article>`;
+  if (hasReport)
+    enableImageViewer(page.querySelector('.game-report'), `${item.title} development`, 'figure');
   if (item.instrument) {
     const panel = page.querySelector('.sound-console');
     const version = release || 'local';
@@ -353,7 +380,7 @@ function renderProject(page) {
         demo.textContent = 'The simulator could not load. Refresh to try again.';
       });
     const report = document.createElement('div');
-    report.className = 'gantry-report';
+    report.className = 'project-report gantry-report';
     page.querySelector('.cartridge').append(report);
     import(`./gantry-report.js?v=${release || 'local'}`)
       .then(({ mountReport }) => {

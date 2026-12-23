@@ -257,39 +257,7 @@
 .chess-demo {
   margin-bottom: 0;
 }
-.gantry-report {
-  --space: clamp(20px, 3.3vw, 46px);
-  grid-column: 1 / -1;
-  min-width: 0;
-  background: #131126fa;
-  border: 1px solid #746180;
-  border-radius: 10px;
-  box-shadow: 0 6px #080716;
-  padding-inline: var(--space);
-}
-.gantry-report .project-section {
-  padding-block: var(--space);
-}
-.gantry-report .project-section:first-child {
-  border: none;
-}
-.gantry-report h3 {
-  font-size: clamp(28px, 2.5vw, 36px);
-  color: var(--mint);
-  margin: 0.84em 0 0.25em;
-  text-wrap: balance;
-}
-.gantry-report :is(p, figcaption) {
-  color: var(--cream);
-  font-size: clamp(21px, 1.75vw, 25px);
-  line-height: 1.2;
-  text-wrap: pretty;
-}
-.gantry-report p {
-  max-width: 94ch;
-}
 .gantry-report figure,
-.gantry-report figcaption h3,
 .gantry-report .move-code h3 {
   margin-top: 0;
 }
@@ -324,20 +292,6 @@
 }
 .claw-photos {
   grid-template-columns: 0.785fr 0.75fr;
-}
-.report-photo {
-  display: block;
-  width: 100%;
-  cursor: zoom-in;
-  border-radius: 7px;
-}
-.report-photo:hover {
-  outline: 2px solid var(--mint);
-  outline-offset: 2px;
-}
-.report-photo img {
-  max-height: none;
-  border-radius: inherit;
 }
 .gantry-report .shot-viewer {
   width: min(94vw, 860px, (92dvh - 60px) * var(--ratio));
@@ -518,11 +472,6 @@ html:has(#appendix[open]) {
   }
 }
 @media (max-width: 520px) {
-  .gantry-report {
-    --space: 22px;
-    padding-inline: 15px;
-    margin-inline: -9px;
-  }
   .drive-designs figure {
     display: block;
   }

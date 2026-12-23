@@ -42,6 +42,8 @@ Find the project or game by title in [content.js](content.js). Each project’s 
 
 Prairie Jumper and The Time Drifter use the `youtube` field for their gameplay previews. Set it to the video ID after `watch?v=` to update the embedded player and the **Watch on YouTube** link together.
 
+The Time Drifter’s `story` appears below the video. Its `sections` pair development notes with the [original Unreal Engine screenshots](assets/games/the-time-drifter/). A section with a `screenshot` moves the write-up below both columns. Each `closeups` entry is a rectangle in the original PNG, given as `[left, top, width, height]` in pixels. The page reuses the same image for these details and the full view.
+
 CHROMA* and TLWLB each have a `story` array for the paragraphs below the player. In `sections`, use `paragraphs` for the local game description and `steps` for numbered instructions. These also serve as a fallback for the itch.io import. The `itch` URL appears beneath the game details and in the player controls. Biome Run uses `roblox` for the link below its details. Both types of links open in a new tab.
 
 The Pages import saves the original screenshots under `public/assets/games/<game id>/` and lists them in the built copy of `content.js`. If itch.io is unavailable, the build tries to recover the last published gallery. For a local gallery, give the game a `screenshots` array of image paths in display order.

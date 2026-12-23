@@ -132,12 +132,111 @@ const games = [
     alt: 'A pixel art runner with a purple scarf',
     summary:
       'The Time Drifter was one of the first games my friend and I made for a game jam. The theme of the University of Waterloo’s fall game jam was “Drift/Drifting,” which made us think of a character drifting through time while slaying enemies. We got a late start and both had tests to study for, so we made the game in a day. Here’s a preview and a little more about the game.',
+    story: [
+      'In this game, I attempted to mix 2D characters into a 3D landscape, which gives off this effect most games don’t have. All assets were from itch.io, and I made the music. Since the game development was quite rushed, we didn’t end up polishing the game nor create more complicated maps for the player to explore. The character has two skills: Speeding up himself and his slashes, or slowing down the environment. The player has to utilise these mechanics to survive and defeat all the enemies, before moving on to the next level.',
+    ],
     sections: [
       {
-        title: 'The traveller',
+        title: 'Building the drifter in Unreal Engine',
         paragraphs: [
-          'My favourite detail is the long purple scarf. It gives the character a clear silhouette and makes the direction of travel easy to read, even at a tiny scale.',
+          'I think the easiest way to picture how we made this game is to imagine putting a little paper cutout of the character in a 3D world. If you look on the left, there’s a capsule for collision, a camera to follow him and a separate hitbox for his attacks. The part you actually see is the little guy with the purple scarf on the right.',
+          'Everything in the middle is part of his Blueprint. We used Unreal’s visual scripting system to program the character. Starting at one of the red blocks, you can follow the white lines to see what happens in order. The coloured wires carry information from one block to another.',
         ],
+        screenshot: {
+          image: 'assets/games/the-time-drifter/player-blueprint.png',
+          width: 2515,
+          height: 1465,
+          alt: 'The player’s Event Graph with the character components on the left and the idle sprite on the right',
+          closeups: [[8, 1072, 368, 389]],
+          heading: 'Two ways to mess with time',
+          notes: [
+            'Say I’m surrounded and one of the enemies is already swinging at me. Slowing down my surroundings gives me a little more time to get out of the way. If I’ve got an opening and want to get as many hits in as possible, I’d much rather speed myself up.',
+            'We called that second ability Haste. If you look at the variables here, you’ll see two movement speeds and two attack cooldowns. The cooldown is how long you have to wait between slashes. Keeping the two settings separate meant we could make the character swing faster without also having him run halfway across the map.',
+            'That’s also why we have both isAttacking and canAttack. I could be done swinging my sword and still have to wait a little longer before the game lets me swing again.',
+          ],
+        },
+      },
+      {
+        title: 'Getting him to move',
+        paragraphs: [
+          'Here’s a closer look at the middle of that Blueprint. When the level starts, Event BeginPlay adds our input mapping, IMC_Player. This tells Unreal which controls go with which actions. We also hid the cursor and set the input mode to Game Only so you could get straight into playing.',
+        ],
+        screenshot: {
+          image: 'assets/games/the-time-drifter/movement-input.png',
+          width: 1414,
+          height: 832,
+          alt: 'The movement Blueprint connecting the input mapping, the X and Y outputs of IA_Move and the animation update on Event Tick',
+          closeups: [[924, 258, 422, 316]],
+          heading: 'Turning a flat character around',
+          notes: [
+            'Since our character is 2D, he still has to face either left or right even if you’re moving straight towards the camera. The tricky part is figuring out when to flip him around.',
+            'When you move, IA_Move gives us two numbers, X and Y. Follow the green wires coming out of X and you’ll see two checks. An input below −0.1 tells us you’re going left and one above 0.1 tells us you’re going right. That little gap in the middle keeps a tiny sideways input from flipping the character around.',
+            'Now imagine running towards an enemy and letting go of the controls. You’d look pretty funny standing still with your legs still going. At the bottom left, Event Tick calls Update Movement Animation every frame so we can switch between the running and idle animations as you move and stop.',
+          ],
+        },
+      },
+      {
+        title: 'Seven sprites for one swing',
+        paragraphs: [
+          'If you count the pictures in the top row, there are actually eight. The first one on the left is the entire attack. The other seven are the individual images, or sprites, that make it up. We put them in order in what Unreal calls a Paper Flipbook. It works just like flipping through little drawings in the corner of a notebook.',
+        ],
+        screenshot: {
+          image: 'assets/games/the-time-drifter/attack-flipbook.png',
+          width: 1612,
+          height: 639,
+          alt: 'The 1stEnemyAttack1 Paper Flipbook beside seven sprites of a horned enemy swinging its blade',
+          closeups: [
+            [522, 96, 140, 138],
+            [990, 96, 140, 138],
+            [1302, 96, 140, 138],
+          ],
+          heading: 'When would you dodge?',
+          notes: [
+            'These are sprites 0, 3 and 5. From 0 to 3, the blade barely moves as the enemy pulls back. Just two frames later, there’s a huge white streak in front of him.',
+            'I think the most important part of this animation is actually the little wind-up. If the first thing I saw was the blade already in my face, I’d have no clue when to get out of the way. Once you’ve fought a few of these guys, you start looking for that movement so you know when to slow time down.',
+          ],
+        },
+      },
+      {
+        title: 'Did I hit him?',
+        paragraphs: [
+          'I can stand just out of reach of an enemy and swing at it as many times as I want. To figure out if I’ve actually hit anything, we gave the player a separate attack hitbox. It’s the area we check for an enemy when the player slashes.',
+          'Here’s the Blueprint on the enemy’s end. Once the enemy takes damage, we have to check how much health it has left. A hit that takes away its last bit of health should look quite different from one that barely scratches it.',
+        ],
+        screenshot: {
+          image: 'assets/games/the-time-drifter/enemy-blueprint.png',
+          width: 2079,
+          height: 1003,
+          alt: 'The enemy Blueprint with branching event logic and the idle, run, death and hurt animations on the right',
+          closeups: [[1522, 651, 339, 341]],
+          heading: 'A little shortcut we took',
+          notes: [
+            'If you look closely, we used the same flipbook for both the idle and run animations. We had a day to make the game and, as you can probably tell, giving this guy a proper run was a little lower on the priority list.',
+            'We did give him separate animations for getting hurt and dying. When he flinches, I know my swing connected and I should probably get ready for another one. When he falls over, I can move on to the next enemy.',
+          ],
+        },
+      },
+      {
+        title: 'Putting the levels together',
+        paragraphs: [
+          'Here’s what our project looked like by the end of the jam. We had separate folders for the Blueprints, controls, menus, music and sprites. We even made a folder called Levels. I’ll let you figure out where we ended up putting all our levels.',
+          'In Unreal, a level is a map you can open and play on its own. You can see our three main maps and the boss level here. Even the main menu and the screen you get after beating the game had their own maps, MainMenuLevel and WinLevel.',
+        ],
+        screenshot: {
+          image: 'assets/games/the-time-drifter/levels.png',
+          width: 2488,
+          height: 636,
+          alt: 'The TimeDrift content browser showing the numbered maps, boss, main menu and win levels beside the project folders',
+          closeups: [
+            [1453, 107, 152, 251],
+            [1921, 107, 152, 251],
+          ],
+          heading: 'Which one is Level 2?',
+          notes: [
+            'Somehow we ended up with both Level2 and ActualLevel2. If I opened this project again tomorrow, I’d probably still open the wrong one first.',
+            'If we had another day, I’d love to play around with the 3D side of things a little more. I think it would be cool to have enemies coming down a hill towards you while you fight the ones at the bottom. Do you slow everyone down to keep the two groups apart or speed up your slashes and try to finish off the first group before the rest get there?',
+          ],
+        },
       },
     ],
   },

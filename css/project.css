@@ -526,7 +526,7 @@ html:has(.shot-viewer[open]) {
   right: 5px;
 }
 @media (min-width: 941px) and (min-height: 650px) {
-  .cartridge:has(.game-player) .project-copy:not(:has(.game-shots)) {
+  .cartridge:has(.game-player):not(:has(.game-report, .game-shots)) .project-copy {
     position: sticky;
     top: 28px;
   }
@@ -546,6 +546,101 @@ html:has(.shot-viewer[open]) {
   border-radius: 0 6px 6px 0;
   margin-top: 22px;
   text-shadow: none;
+}
+.project-report {
+  --space: clamp(20px, 3.3vw, 46px);
+  grid-column: 1 / -1;
+  min-width: 0;
+  background: #131126fa;
+  border: 1px solid #746180;
+  border-radius: 10px;
+  box-shadow: 0 6px #080716;
+  padding-inline: var(--space);
+}
+.project-report .project-section {
+  padding-block: var(--space);
+}
+.project-report .project-section:first-child {
+  border: none;
+}
+.project-report h3 {
+  font-size: clamp(28px, 2.5vw, 36px);
+  color: var(--mint);
+  margin: 0.84em 0 0.25em;
+  text-wrap: balance;
+}
+.project-report :is(p, figcaption) {
+  color: var(--cream);
+  font-size: clamp(21px, 1.75vw, 25px);
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+.project-report p {
+  max-width: 94ch;
+}
+.project-report figcaption h3 {
+  margin-top: 0;
+}
+.report-photo {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+  border-radius: 7px;
+}
+.report-photo:hover {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.report-photo img {
+  max-height: none;
+  border-radius: inherit;
+}
+.game-report figure {
+  margin-top: clamp(18px, 2vw, 32px);
+}
+.game-report figcaption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38%;
+  align-items: center;
+  gap: var(--space);
+  margin-top: clamp(20px, 2.6vw, 36px);
+}
+.game-report .shot-viewer {
+  width: min(96vw, (94dvh - 60px) * var(--ratio));
+}
+.closeups {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1vw, 14px);
+}
+.closeups span {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.closeups img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+}
+@media (max-width: 800px) {
+  .game-report figcaption {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .closeups {
+    grid-row: 1;
+  }
+}
+@media (max-width: 520px) {
+  .project-report {
+    --space: 22px;
+    padding-inline: 15px;
+    margin-inline: -9px;
+  }
 }
 .cartridge:has(.assemblies) {
   grid-template-columns: minmax(0, 1fr) 61%;
