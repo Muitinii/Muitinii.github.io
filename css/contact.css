@@ -267,7 +267,7 @@
   position: fixed;
   margin: auto;
   padding: 0;
-  width: min(760px, 100% - 40px);
+  width: min(820px, 100% - 40px);
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -276,6 +276,13 @@
 #about::before {
   inset: 0;
   animation: none;
+}
+#about::after {
+  z-index: -1;
+}
+#about .welcome {
+  display: grid;
+  grid-template-columns: min(37%, 46dvh) 1fr;
 }
 #about[open] {
   animation: open-note 260ms cubic-bezier(0.2, 1.22, 0.45, 1);
@@ -305,33 +312,25 @@
 }
 .portrait {
   width: 100%;
-  aspect-ratio: 4/5;
   display: grid;
   place-items: center;
   overflow: hidden;
-  background:
-    radial-gradient(#584560 1px, transparent 1px) center / 12px 12px,
-    #241c36;
-  border: 2px solid #8d748e;
-  border-radius: 5px;
-  box-shadow: 0 4px #080617;
+  border: 1px solid #8d748e;
+  border-radius: 4px;
   color: #ffc571;
 }
 .portrait .icon {
   width: 32%;
   height: auto;
+  margin-block: 26%;
 }
 .portrait img {
   width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-  object-position: 32% center;
+  aspect-ratio: auto 712 / 611;
 }
-@media (max-width: 600px) and (orientation: portrait) {
+@media (max-width: 600px) and (min-height: 551px), (max-width: 600px) and (orientation: portrait) {
   #about .welcome {
-    display: grid;
-    grid-template-columns: 29% 1fr;
+    grid-template-columns: min(42%, 32dvh) 1fr;
     gap: 16px;
     text-align: left;
     padding-block: 18px 22px;
@@ -349,11 +348,10 @@
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
+  #about .welcome {
+    grid-template-columns: min(26%, 46dvh) 1fr;
+  }
   #about-heading {
     font-size: 32px;
-  }
-  .portrait {
-    width: min(100%, 38dvh);
-    margin: auto;
   }
 }
