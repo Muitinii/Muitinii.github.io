@@ -11,7 +11,7 @@ const profile = {
   about:
     'As a kid, I loved sci-fi movies and robots. I wanted to know how the machines I saw on screen worked and how I could build one myself. Now I’m studying mechatronics engineering at the University of Waterloo and learning how to build robots from scratch. Outside of class, I make time for my other hobbies — photography, game development, and weightlifting. Have fun exploring my site, and feel free to reach out about anything!',
   linkedin: 'https://www.linkedin.com/in/justin-tam0',
-  resume: 'assets/Justin-Tam-Resume.pdf',
+  resume: 'assets/Justin-Tam-Resume.pdf?v=2',
   skills: [
     'Fusion 360',
     'AutoCAD',
