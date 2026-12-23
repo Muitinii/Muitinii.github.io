@@ -215,7 +215,7 @@ def refresh(content, game_id, page, refresh_player):
             pattern = r"(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:embed/|watch\?v=|shorts/))([a-zA-Z0-9_-]{11})"
         match = re.search(pattern, source, flags=re.IGNORECASE)
         if match:
-            content = re.sub(rf"{field}: '[a-zA-Z0-9_-]*'", f"{field}: '{match[1]}'", content)
+            content += f"\ngames.find(game => game.id === '{game_id}').{field} = '{match[1]}';\n"
         else:
             print(f"::warning::No supported embed on {game_id}. Keeping the existing link.")
     return content

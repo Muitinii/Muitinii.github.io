@@ -42,6 +42,20 @@ jobs:
           test -s public/assets/Justin-Tam-Resume.pdf
       - name: Import game descriptions and screenshots from itch.io
         run: python3 scripts/game_embeds.py
+      - name: Verify game videos before publishing
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const { readFileSync } = require('node:fs');
+          const { runInNewContext } = require('node:vm');
+          const readGames = path => runInNewContext(readFileSync(path, 'utf8') + '\ngames');
+          const built = readGames('public/content.js');
+          for (const { id, youtube, itch } of readGames('content.js')) {
+            if (!youtube || itch) continue;
+            const video = built.find(game => game.id === id).youtube;
+            assert.equal(video, youtube, `Unexpected YouTube video for ${id}`);
+          }
+          JS
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
@@ -356,7 +370,7 @@ jobs:
                               frame.locator("canvas").first.wait_for(state="visible", timeout=18000)
                               print("::notice::CHROMA game canvas visible")
                           else:
-                              print(f"::notice::Loaded the YouTube embed for {title}")
+                              print(f"::notice::Loaded the YouTube embed for {title} ({youtube})")
                               frame.locator(".ytp-large-play-button:visible, .ytp-play-button:visible, button[aria-label='Play']:visible").first.click(timeout=10000)
                               frame.locator("video").first.wait_for(state="attached", timeout=10000)
                               frame.wait_for_function("document.querySelector('video')?.currentTime > 0.5", timeout=14000)
