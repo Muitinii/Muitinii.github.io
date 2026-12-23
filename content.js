@@ -248,12 +248,36 @@ const games = [
     alt: 'Biome Run lettering over a pink and grey course',
     summary:
       'Biome Run was the first game I ever made. I was in Grade 8 during the COVID-19 pandemic and had a lot of time on my hands, so I decided to try making a game on Roblox. I can see the rough edges now, but back then it was my pride and joy. Building it sparked my interest in game development. You’ll find more details here and a link to play it on Roblox at the bottom of the page.',
-    sections: [
+    gallery: [
       {
-        title: 'Reading the course',
-        paragraphs: [
-          'I wanted each area to feel different at a glance. Big shifts in colour help separate the path ahead from the scenery as you run.',
-        ],
+        image: 'assets/games/biome-run/forest.webp',
+        width: 1975,
+        height: 1191,
+        alt: 'Wooden platforms crossing the water towards a glowing pink portal in the forest',
+      },
+      {
+        image: 'assets/games/biome-run/candy.webp',
+        width: 1887,
+        height: 1087,
+        alt: 'A pink checkpoint surrounded by chocolate bars and ice cream cones',
+      },
+      {
+        image: 'assets/games/biome-run/ocean.webp',
+        width: 2292,
+        height: 1599,
+        alt: 'Looking down from a blue platform at the underwater course',
+      },
+      {
+        image: 'assets/games/biome-run/lava.webp',
+        width: 2295,
+        height: 1599,
+        alt: 'A red checkpoint facing a series of narrow brick platforms over lava',
+      },
+      {
+        image: 'assets/games/biome-run/loading.webp',
+        width: 949,
+        height: 532,
+        alt: 'The original Biome Run loading screen with the forest course in the background',
       },
     ],
   },
@@ -265,12 +289,150 @@ const games = [
     alt: 'An orange pixel fox on a grassy platform',
     summary:
       'This was the first game I ever made in Unreal Engine. Since I was new to the engine, 2D seemed like the easier option for learning the basics. Prairie Jumper is a 2D platformer inspired by Mario. As the name suggests, a fox jumps around the grasslands and eventually clears all the levels. Here’s a gameplay preview and a little more about the game.',
+    story: [
+      'When I started making Prairie Jumper, I figured the hardest part would be getting the fox to jump. I hadn’t given much thought to what happens when he comes back down. Land on a platform and you’re fine. Land on a cherry and you pick it up. Land on an eagle and you get to do the level all over again. Here’s how I put all of that together for my first game in Unreal Engine.',
+    ],
     sections: [
+      {
+        title: 'A fox, a frog and an eagle',
+        paragraphs: [
+          'Here’s my entire Blueprints folder for Prairie Jumper. I used Unreal’s visual scripting system, which let me program the game by connecting different blocks together. The fox you control is BP_SpritePlayer. The frog even has its own Blueprint, BP_FrogNPC, just to warn you about falling off the map.',
+        ],
+        screenshot: {
+          image: 'assets/games/prairie-jumper/blueprints.png',
+          width: 1759,
+          height: 466,
+          alt: 'The Unreal Engine Content Browser with the player, enemies, collectibles, game mode and player data',
+          closeups: [
+            [432, 116, 182, 285],
+            [621, 116, 182, 285],
+          ],
+          heading: 'One cherry was enough',
+          notes: [
+            'Say I wanted to put ten cherries along a platform. I could program what happens when the fox touches one cherry, then drag as many copies of it as I wanted into the level. If I changed my mind about how long it should take a cherry to disappear, I only had to change it once in BP_Cherry.',
+            'You can see BP_EagleEnemy sitting right beside it. If you open up the two Blueprints, they actually start with the same event. Both need to know when the fox has touched them.',
+          ],
+        },
+      },
       {
         title: 'Making the jump',
         paragraphs: [
-          'The fox takes up just a few pixels. I used the bright orange coat and white tail tip to make it easy to follow against the green platforms, especially in midair.',
+          'This is the Blueprint for the little orange fox. The sprite is the part you see running around, while an invisible capsule around it is what actually lands on the platforms. I quite like the white tip on his tail. Even when the fox takes up a tiny part of the screen, it’s easy to tell which way he’s going.',
+          'If you look on the left, the camera is attached to a spring arm. You can think of it as a selfie stick attached to the fox. As he moves across the map, the camera comes along with him.',
         ],
+        screenshot: {
+          image: 'assets/games/prairie-jumper/fox-player.png',
+          width: 1669,
+          height: 1354,
+          alt: 'BP_SpritePlayer with the collision capsule, sprite, spring arm, camera and jump settings',
+          closeups: [[1270, 657, 387, 127]],
+          heading: 'You get one jump',
+          notes: [
+            'There are two numbers here that make quite a difference when you’re trying to clear a gap. Jump Max Count is set to 1, so you can’t double jump. Jump Max Hold Time is set to 0, so holding down the button won’t give you any extra height either.',
+            'That leaves you with a pretty important decision on a long jump. How close can you get to the edge of the platform before you take off? Jump a little too early and you get a great view of the side of the next platform on your way down.',
+          ],
+        },
+      },
+      {
+        title: 'Picking up a cherry',
+        paragraphs: [
+          'I think this is one of the easier Blueprints to follow. There’s a box around the cherry. As soon as something enters that box, the red block on the left, ActorBeginOverlap, starts the sequence. If the player isn’t already inside, the white line takes you to Cast To BP_SpritePlayer.',
+          'That’s how I check that the thing that just touched the cherry was actually the fox. Otherwise, anything that could trigger the box could pick up a cherry for you.',
+        ],
+        screenshot: {
+          image: 'assets/games/prairie-jumper/cherry-overlap.png',
+          width: 1677,
+          height: 1011,
+          alt: 'The cherry’s overlap events, player check, delay and Set Hidden in Game node',
+          closeups: [[777, 441, 285, 91, 1.65]],
+          heading: 'The 0.3 seconds before it disappears',
+          notes: [
+            'Once I know it’s the fox, I set Player Overlapping to true. The game waits 0.3 seconds and then hides the cherry. The little check at the beginning keeps that same sequence from starting up again while you’re still in the box.',
+            'The shorter row underneath runs when the fox leaves. All it does is check for the player again and untick Player Overlapping. The cherry itself stays hidden.',
+          ],
+        },
+      },
+      {
+        title: 'Getting the eagle to flap its wings',
+        paragraphs: [
+          'There are nine things in this folder for what’s essentially one bird flapping its wings. The first four are the original images from Sunny Land. I turned each one into a sprite, which gave me the next four, and put them together in the last one, FB-eagle.',
+        ],
+        screenshot: {
+          image: 'assets/games/prairie-jumper/eagle-flipbook.png',
+          width: 2109,
+          height: 387,
+          alt: 'Four eagle textures, their matching sprites and the FB-eagle Paper Flipbook in Unreal',
+          closeups: [
+            [13, 105, 169, 169],
+            [202, 105, 169, 169],
+            [390, 105, 169, 169],
+            [579, 105, 169, 169],
+          ],
+          heading: 'Four pictures, one animation',
+          notes: [
+            'If you follow the tips of the wings, they start above the eagle’s head and end up all the way down by its feet. Play these pictures one after another on a loop and you have a flying eagle.',
+            'Unreal calls this a Paper Flipbook. My friend and I ended up using the same idea in The Time Drifter to put together seven pictures of a little demon swinging a massive sword.',
+          ],
+        },
+      },
+      {
+        title: 'Running into the eagle',
+        paragraphs: [
+          'Remember the cherry? The first two blocks here should look pretty familiar. When the fox touches the eagle’s collision box, I check for BP_SpritePlayer again. Unfortunately for you, this time the very next block creates the “You Died” menu for Level 4.',
+        ],
+        screenshot: {
+          image: 'assets/games/prairie-jumper/eagle-collision.png',
+          width: 1758,
+          height: 718,
+          alt: 'The eagle’s Blueprint creating the Level 4 death menu, pausing the game and switching to menu input',
+          closeups: [[684, 432, 197, 111, 2]],
+          heading: 'How do you click Respawn?',
+          notes: [
+            'Putting the menu on your screen is only part of it. Up until this point you’ve been controlling a fox, and now you need a mouse cursor to click a button.',
+            'Follow the white line to the right and you’ll see how I handled the switch. I added the menu to the screen, made the cursor visible, paused the game and passed control over to the menu using Set Input Mode UI Only.',
+          ],
+        },
+      },
+      {
+        title: 'Making the main menu',
+        paragraphs: [
+          'It just occurred to me that I made a game called Prairie Jumper and the first thing you see is an ocean. I still quite like how the clouds and the water look behind the title, though.',
+          'This is Unreal’s Widget Designer. I put the background image, the title and the two buttons on a canvas. The little list on the bottom left shows how everything you see in the middle fits together.',
+        ],
+        screenshot: {
+          image: 'assets/games/prairie-jumper/main-menu.png',
+          width: 1711,
+          height: 1060,
+          alt: 'Prairie Jumper’s title, Play Game and Quit buttons over a pixel art ocean in the Widget Designer',
+          closeups: [[10, 663, 252, 205]],
+          heading: 'What’s inside a button?',
+          notes: [
+            'If you look under PlayButton and QuitButton, each one has its own bit of text tucked underneath it. The blue rectangle is the button and the white lettering is another widget sitting inside it. That way I could move the button around the screen and the words would come along with it.',
+          ],
+        },
+      },
+      {
+        title: 'Three ways to tell you that you died',
+        paragraphs: [
+          'Here’s the rest of the interface. PlayerUI is the little purple gem counter you see while you’re playing. There’s also a pause menu, a win screen and the frog’s very helpful piece of advice, “Don’t fall off ahead!”',
+          'What I find funny looking back at this folder is that the first three menus look exactly the same. They are. I made a DeathMenu, a DeathMenu_Level3 and a DeathMenu_Level4.',
+        ],
+        screenshot: {
+          image: 'assets/games/prairie-jumper/widgets.png',
+          width: 1705,
+          height: 414,
+          alt: 'Three versions of the death menu alongside the frog dialogue, main menu, pause menu, gem counter and win screen',
+          closeups: [
+            [6, 110, 177, 282],
+            [193, 110, 181, 282],
+            [380, 110, 181, 282],
+          ],
+          heading: 'What I’d change now',
+          notes: [
+            'Having just explained how convenient it was to make one cherry and reuse it everywhere, I probably should’ve taken my own advice here.',
+            'If I were to do this again, I’d make one death menu and have the Respawn button check which level you’re on and reload it. That way I could add as many maps as I wanted without having to make a fourth “You Died” screen.',
+          ],
+        },
       },
     ],
   },

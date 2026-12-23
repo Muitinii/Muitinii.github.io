@@ -342,15 +342,15 @@ a.game-tile:is(:hover, :focus-visible) .icon {
 .game-tile[aria-disabled] .game-caption {
   color: #c7bfd4;
 }
-#project:has(.assemblies, .game-player) {
+#project:has(.assemblies, .game-player, .game-gallery) {
   width: min(1450px, 100% - 2 * var(--gutter));
   padding-top: 2vh;
 }
-.cartridge:has(.assemblies, .game-player) {
+.cartridge:has(.assemblies, .game-player, .game-gallery) {
   grid-template-columns: minmax(0, 1fr) 68%;
   gap: 3.5vw;
 }
-.cartridge:has(.assemblies, .game-player) h1 {
+.cartridge:has(.assemblies, .game-player, .game-gallery) h1 {
   font-size: clamp(52px, 6.3vw, 96px);
 }
 .cartridge:has(.assemblies) .back {
@@ -526,7 +526,7 @@ html:has(.shot-viewer[open]) {
   right: 5px;
 }
 @media (min-width: 941px) and (min-height: 650px) {
-  .cartridge:has(.game-player):not(:has(.game-report, .game-shots)) .project-copy {
+  .cartridge:has(.game-player, .game-gallery):not(:has(.game-report, .game-shots)) .project-copy {
     position: sticky;
     top: 28px;
   }
@@ -605,6 +605,21 @@ html:has(.shot-viewer[open]) {
   gap: var(--space);
   margin-top: clamp(20px, 2.6vw, 36px);
 }
+.game-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 2vw, 28px);
+  padding-bottom: 1em;
+}
+.game-gallery .report-photo {
+  border: 2px solid #776887;
+  background: #121022;
+  box-shadow: 0 5px #070612;
+}
+.game-gallery .report-photo img {
+  width: 100%;
+}
+.game-gallery .shot-viewer,
 .game-report .shot-viewer {
   width: min(96vw, (94dvh - 60px) * var(--ratio));
 }
@@ -636,6 +651,10 @@ html:has(.shot-viewer[open]) {
   }
 }
 @media (max-width: 520px) {
+  .closeups:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 169px));
+  }
   .project-report {
     --space: 22px;
     padding-inline: 15px;
@@ -730,28 +749,28 @@ html:has(.shot-viewer[open]) {
 }
 
 @media (max-width: 940px) and (orientation: portrait), (max-width: 680px) {
-  #project:has(.assemblies, .game-player) {
+  #project:has(.assemblies, .game-player, .game-gallery) {
     width: calc(100% - 2 * var(--gutter));
     max-width: none;
     padding-inline: 0;
     padding-top: 0;
   }
-  .cartridge:has(.assemblies, .game-player) {
+  .cartridge:has(.assemblies, .game-player, .game-gallery) {
     grid-template-columns: 100%;
     gap: 16px;
   }
-  .cartridge:has(.assemblies, .game-player) .project-copy {
+  .cartridge:has(.assemblies, .game-player, .game-gallery) .project-copy {
     position: static;
   }
-  .cartridge:has(.assemblies, .game-player) h1 {
+  .cartridge:has(.assemblies, .game-player, .game-gallery) h1 {
     font-size: clamp(48px, 12vw, 80px);
     margin: 0 0 12px;
   }
-  .cartridge:has(.assemblies, .game-player) .back {
+  .cartridge:has(.assemblies, .game-player, .game-gallery) .back {
     min-height: 30px;
     margin: 0 0 6px;
   }
-  .cartridge:has(.game-player) .project-copy > p {
+  .cartridge:has(.game-player, .game-gallery) .project-copy > p {
     font-size: clamp(20px, 5.4vw, 26px);
   }
   .model-tools {
@@ -779,7 +798,7 @@ html:has(.shot-viewer[open]) {
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .cartridge:has(.assemblies, .game-player) h1 {
+  .cartridge:has(.assemblies, .game-player, .game-gallery) h1 {
     font-size: min(6vw, 12dvh);
   }
   .cartridge:has(.assemblies) .project-copy > p {

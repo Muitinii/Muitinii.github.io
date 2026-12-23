@@ -42,7 +42,9 @@ Find the project or game by title in [content.js](content.js). Each project’s 
 
 Prairie Jumper and The Time Drifter use the `youtube` field for their gameplay previews. Set it to the video ID after `watch?v=` to update the embedded player and the **Watch on YouTube** link together.
 
-The Time Drifter’s `story` appears below the video. Its `sections` pair development notes with the [original Unreal Engine screenshots](assets/games/the-time-drifter/). A section with a `screenshot` moves the write-up below both columns. Each `closeups` entry is a rectangle in the original PNG, given as `[left, top, width, height]` in pixels. The page reuses the same image for these details and the full view.
+[Prairie Jumper](assets/games/prairie-jumper/) and [The Time Drifter](assets/games/the-time-drifter/) have a `story` below the video. Their `sections` pair development notes with the Unreal Engine screenshots. A section with a `screenshot` moves the write-up below both columns. Each `closeups` entry is a rectangle in the original PNG, given as `[left, top, width, height]` in pixels. An optional fifth value sets the maximum magnification for small details. The page reuses the same image for the details and the full view.
+
+[Biome Run](assets/games/biome-run/) uses a `gallery` array for large, uncaptioned screenshots above the Roblox link. Each entry provides an image path, its original width and height, and alternative text for screen readers.
 
 CHROMA* and TLWLB each have a `story` array for the paragraphs below the player. In `sections`, use `paragraphs` for the local game description and `steps` for numbered instructions. These also serve as a fallback for the itch.io import. The `itch` URL appears beneath the game details and in the player controls. Biome Run uses `roblox` for the link below its details. Both types of links open in a new tab.
 

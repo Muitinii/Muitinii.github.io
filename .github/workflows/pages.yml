@@ -85,10 +85,12 @@ jobs:
           verify project.html "project.html?project=games"
           verify project.html "project.html?project=games&v=$VERSION"
           verify project.html "project.html?project=games&game=prairie-jumper&v=$VERSION"
+          verify project.html "project.html?project=games&game=biome-run&v=$VERSION"
           verify project.html "project.html?project=games&game=the-time-drifter&v=$VERSION"
           verify project.html "project.html?project=games&game=azile&v=$VERSION"
           for file in content.js js/*.js css/*.css assets/scenes/*.png assets/models/* assets/vendor/*.js assets/projects/gantry/* \
-            assets/Justin-Tam-Resume.pdf assets/lakeside.svg assets/snow.webp assets/games/*.webp assets/games/the-time-drifter/*.png; do
+            assets/Justin-Tam-Resume.pdf assets/lakeside.svg assets/snow.webp assets/games/*.webp assets/games/the-time-drifter/*.png \
+            assets/games/prairie-jumper/*.png assets/games/biome-run/*.webp; do
             verify "$file" "$file?v=$VERSION"
           done
       - name: Check navigation, project demos and games in Chrome
@@ -279,6 +281,7 @@ jobs:
               assert tiles.locator("img").evaluate_all("imgs => imgs.every(img => img.naturalWidth > 0)")
               expect(tiles.locator(".tape")).to_have_count(page.evaluate("games.filter(g => g.locked || g.inProgress).length"))
               expect(page.locator('a[data-game="azile"]')).to_have_count(0)
+              reports = {"the-time-drifter": 5, "prairie-jumper": 7}
               for index, title in enumerate(titles):
                   tile = tiles.nth(index)
                   if page.evaluate("i => games[i].locked", index):
@@ -303,7 +306,14 @@ jobs:
                       expect(link).to_have_count(0)
                   if title == "Biome Run":
                       expect(link).to_have_attribute("href", "https://www.roblox.com/games/5638208610/Biome-Run")
-                      expect(page.locator(".game-player")).to_have_count(0)
+                      expect(page.locator(".game-player, .project-details :is(p, h2, figcaption)")).to_have_count(0)
+                      expect(page.locator(".game-gallery + .game-link")).to_be_visible()
+                      images = page.locator(".game-gallery .report-photo img")
+                      expect(images).to_have_count(5)
+                      for image in images.all():
+                          image.scroll_into_view_if_needed()
+                          image.evaluate("img => img.decode()")
+                      print("::notice::Verified five Biome Run screenshots and the Roblox link.")
                   if page.evaluate("i => Boolean(games[i].itch)", index):
                       shots = page.locator(".project-copy > p + .game-shots > button > img")
                       count = page.evaluate("i => games[i].screenshots?.length || 0", index)
@@ -340,15 +350,15 @@ jobs:
                       expect(page.locator(".project-section h2")).to_have_text(
                           page.evaluate("i => games[i].sections.map(section => section.title)", index)
                       )
-                      if slug == "the-time-drifter":
+                      if slug in reports:
                           expect(page.locator(".game-player + .game-story")).to_be_visible()
                           figures = page.locator(".game-report .report-photo img")
-                          expect(figures).to_have_count(5)
+                          expect(figures).to_have_count(reports[slug])
                           for figure in figures.all():
                               figure.scroll_into_view_if_needed()
                               figure.evaluate("img => img.decode()")
                               assert figure.bounding_box()["width"] > 900
-                          print("::notice::Verified all five Time Drifter development screenshots.")
+                          print(f"::notice::Verified {reports[slug]} development screenshots for {title}.")
                       player = page.locator(".game-player iframe")
                       expect(player).to_be_visible()
                       assert player.bounding_box()["width"] > 700
@@ -402,18 +412,19 @@ jobs:
               expect(page).to_have_url(site + "project.html?project=games&v=" + version)
               expect(page.locator(".game-grid")).to_be_visible()
               page.set_viewport_size({"width": 390, "height": 844})
-              for game in ("chroma", "tlwlb", "prairie-jumper", "the-time-drifter"):
+              for game in ("chroma", "tlwlb", "prairie-jumper", "the-time-drifter", "biome-run"):
                   page.locator(f'a[data-game="{game}"]').click()
-                  expect(page.locator(".game-player iframe")).to_be_visible()
+                  if game != "biome-run":
+                      expect(page.locator(".game-player iframe")).to_be_visible()
                   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-                  if game == "the-time-drifter":
+                  if game in reports:
                       details = page.locator(".game-report .closeups")
-                      expect(details).to_have_count(5)
+                      expect(details).to_have_count(reports[game])
                       for detail in details.all():
                           detail.scroll_into_view_if_needed()
                           expect(detail).to_be_in_viewport(ratio=0.99)
                           assert detail.bounding_box()["height"] > 80
-                  shots = page.locator(".game-shots > button")
+                  shots = page.locator(":is(.game-shots, .game-gallery) > button")
                   if shots.count():
                       shots.first.click()
                       expect(page.locator(".shot-viewer[open]")).to_be_in_viewport(ratio=1)

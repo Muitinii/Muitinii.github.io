@@ -58,18 +58,26 @@ function plainText(value) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-function developmentFigure({ image, width, height, alt, closeups, heading, notes }) {
-  const src = release ? `${image}?v=${release}` : image;
-  const details = closeups.map(([x, y, w, h]) => {
+function screenshotUrl(image) {
+  return release ? `${image}?v=${release}` : image;
+}
+
+function reportPhoto({ image, width, height, alt }) {
+  return `<button type="button" class="report-photo" aria-haspopup="dialog" aria-label="Enlarge ${alt}">
+    <img src="${screenshotUrl(image)}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async">
+  </button>`;
+}
+
+function developmentFigure(screenshot) {
+  const { image, width, closeups, heading, notes } = screenshot;
+  const details = closeups.map(([x, y, w, h, scale = 1]) => {
     const position = `width:${(100 * width) / w}%;left:${(-100 * x) / w}%;top:${(-100 * y) / h}%`;
-    return `<span style="aspect-ratio:${w}/${h};max-width:${w}px">
-      <img src="${src}" style="${position}" alt="" loading="lazy" decoding="async">
+    return `<span style="aspect-ratio:${w}/${h};max-width:${w * scale}px">
+      <img src="${screenshotUrl(image)}" style="${position}" alt="" loading="lazy" decoding="async">
     </span>`;
   });
   return `<figure>
-    <button type="button" class="report-photo" aria-haspopup="dialog" aria-label="Enlarge ${alt}">
-      <img src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async">
-    </button>
+    ${reportPhoto(screenshot)}
     <figcaption>
       <div>
         <h3>${plainText(heading)}</h3>
@@ -127,7 +135,7 @@ function gamePlayer(game) {
 
 function screenshotGallery(game) {
   const buttons = game.screenshots.map((path, index) => {
-    const src = release ? `${path}?v=${release}` : path;
+    const src = screenshotUrl(path);
     const label = `${game.title} screenshot ${index + 1}`;
     return `<button type="button" aria-label="Enlarge ${label}" aria-haspopup="dialog">
       <img loading="lazy" decoding="async" fetchpriority="low" src="${src}" alt="${label}">
@@ -290,6 +298,9 @@ function projectDetails(item, isGame, sections) {
   const demo = projectDemo(item);
   const grid = item.games ? gameLibrary(item) : '';
   const player = isGame ? gamePlayer(item) : '';
+  const gallery = item.gallery?.length
+    ? `<section class="game-gallery" aria-label="${item.title} screenshots">${item.gallery.map(reportPhoto).join('')}</section>`
+    : '';
   const media = item.media?.length
     ? `<div class="project-media">${item.media.map(projectMedia).join('')}</div>`
     : '';
@@ -299,8 +310,8 @@ function projectDetails(item, isGame, sections) {
         <span>${gameUrl.replace('/games/', '/games/<wbr>')}</span> ${icon('right')}
       </a>`
     : '';
-  if (demo || grid || player || sections || media || gameLink)
-    return demo + grid + player + sections + media + gameLink;
+  if (demo || grid || player || sections || media || gallery || gameLink)
+    return demo + grid + player + sections + media + gallery + gameLink;
   return projectSection({
     title: isGame ? 'Game details' : 'Project details',
     paragraphs: ['Add description'],
@@ -368,8 +379,8 @@ function renderProject(page) {
       });
   }
   if (item.games) enableGameGrid();
-  if (item.screenshots?.length)
-    enableImageViewer(page.querySelector('.game-shots'), `${item.title} screenshots`, 'screenshot');
+  const gallery = page.querySelector('.game-shots, .game-gallery');
+  if (gallery) enableImageViewer(gallery, `${item.title} screenshots`, 'screenshot');
   if (item.id === 'warg-designs') loadModels(page);
   if (item.itch) page.querySelector('.expand')?.addEventListener('click', expandGame);
   if (item.id === 'xy-gantry-chess-robot') {
