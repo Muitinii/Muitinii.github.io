@@ -1,54 +1,52 @@
-body:has([data-instrument='speaker'])::before {
+body:has(.sound-demo)::before {
   --shade: linear-gradient(90deg, #100c2470, #100c2499 42%, #100c2466);
 }
-.cartridge:has(.sketchbook) {
-  row-gap: clamp(24px, 3vw, 40px);
+.cartridge:has(.sound-demo) {
+  row-gap: clamp(30px, 3.5vw, 52px);
 }
-.cartridge:has(.sketchbook) .project-details {
-  grid-area: 1 / 2 / 3 / 3;
-  align-self: stretch;
+.sound-demo {
+  margin-bottom: 0;
 }
-@media (min-width: 941px) and (min-height: 660px) {
-  [data-instrument='speaker'] + .project-section {
-    position: sticky;
-    top: 24px;
-  }
+.instrument-report .project-section p {
+  max-width: none;
 }
-@media (max-width: 940px) and (orientation: portrait), (max-width: 760px) {
-  .cartridge:has(.sketchbook) .project-details {
-    grid-area: auto;
-  }
-  .sketchbook {
-    grid-column: 1 / -1;
-  }
-}
-.sketchbook h2 {
-  color: #ffb349;
-  font-size: clamp(30px, 3vw, 40px);
-  margin-bottom: 0.32em;
-  text-shadow:
-    0 3px #0c091e,
-    0 0 5px #0c091e;
+.sketchbook figure {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space);
+  border-top: 1px solid #ffebbc50;
+  padding-block: var(--space);
+  margin: 0;
 }
 .sketchbook figcaption {
-  margin-top: 0;
-  padding: 0.8em 0.95em 0.9em;
-  color: var(--cream);
-  background: #131126f2;
-  border-radius: 0 0 7px 7px;
-  font-size: clamp(20px, 1.75vw, 25px);
-  line-height: 1.2;
-  text-wrap: pretty;
+  margin: 0;
 }
 .sketchbook p + p {
   margin-top: 0.65em;
 }
-.sketchbook .report-photo,
-.sketchbook .photo-detail {
-  border-radius: 7px 7px 0 0;
+.controller-photos {
+  display: grid;
+  grid-template-columns: 16fr 9fr;
+  gap: clamp(14px, 2vw, 28px);
+  padding-bottom: var(--space);
 }
-.sketchbook figure + figure {
-  margin-top: clamp(28px, 3vw, 44px);
+.controller-photos img {
+  width: 100%;
+}
+@media (max-width: 940px) and (orientation: portrait), (max-width: 760px) {
+  .sketchbook figure {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sketchbook .report-photo {
+    max-width: 480px;
+    justify-self: center;
+  }
+}
+@media (max-width: 760px) {
+  .controller-photos {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .sound-console {
   width: 100%;
@@ -368,12 +366,6 @@ body:has([data-instrument='speaker'])::before {
     scale(0.95);
   transition-duration: 40ms;
 }
-@media (min-width: 701px) and (min-height: 560px) {
-  .cartridge:has([data-instrument='music']) .project-copy {
-    position: sticky;
-    top: 36px;
-  }
-}
 @media (max-width: 940px) and (orientation: portrait), (max-width: 540px) {
   #project:has(.sound-demo) {
     padding: 0 0 32px;
@@ -381,10 +373,7 @@ body:has([data-instrument='speaker'])::before {
   }
   .cartridge:has(.sound-demo) {
     grid-template-columns: 100%;
-    gap: 14px;
-  }
-  .cartridge:has(.sound-demo) .project-copy {
-    position: static;
+    gap: 26px;
   }
   .cartridge:has(.sound-demo) h1 {
     font-size: clamp(42px, 11.7vw, 74px);

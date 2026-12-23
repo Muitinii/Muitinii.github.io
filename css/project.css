@@ -611,6 +611,9 @@ html:has(.shot-viewer[open]) {
   gap: clamp(14px, 2vw, 28px);
   padding-bottom: 1em;
 }
+.game-gallery .description-box {
+  margin-top: 0;
+}
 .game-gallery .report-photo {
   border: 2px solid #776887;
   background: #121022;
@@ -620,7 +623,7 @@ html:has(.shot-viewer[open]) {
   width: 100%;
 }
 .game-gallery .shot-viewer,
-.sketchbook .shot-viewer,
+.instrument-report .shot-viewer,
 .game-report .shot-viewer {
   width: min(96vw, (92dvh - 60px) * var(--ratio));
 }

@@ -82,12 +82,28 @@ function reportPhoto(photo) {
 function sketchbook(sketches) {
   const pages = sketches.map(
     (sketch) => `<figure>
-    <h2>${plainText(sketch.heading)}</h2>
-    ${reportPhoto(sketch)}
-    <figcaption>${sketch.notes.map((text) => `<p>${plainText(text)}</p>`).join('')}</figcaption>
-  </figure>`
+      ${reportPhoto(sketch)}
+      <figcaption>
+        <h3>${plainText(sketch.heading)}</h3>
+        ${sketch.notes.map((text) => `<p>${plainText(text)}</p>`).join('')}
+      </figcaption>
+    </figure>`
   );
   return `<section class="sketchbook" aria-label="Speaker design sketches">${pages.join('')}</section>`;
+}
+
+function projectReport(item, sections) {
+  if (item.sketches || item.photos) {
+    const gallery = item.sketches
+      ? sketchbook(item.sketches)
+      : `<section class="controller-photos" aria-label="Controller wiring photos">
+          ${item.photos.map(reportPhoto).join('')}
+        </section>`;
+    return `<div class="project-report instrument-report">${sections}${gallery}</div>`;
+  }
+  if (item.sections?.some((section) => section.screenshot))
+    return `<div class="project-report game-report">${sections}</div>`;
+  return '';
 }
 
 function developmentFigure(screenshot) {
@@ -321,7 +337,10 @@ function projectDetails(item, isGame, sections) {
   const grid = item.games ? gameLibrary(item) : '';
   const player = isGame ? gamePlayer(item) : '';
   const gallery = item.gallery?.length
-    ? `<section class="game-gallery" aria-label="${item.title} screenshots">${item.gallery.map(reportPhoto).join('')}</section>`
+    ? `<section class="game-gallery" aria-label="${item.title} screenshots">
+        ${item.galleryIntro ? description(plainText(item.galleryIntro)) : ''}
+        ${item.gallery.map(reportPhoto).join('')}
+      </section>`
     : '';
   const media = item.media?.length
     ? `<div class="project-media">${item.media.map(projectMedia).join('')}</div>`
@@ -367,7 +386,7 @@ function renderProject(page) {
   }
   const intro = item.intro || item.summary;
   const sections = item.sections?.map(projectSection).join('') || '';
-  const hasReport = item.sections?.some((section) => section.screenshot);
+  const report = projectReport(item, sections);
   document.title = `${item.title} — ${fullName}`;
   page.innerHTML = `
     <article class="cartridge${project.games ? ' game-page' : ''}${item.games ? ' game-library' : ''}">
@@ -379,15 +398,14 @@ function renderProject(page) {
       </div>
       <div class="project-details">
         ${item.inProgress ? '<span class="progress">In progress</span>' : ''}
-        ${projectDetails(item, insideGames, hasReport ? '' : sections)}
+        ${projectDetails(item, insideGames, report ? '' : sections)}
       </div>
-      ${item.sketches ? sketchbook(item.sketches) : ''}
-      ${hasReport ? `<div class="project-report game-report">${sections}</div>` : ''}
+      ${report}
     </article>`;
-  if (item.sketches)
-    enableImageViewer(page.querySelector('.sketchbook'), `${item.title} sketches`, 'sketch');
-  if (hasReport)
-    enableImageViewer(page.querySelector('.game-report'), `${item.title} development`, 'figure');
+  if (report) {
+    const label = item.sketches ? 'sketch' : item.photos ? 'photo' : 'figure';
+    enableImageViewer(page.querySelector('.project-report'), `${item.title} development`, label);
+  }
   if (item.instrument) {
     const panel = page.querySelector('.sound-console');
     const version = release || 'local';

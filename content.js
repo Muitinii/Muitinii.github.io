@@ -248,6 +248,8 @@ const games = [
     alt: 'Biome Run lettering over a pink and grey course',
     summary:
       'Biome Run was the first game I ever made. I was in Grade 8 during the COVID-19 pandemic and had a lot of time on my hands, so I decided to try making a game on Roblox. I can see the rough edges now, but back then it was my pride and joy. Building it sparked my interest in game development. You’ll find more details here and a link to play it on Roblox at the bottom of the page.',
+    galleryIntro:
+      'The game is very simple. Jump through 7 levels of obstacles and reach the end. Since Roblox was such a big game back then, this game managed to garner 1000 plays over the years. Though it is not the most flattering game, it sure took time for me to learn LUA, basic 3D modelling, and how background music is made. Here are some screenshots of the game:',
     gallery: [
       {
         image: 'assets/games/biome-run/forest.webp',
@@ -550,6 +552,20 @@ const projects = [
     id: 'music-playing-controller',
     title: 'Music Playing Controller',
     instrument: 'music',
+    photos: [
+      {
+        image: 'assets/projects/controller/prototype.webp',
+        width: 1600,
+        height: 1200,
+        alt: 'Jumper wires connecting the Arduino Uno to the controller electronics on a workbench',
+      },
+      {
+        image: 'assets/projects/controller/breadboard.webp',
+        width: 1200,
+        height: 1600,
+        alt: 'Close-up of the buzzers and colour-coded jumper wires on the breadboard',
+      },
+    ],
     sections: [
       {
         title: 'A funky instrument with two joysticks',

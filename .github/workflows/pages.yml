@@ -90,7 +90,7 @@ jobs:
           verify project.html "project.html?project=games&game=azile&v=$VERSION"
           for file in content.js js/*.js css/*.css assets/scenes/*.png assets/models/* assets/vendor/*.js assets/projects/gantry/* \
             assets/Justin-Tam-Resume.pdf assets/lakeside.svg assets/snow.webp assets/games/*.webp assets/games/the-time-drifter/*.png \
-            assets/games/prairie-jumper/*.png assets/games/biome-run/*.webp assets/projects/speaker/*.png; do
+            assets/games/prairie-jumper/*.png assets/games/biome-run/*.webp assets/projects/speaker/*.png assets/projects/controller/*.webp; do
             verify "$file" "$file?v=$VERSION"
           done
       - name: Check navigation, project demos and games in Chrome
@@ -249,6 +249,17 @@ jobs:
                   page.mouse.up()
                   expect(page.locator(".case-front")).to_have_js_property("inert", back)
               expect(page.locator(".audio-error")).to_be_hidden()
+              photos = page.locator(".controller-photos .report-photo img")
+              expect(photos).to_have_count(2)
+              for photo in photos.all():
+                  photo.scroll_into_view_if_needed()
+                  photo.evaluate("img => img.decode()")
+              photos.first.click()
+              page.keyboard.press("ArrowRight")
+              expect(page.locator(".shot-viewer[open] img")).to_have_attribute(
+                  "src", photos.last.evaluate("img => img.src")
+              )
+              page.keyboard.press("Escape")
 
               page.goto(site + f"project.html?project=speaker-challenge&v={version}")
               expect(page.locator(".project-copy > p")).to_have_text(
@@ -260,8 +271,8 @@ jobs:
               expect(page.locator(".sounding .sound-waves")).to_have_count(1)
               expect(trigger).to_have_accessible_name("Play speaker test")
               expect(page.locator(".audio-error")).to_be_hidden()
-              sketches = page.locator(".sketchbook")
-              expect(sketches.locator("h2")).to_have_text(["Brainstorming", "Rough draft", "Final cuts"])
+              sketches = page.locator(".instrument-report")
+              expect(sketches.locator(".sketchbook h3")).to_have_text(["Brainstorming", "Rough draft", "Final cuts"])
               for image in sketches.locator("figure img").all():
                   image.scroll_into_view_if_needed()
                   image.evaluate("img => img.decode()")
@@ -320,7 +331,10 @@ jobs:
                       expect(link).to_have_count(0)
                   if title == "Biome Run":
                       expect(link).to_have_attribute("href", "https://www.roblox.com/games/5638208610/Biome-Run")
-                      expect(page.locator(".game-player, .project-details :is(p, h2, figcaption)")).to_have_count(0)
+                      expect(page.locator(".game-player, .project-details :is(h2, figcaption)")).to_have_count(0)
+                      expect(page.locator(".game-gallery > p:first-child")).to_have_text(
+                          page.evaluate("i => games[i].galleryIntro", index)
+                      )
                       expect(page.locator(".game-gallery + .game-link")).to_be_visible()
                       images = page.locator(".game-gallery .report-photo img")
                       expect(images).to_have_count(5)
