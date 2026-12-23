@@ -127,10 +127,11 @@ const games = [
   {
     id: 'the-time-drifter',
     title: 'The Time Drifter',
+    youtube: 'PLkU1Fre7rY',
     cover: 'assets/games/the-time-drifter.webp',
     alt: 'A pixel art runner with a purple scarf',
     summary:
-      'The Time Drifter was one of the first games my friend and I made for a game jam. The theme of the University of Waterloo’s fall game jam was “Drift/Drifting,” which made us think of a character drifting through time while slaying enemies. We got a late start and both had tests to study for, so we made the game in a day.',
+      'The Time Drifter was one of the first games my friend and I made for a game jam. The theme of the University of Waterloo’s fall game jam was “Drift/Drifting,” which made us think of a character drifting through time while slaying enemies. We got a late start and both had tests to study for, so we made the game in a day. Here’s a preview and a little more about the game.',
     sections: [
       {
         title: 'The traveller',
@@ -160,10 +161,11 @@ const games = [
   {
     id: 'prairie-jumper',
     title: 'Prairie Jumper',
+    youtube: '3L5B-4VApYg',
     cover: 'assets/games/prairie-jumper.webp',
     alt: 'An orange pixel fox on a grassy platform',
     summary:
-      'This was the first game I ever made in Unreal Engine. Since I was new to the engine, 2D seemed like the easier option for learning the basics. Prairie Jumper is a 2D platformer inspired by Mario. As the name suggests, a fox jumps around the grasslands and eventually clears all the levels.',
+      'This was the first game I ever made in Unreal Engine. Since I was new to the engine, 2D seemed like the easier option for learning the basics. Prairie Jumper is a 2D platformer inspired by Mario. As the name suggests, a fox jumps around the grasslands and eventually clears all the levels. Here’s a gameplay preview and a little more about the game.',
     sections: [
       {
         title: 'Making the jump',

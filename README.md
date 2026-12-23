@@ -40,6 +40,8 @@ Use `inProgress: true` to show TV static and tape while keeping a page accessibl
 
 Find the project or game by title in [content.js](content.js). Each project’s `summary` appears on the carousel. Use `intro` for a longer introduction on its own page, as in Games and WARG Designs. Individual games use `summary` beneath the title.
 
+Prairie Jumper and The Time Drifter use the `youtube` field for their gameplay previews. Set it to the video ID after `watch?v=` to update the embedded player and the **Watch on YouTube** link together.
+
 CHROMA* and TLWLB each have a `story` array for the paragraphs below the player. In `sections`, use `paragraphs` for the local game description and `steps` for numbered instructions. These also serve as a fallback for the itch.io import. The `itch` URL appears beneath the game details and in the player controls. Biome Run uses `roblox` for the link below its details. Both types of links open in a new tab.
 
 The Pages import saves the original screenshots under `public/assets/games/<game id>/` and lists them in the built copy of `content.js`. If itch.io is unavailable, the build tries to recover the last published gallery. For a local gallery, give the game a `screenshots` array of image paths in display order.

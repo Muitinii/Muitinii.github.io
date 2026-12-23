@@ -18,7 +18,7 @@ function enableGameGrid() {
     const tile = event.target.closest('a[data-game]');
     if (!tile) return;
     const game = games.find((item) => item.id === tile.dataset.game);
-    if (!game?.itch) return;
+    if (!game?.youtube && !game?.itchUpload) return;
     const origin = game.youtube ? 'https://www.youtube-nocookie.com' : 'https://itch.io';
     if (document.head.querySelector(`link[rel="preconnect"][href="${origin}"]`)) return;
     const link = document.createElement('link');
@@ -74,27 +74,32 @@ function description(text) {
 
 function gamePlayer(game) {
   const video = game.youtube;
+  if (!video && !game.itchUpload) return '';
   const source = video
     ? `https://www.youtube-nocookie.com/embed/${video}?playsinline=1&rel=0`
     : `https://itch.io/embed-upload/${game.itchUpload}?color=100f23`;
+  const itchLink = game.itch
+    ? `<a href="${game.itch}" target="_blank" rel="noopener">Open on itch.io ${icon('right')}</a>`
+    : '';
   const fullScreen =
     document.fullscreenEnabled && !video
       ? '<button type="button" class="expand">Full screen</button>'
       : '';
+  const story = game.story?.length
+    ? `<div class="description-box game-story">${game.story.map((text) => `<p>${text}</p>`).join('')}</div>`
+    : '';
   return `<div class="game-player">
     <div class="player-stage">
-      <iframe title="${game.title} ${video ? 'walkthrough' : 'game'}" src="${source}"
+      <iframe title="${game.title} ${video ? 'gameplay video' : 'game'}" src="${source}"
         allow="autoplay; gamepad; picture-in-picture; encrypted-media; fullscreen ${video ? '*' : "'none'"}"
         referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
     <div class="player-links">
-      <a href="${game.itch}" target="_blank" rel="noopener">Open on itch.io ${icon('right')}</a>
-      ${video ? `<a href="https://www.youtube.com/watch?v=${video}" target="_blank" rel="noopener">YouTube ${icon('right')}</a>` : fullScreen}
+      ${itchLink}
+      ${video ? `<a href="https://www.youtube.com/watch?v=${video}" target="_blank" rel="noopener">Watch on YouTube ${icon('right')}</a>` : fullScreen}
     </div>
   </div>
-  <div class="description-box game-story">
-    ${game.story.map((text) => `<p>${text}</p>`).join('')}
-  </div>`;
+  ${story}`;
 }
 
 function screenshotGallery(game) {
@@ -261,7 +266,7 @@ function projectDemo(item) {
 function projectDetails(item, isGame) {
   const demo = projectDemo(item);
   const grid = item.games ? gameLibrary(item) : '';
-  const player = item.itch ? gamePlayer(item) : '';
+  const player = isGame ? gamePlayer(item) : '';
   const sections = item.sections?.map(projectSection).join('') || '';
   const media = item.media?.length
     ? `<div class="project-media">${item.media.map(projectMedia).join('')}</div>`

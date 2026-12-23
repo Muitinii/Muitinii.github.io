@@ -411,6 +411,9 @@ a.game-tile:is(:hover, :focus-visible) .icon {
   transform: rotate(-45deg);
 }
 
+.game-player + .project-section {
+  margin-top: 1em;
+}
 .game-story {
   margin-bottom: 1em;
 }

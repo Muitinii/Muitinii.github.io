@@ -71,6 +71,7 @@ jobs:
           verify project.html "project.html?project=games"
           verify project.html "project.html?project=games&v=$VERSION"
           verify project.html "project.html?project=games&game=prairie-jumper&v=$VERSION"
+          verify project.html "project.html?project=games&game=the-time-drifter&v=$VERSION"
           verify project.html "project.html?project=games&game=azile&v=$VERSION"
           for file in content.js js/*.js css/*.css assets/scenes/*.png assets/models/* assets/vendor/*.js assets/projects/gantry/* \
             assets/Justin-Tam-Resume.pdf assets/lakeside.svg assets/snow.webp assets/games/*.webp; do
@@ -311,13 +312,16 @@ jobs:
                           print(f"::warning::No screenshots available for {title}.")
                   else:
                       expect(page.locator(".game-shots")).to_have_count(0)
-                  if page.locator(".game-player").count():
+                  youtube = page.evaluate("i => games[i].youtube || null", index)
+                  if youtube or page.evaluate("i => games[i].itchUpload", index):
                       slug = page.evaluate("i => games[i].id", index)
-                      expect(page.locator(".player-links a").first).to_have_attribute(
-                          "href", page.evaluate("i => games[i].itch", index)
-                      )
+                      links = page.locator(".player-links a")
+                      if game_url:
+                          expect(links.first).to_have_attribute("href", game_url)
+                      else:
+                          expect(links).to_have_count(1)
                       expect(page.locator(".game-story p")).to_have_text(
-                          page.evaluate("i => games[i].story", index)
+                          page.evaluate("i => games[i].story || []", index)
                       )
                       expect(page.locator(".project-section h2")).to_have_text(
                           page.evaluate("i => games[i].sections.map(section => section.title)", index)
@@ -329,6 +333,10 @@ jobs:
                           assert "fullscreen 'none'" in player.get_attribute("allow")
                           assert page.evaluate("!document.fullscreenElement")
                       source = player.get_attribute("src")
+                      if youtube:
+                          assert source.split("?")[0] == f"https://www.youtube-nocookie.com/embed/{youtube}"
+                          expect(links.last).to_have_attribute("href", f"https://www.youtube.com/watch?v={youtube}")
+                          expect(links.last).to_have_attribute("target", "_blank")
                       frame = player.element_handle().content_frame()
                       try:
                           frame.wait_for_url(source, wait_until="domcontentloaded", timeout=12000)
@@ -348,11 +356,11 @@ jobs:
                               frame.locator("canvas").first.wait_for(state="visible", timeout=18000)
                               print("::notice::CHROMA game canvas visible")
                           else:
+                              print(f"::notice::Loaded the YouTube embed for {title}")
+                              frame.locator(".ytp-large-play-button:visible, .ytp-play-button:visible, button[aria-label='Play']:visible").first.click(timeout=10000)
                               frame.locator("video").first.wait_for(state="attached", timeout=10000)
-                              print("::notice::TLWLB video player loaded")
-                              frame.locator(".ytp-large-play-button:visible, .ytp-play-button:visible").first.click(timeout=5000)
                               frame.wait_for_function("document.querySelector('video')?.currentTime > 0.5", timeout=14000)
-                              print("::notice::TLWLB playback started")
+                              print(f"::notice::{title} playback started")
                       except Exception as error:
                           reason = type(error).__name__
                           if not frame.is_detached():
@@ -371,11 +379,12 @@ jobs:
               expect(page).to_have_url(site + "project.html?project=games&v=" + version)
               expect(page.locator(".game-grid")).to_be_visible()
               page.set_viewport_size({"width": 390, "height": 844})
-              for game in ("chroma", "tlwlb"):
+              for game in ("chroma", "tlwlb", "prairie-jumper", "the-time-drifter"):
                   page.locator(f'a[data-game="{game}"]').click()
+                  expect(page.locator(".game-player iframe")).to_be_visible()
+                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                   shots = page.locator(".game-shots > button")
                   if shots.count():
-                      assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                       shots.first.click()
                       expect(page.locator(".shot-viewer[open]")).to_be_in_viewport(ratio=1)
                       page.get_by_role("button", name="Close screenshot").click()
