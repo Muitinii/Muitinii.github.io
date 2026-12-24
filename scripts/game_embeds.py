@@ -7,7 +7,24 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+
+def check_source(url):
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or parsed.netloc not in {
+        "muitini.itch.io", "img.itch.zone", "muitinii.github.io"
+    }:
+        raise ValueError("Unexpected gallery source")
+
+
+class GalleryRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_source(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+urlopen = build_opener(GalleryRedirect).open
 
 
 class GameDescription(HTMLParser):
@@ -89,6 +106,7 @@ class ScreenshotList(HTMLParser):
 
 
 def download(url, limit):
+    check_source(url)
     request = Request(url, headers={"User-Agent": "JustinTamPortfolio/1.0"})
     for attempt in range(3):
         try:
@@ -133,16 +151,24 @@ def published_gallery(game_id):
 
 def save_images(game_id, urls, prefix="screen"):
     paths = []
-    formats = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif"}
+    formats = {
+        "image/png": ("png", b"\x89PNG\r\n\x1a\n"),
+        "image/jpeg": ("jpg", b"\xff\xd8\xff"),
+        "image/webp": ("webp", b"RIFF"),
+        "image/gif": ("gif", (b"GIF87a", b"GIF89a")),
+    }
     for index, url in enumerate(urls, start=1):
         try:
             data, kind = download(url, 24 * 1024 * 1024)
             if kind not in formats:
                 raise ValueError("Unsupported image format")
+            extension, signature = formats[kind]
+            if not data.startswith(signature) or (extension == "webp" and data[8:12] != b"WEBP"):
+                raise ValueError("Screenshot does not match its image format")
         except (OSError, ValueError) as error:
             print(f"::warning::Could not import {game_id} screenshot {index} ({error}).")
             continue
-        path = Path("assets/games") / game_id / f"{prefix}-{index}.{formats[kind]}"
+        path = Path("assets/games") / game_id / f"{prefix}-{index}.{extension}"
         target = Path("public") / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)

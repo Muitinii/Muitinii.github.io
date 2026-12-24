@@ -94,7 +94,15 @@ Omit `media` for text alone. Captions are optional.
 - [Open the skills screen](index.html#skills)
 - [Open the contact message](index.html#contact)
 
-Replace [Justin-Tam-Resume.pdf](assets/Justin-Tam-Resume.pdf) to update the résumé. The older [résumé URL](resume.html) forwards to this file. The PDF and the experience text are maintained separately.
+Replace [Justin-Tam-Resume.pdf](assets/Justin-Tam-Resume.pdf) with a public copy to update the résumé. Check the selectable text, links and metadata before committing. The older [résumé URL](resume.html) forwards to this file. The PDF and the experience text are maintained separately.
+
+## Publishing safely
+
+The repository and its history are public. Keep private documents and credentials outside the repository. Anyone can save the files used in the interactive demos, including the 3D models and the VEX program. Check that teammates have approved any shared work before adding it.
+
+Only pushes to `main` and manual runs on `main` publish to GitHub Pages. The build collects the three HTML pages, site code and public assets. Only the deployment job can publish. A separate job compares the live files with the build and checks the site in Chrome.
+
+The site loads its own code and fonts. The project page permits WebAssembly for the 3D models and embeds players from itch.io and YouTube. Keep external players in sandboxed frames and review any changes to the content security policies in the HTML files.
 
 ## Files
 

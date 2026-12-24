@@ -49,7 +49,7 @@ function remember(state) {
 }
 
 function socialLink(name, label) {
-  return `<a href="${profile[name]}" aria-label="${label}" title="${label}" target="_blank" rel="noopener">${icon(name)}</a>`;
+  return `<a href="${profile[name]}" aria-label="${label}" title="${label}" target="_blank" rel="noopener noreferrer">${icon(name)}</a>`;
 }
 
 function copyControl(button, value, status, link) {

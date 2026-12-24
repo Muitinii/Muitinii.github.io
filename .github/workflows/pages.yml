@@ -5,30 +5,32 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Collect the static site
         run: |
           mkdir public
-          cp *.html content.js public/
-          cp -R assets css js public/
+          test -z "$(find assets css js index.html project.html resume.html content.js -type l -print -quit)"
+          cp index.html project.html resume.html content.js public/
+          cp --parents css/*.css js/*.js assets/Justin-Tam-Resume.pdf assets/projects/gantry/appendix-a.cpp public/
+          cp --parents assets/vendor/*.js assets/vendor/*.txt assets/fonts/*.woff2 assets/fonts/*.txt public/
+          find assets -type f \( -name '*.jpg' -o -name '*.png' -o -name '*.webp' -o -name '*.svg' \
+            -o -name '*.glb' -o -name '*.mp4' -o -name '*.webm' \) -exec cp --parents -t public/ {} +
           version="${GITHUB_SHA:0:10}"
           echo "VERSION=$version" >> "$GITHUB_ENV"
           sed -Ei "s#((src|href)=\"[a-zA-Z0-9_/-]+\.(js|css))\"#\1?v=$version\"#g" public/*.html
@@ -56,20 +58,49 @@ jobs:
             assert.equal(video, youtube, `Unexpected YouTube video for ${id}`);
           }
           JS
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: public
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      site: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deploy
-        uses: actions/deploy-pages@v4
-      - name: Verify the published pages and résumé
-        env:
-          SITE: ${{ steps.deploy.outputs.page_url }}
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+
+  verify:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SITE: ${{ needs.publish.outputs.site }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: github-pages
+      - name: Unpack the published files
         run: |
+          mkdir public
+          tar -xf artifact.tar -C public
+          echo "VERSION=${GITHUB_SHA:0:10}" >> "$GITHUB_ENV"
+      - name: Verify the published pages and résumé
+        run: |
+          cd public
           verify() {
             local file="$1" path="$2"
             for attempt in {1..12}; do
-              if curl -fsSL --max-time 15 "${SITE%/}/$path" | cmp -s - "public/$file"; then
+              if curl -fsSL --max-time 15 "${SITE%/}/$path" | cmp -s - "$file"; then
                 echo "Verified $file"
                 return 0
               fi
@@ -79,6 +110,8 @@ jobs:
             return 1
           }
           verify index.html ""
+          verify resume.html "resume.html?v=$VERSION"
+          verify assets/Justin-Tam-Resume.pdf "assets/Justin-Tam-Resume.pdf?v=2"
           verify index.html "?v=$VERSION"
           verify project.html "project.html?project=music-playing-controller&v=$VERSION"
           verify project.html "project.html?project=speaker-challenge&v=$VERSION"
@@ -95,8 +128,6 @@ jobs:
             verify "$file" "$file?v=$VERSION"
           done
       - name: Check navigation, project demos and games in Chrome
-        env:
-          SITE: ${{ steps.deploy.outputs.page_url }}
         run: |
           python3 -m venv "$RUNNER_TEMP/check"
           "$RUNNER_TEMP/check/bin/pip" install --quiet playwright==1.56.0
@@ -109,11 +140,20 @@ jobs:
           with sync_playwright() as playwright:
               browser = playwright.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
               page = browser.new_page(reduced_motion="no-preference")
+              violations = []
+              page.on("console", lambda msg: violations.append(msg.text) if msg.text.startswith("Portfolio CSP:") else None)
+              page.add_init_script("""if (window === window.top) {
+                  document.addEventListener('securitypolicyviolation', event => {
+                      console.error('Portfolio CSP: ' + event.effectiveDirective)
+                  })
+              }""")
               page.goto(site)
               expect(page.locator("#startup, .scroll-cue, .volume, .clock")).to_have_count(0)
               expect(page.locator("#greeting")).to_be_in_viewport()
               expect(page.locator(f'script[src="content.js?v={version}"]')).to_have_count(1)
               expect(page.locator("#bio")).to_have_text(page.evaluate("profile.intro"))
+              expect(page.locator(".resume")).to_have_attribute("href", page.evaluate("profile.resume"))
+              expect(page.locator(".resume-download")).to_have_attribute("href", page.evaluate("profile.resume"))
               expect(page.locator(".locked .tape")).to_have_text("In progress")
               expect(page.locator(".locked img, .locked .plank")).to_have_count(0)
 
@@ -394,6 +434,8 @@ jobs:
                           print(f"::notice::Verified {reports[slug]} development screenshots for {title}.")
                       player = page.locator(".game-player iframe")
                       expect(player).to_be_visible()
+                      sandbox = player.get_attribute("sandbox").split()
+                      assert set(sandbox) == {"allow-scripts", "allow-same-origin", "allow-presentation" if youtube else "allow-pointer-lock"}
                       assert player.bounding_box()["width"] > 700
                       if slug == "chroma":
                           assert "fullscreen 'none'" in player.get_attribute("allow")
@@ -464,5 +506,6 @@ jobs:
                       page.get_by_role("button", name="Close screenshot").click()
                       expect(shots.first).to_be_focused()
                   page.locator(".back").click()
+              assert not violations, violations
               browser.close()
           PYTHON

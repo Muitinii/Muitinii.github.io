@@ -14,20 +14,6 @@ function gameLibrary(project) {
 function enableGameGrid() {
   const grid = $('.game-grid');
   const tiles = [...grid.children];
-  function connectPlayer(event) {
-    const tile = event.target.closest('a[data-game]');
-    if (!tile) return;
-    const game = games.find((item) => item.id === tile.dataset.game);
-    if (!game?.youtube && !game?.itchUpload) return;
-    const origin = game.youtube ? 'https://www.youtube-nocookie.com' : 'https://itch.io';
-    if (document.head.querySelector(`link[rel="preconnect"][href="${origin}"]`)) return;
-    const link = document.createElement('link');
-    link.rel = 'preconnect';
-    link.href = origin;
-    document.head.append(link);
-  }
-  grid.addEventListener('pointerover', connectPlayer);
-  grid.addEventListener('focusin', connectPlayer);
   grid.addEventListener('keydown', (event) => {
     if (!event.key.startsWith('Arrow') || event.metaKey || event.ctrlKey || event.altKey) return;
     const columns = Number(getComputedStyle(grid).getPropertyValue('--columns'));
@@ -62,11 +48,22 @@ function screenshotUrl(image) {
   return release ? `${image}?v=${release}` : image;
 }
 
-function photoDetail({ image, width }, [x, y, w, h, scale = 1], alt = '') {
-  const position = `width:${(100 * width) / w}%;left:${(-100 * x) / w}%;top:${(-100 * y) / h}%`;
-  return `<span class="photo-detail" style="aspect-ratio:${w}/${h};--detail-width:${w * scale}px">
-    <img src="${screenshotUrl(image)}" style="${position}" alt="${alt}" loading="lazy" decoding="async">
+function photoDetail({ image, width }, crop, alt = '') {
+  return `<span class="photo-detail" data-crop="${[width, ...crop].join(',')}">
+    <img src="${screenshotUrl(image)}" alt="${alt}" loading="lazy" decoding="async">
   </span>`;
+}
+
+function positionDetails(report) {
+  for (const detail of report.querySelectorAll('.photo-detail')) {
+    const [width, x, y, w, h, scale = 1] = detail.dataset.crop.split(',').map(Number);
+    detail.style.aspectRatio = `${w} / ${h}`;
+    detail.style.setProperty('--detail-width', `${w * scale}px`);
+    const image = detail.querySelector('img');
+    image.style.width = `${(100 * width) / w}%`;
+    image.style.left = `${(-100 * x) / w}%`;
+    image.style.top = `${(-100 * y) / h}%`;
+  }
 }
 
 function reportPhoto(photo) {
@@ -143,7 +140,7 @@ function gamePlayer(game) {
     ? `https://www.youtube-nocookie.com/embed/${video}?playsinline=1&rel=0`
     : `https://itch.io/embed-upload/${game.itchUpload}?color=100f23`;
   const itchLink = game.itch
-    ? `<a href="${game.itch}" target="_blank" rel="noopener">Open on itch.io ${icon('right')}</a>`
+    ? `<a href="${game.itch}" target="_blank" rel="noopener noreferrer">Open on itch.io ${icon('right')}</a>`
     : '';
   const fullScreen =
     document.fullscreenEnabled && !video
@@ -155,12 +152,13 @@ function gamePlayer(game) {
   return `<div class="game-player">
     <div class="player-stage">
       <iframe title="${game.title} ${video ? 'gameplay video' : 'game'}" src="${source}"
-        allow="autoplay; gamepad; picture-in-picture; encrypted-media; fullscreen ${video ? '*' : "'none'"}"
+        sandbox="allow-scripts allow-same-origin ${video ? 'allow-presentation' : 'allow-pointer-lock'}"
+        allow="${video ? 'autoplay; picture-in-picture; encrypted-media; fullscreen' : "autoplay; gamepad; fullscreen 'none'"}"
         referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
     <div class="player-links">
       ${itchLink}
-      ${video ? `<a href="https://www.youtube.com/watch?v=${video}" target="_blank" rel="noopener">Watch on YouTube ${icon('right')}</a>` : fullScreen}
+      ${video ? `<a href="https://www.youtube.com/watch?v=${video}" target="_blank" rel="noopener noreferrer">Watch on YouTube ${icon('right')}</a>` : fullScreen}
     </div>
   </div>
   ${story}`;
@@ -368,7 +366,7 @@ function projectDetails(item, isGame, sections) {
     : '';
   const gameUrl = item.itch || item.roblox;
   const gameLink = gameUrl
-    ? `<a class="game-link" href="${gameUrl}" target="_blank" rel="noopener">
+    ? `<a class="game-link" href="${gameUrl}" target="_blank" rel="noopener noreferrer">
         <span>${gameUrl.replace('/games/', '/games/<wbr>')}</span> ${icon('right')}
       </a>`
     : '';
@@ -424,6 +422,7 @@ function renderProject(page) {
       ${report}
     </article>`;
   if (report) {
+    positionDetails(page);
     const label = item.sketches ? 'sketch' : item.photos ? 'photo' : 'figure';
     enableImageViewer(page.querySelector('.project-report'), `${item.title} development`, label);
   }
